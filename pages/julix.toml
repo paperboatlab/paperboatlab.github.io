@@ -5,7 +5,7 @@ screenshot = ""   # the showcased features show the app
 tags = ["Julia"]
 runs = "Your code runs in Paperboat's Julia runtime, in a container: nothing to install on the host but Paperboat and the app."
 getting_started = "getting_started.html"
-about = ["You open a folder of Julia scripts and work through them: run a piece, look at the result, change it, run it again. The editor, the console, the variables and the figures are side by side, as in MATLAB's desktop."]
+about = ["You open a folder of Julia scripts and work through them: run a piece, look at the result, change it, run it again. The editor, the console, the variables and the figures are side by side."]
 status = "Where it stands: v0.1, rebuilt on the new platform. Parts of its manual are not written yet."
 
 [[feature]]
@@ -38,12 +38,8 @@ title = "Shared with Simplicial"
 text = "While a Simplicial station runs, the session's variables show in its Variables card, and a block's setting can bind to one."
 
 [[compare]]
-with = "VS Code with the Julia extension"
-text = "The usual setup, with a REPL, a workspace and a plot pane, and the same ## cells. Julix is a smaller window for this one job and needs no Julia on the computer; VS Code edits every language."
-
-[[compare]]
-with = "Pluto and Jupyter"
-text = "Notebooks keep code and output in one document. Julix works on plain .jl files; the outputs stay in the window."
+with = "Plain scripts, not notebooks"
+text = "Notebook tools keep the code and its output in one document. Julix works on plain .jl files that run wherever Julia does; the outputs stay in the window. Julia itself runs in a container, so it isn't installed on the computer."
 
 [[step]]
 title = "Install it"

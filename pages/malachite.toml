@@ -39,15 +39,11 @@ text = "Any layout you choose; what Paperboat writes for the hub is in one hidde
 
 [[feature]]
 title = "Cloud hubs"
-text = "Keep a hub in a folder Dropbox, OneDrive, Google Drive or iCloud Drive syncs; Malachite marks the conflict copies they leave."
+text = "Keep a hub in a cloud folder you already sync; Malachite syncs nothing itself and marks the conflict copies the sync leaves."
 
 [[compare]]
-with = "Obsidian"
-text = "Notes follow the same conventions: [[links]], front matter, callouts and a graph. Malachite also runs Julia and Python cells, and the other Paperboat apps work in the same folder."
-
-[[compare]]
-with = "Jupyter"
-text = "A Jupyter notebook is one JSON file with its outputs inside. A Malachite note stays plain Markdown, with the outputs kept apart, so it reads and diffs as text. Jupyter offers many more languages."
+with = "Notes and code in one plain file"
+text = "Notebook tools usually store the outputs inside the file. A Malachite note stays plain Markdown, with the outputs kept apart, so it reads and diffs as text, and the other Paperboat apps work in the same folder."
 
 [[step]]
 title = "Install it"

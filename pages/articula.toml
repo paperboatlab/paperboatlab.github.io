@@ -16,7 +16,7 @@ shot = "library"
 
 [[feature]]
 title = "Wire a diagram, check the model"
-text = "Connect the parts' ports on the canvas, or edit the .mo as text. Every edit goes through omc, so the file stays OMEdit-compatible, and the bar under the diagram counts equations and unknowns as you go. Check (Model › Check) lists omc's messages in the Console."
+text = "Connect the parts' ports on the canvas, or edit the .mo as text. Every edit goes through omc, so the file stays standard Modelica that OpenModelica reads, and the bar under the diagram counts equations and unknowns as you go. Check (Model › Check) lists omc's messages in the Console."
 shot = "diagram"
 
 [[feature]]
@@ -31,7 +31,7 @@ todo = "the 3d stage playing back the 05 Double pendulum example"
 
 [[feature]]
 title = "Export to the other apps"
-text = "Model › Export… writes the model as a Simplicial station (its parameters become the station's settings), a linear model (A, B, C and D as Julia, Python, MATLAB or Modelica) for Julix, an FMU (FMI 2.0 or 3.0) or the flat model. Each export also shows the same articula export command for a terminal."
+text = "Model › Export… writes the model as a Simplicial station (its parameters become the station's settings), a linear model (A, B, C and D as Julia, Python or Modelica code) for Julix, an FMU (FMI 2.0 or 3.0) or the flat model. Each export also shows the same articula export command for a terminal."
 todo = "the Export dialog, a Station export chosen"
 
 [[feature]]
@@ -39,8 +39,8 @@ title = "Folders and hubs"
 text = "Work in a folder or a Malachite hub; omc sees only that workspace."
 
 [[compare]]
-with = "OMEdit"
-text = "OpenModelica's own editor, with the same compiler: a .mo saved in Articula stays OMEdit-compatible. Articula runs omc in a container, so OpenModelica isn't installed on the computer, and it exports straight to a Simplicial station."
+with = "Standard Modelica"
+text = "Articula uses OpenModelica's compiler, so a .mo saved here is standard Modelica that OpenModelica reads. omc runs in a container, so OpenModelica isn't installed on the computer, and a model exports straight to a Simplicial station."
 
 [[step]]
 title = "Install it"

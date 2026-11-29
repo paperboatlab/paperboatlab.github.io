@@ -43,12 +43,12 @@ title = "Toolkits"
 text = "Optional packages of blocks, installed from Run › Toolkits…: control, optimisation, OpenCV and mesh operations."
 
 [[compare]]
-with = "Simulink"
-text = "The same way of working, blocks, wires, a solver and live plots, with a scene of the station's parts beside the diagram and blocks in C++, Python or Julia. It is free software (GNU GPL version 3); Simulink's block library is much larger."
+with = "A scene beside the diagram"
+text = "Block-diagram tools usually show the blocks and the plots. A Simplicial station adds a scene of its parts that moves while it runs, and its blocks can be written in C++, Python or Julia. It is free software (GNU GPL version 3)."
 
 [[compare]]
-with = "Model files"
-text = "A Simulink model is one .slx file. A Simplicial flow is a small JSON file holding only what it changes from its station, so it diffs as text and several flows share one station."
+with = "A flow is a small text file"
+text = "Instead of one binary model file, a flow is a small JSON file holding only what it changes from its station, so it diffs as text and several flows share one station."
 
 [[step]]
 title = "Install it"
