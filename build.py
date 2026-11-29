@@ -335,6 +335,7 @@ def build_site(
     cmd = [
         sys.executable, str(builder), str(ver["src"]), str(out),
         "--name", site["site"],
+        "--title", site["title"],
         "--repo", site["repo"],
         "--version", ver["version"],
         "--url", url,
@@ -342,7 +343,7 @@ def build_site(
     ]
     if ver.get("package"):
         cmd += ["--engine", engine, "--package", ver["package"], "--blocks", str(ver["blocks"])]
-    res = subprocess.run(cmd, capture_output=True, text=True, env={**os.environ, "PB_ORG_URL": SITE_ORG_URL})
+    res = subprocess.run(cmd, capture_output=True, text=True)   # PB_ORG_URL: main() sets it from --org-url
     return res.returncode == 0, (res.stdout + res.stderr)[-4000:]
 
 
@@ -501,6 +502,7 @@ def main() -> int:
     LOCAL, DEV_ONLY = args.local and args.local.expanduser().resolve(), args.dev_only
 
     org_url = args.org_url if args.org_url.endswith("/") else args.org_url + "/"
+    os.environ["PB_ORG_URL"] = org_url   # the theme's links back to the hub and landing
     all_sites = sites(
         args.work,
         fetch=args.fetch,
