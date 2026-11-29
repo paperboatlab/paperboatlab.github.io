@@ -9,6 +9,7 @@ for itself, as a project site would shadow its path here.
 | --- | --- |
 | `/` | the landing (`landing.html`, built by `agent-docs/rebrand/apps/site/build.py`: copy its `index.html` here, never edit it here), `sites.json`, and `versions.json` |
 | `/docs/` | the docs hub (`hub.html`) |
+| `/paperboat/` | the platform's `docs/` (`paperboatlab/paperboat`): its user and technical manuals |
 | `/<site>/` | each site's default version (`release` branch > newest `v*` tag > `dev`) |
 | `/<site>/<version>/` | versioned builds tracked from git (`release`, `v*` tags, `dev`) |
 | `/toolkits/<package>/` | `simplicial/engine/toolkit/src/<package>/docs/` (built-in toolkits) |
@@ -18,7 +19,7 @@ for itself, as a project site would shadow its path here.
 | `/apps/<name>/` | `docs/` in each app's repository: the platform's `apps.toml` (`paperboatlab/paperboat`) |
 
 `build.py` reads `toolkits.toml` from `simplicial` and `apps.toml` from `paperboat`, clones the listed
-repositories, discovers tracked versions directly from git refs (`release` branch if present, SemVer
+repositories (and `paperboat` itself, for its own `docs/`), discovers tracked versions directly from git refs (`release` branch if present, SemVer
 `v*` tags, and `dev`), and builds each version with this repository's `docs/site/build.py` and its theme
 in `docs/_static/` (producing HTML and the `help.json` bundle used by each app's Help window). No
 private repository is read: the -legacy repositories are private, and their manuals are no longer

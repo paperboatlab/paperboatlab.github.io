@@ -268,6 +268,21 @@ def sites(
             "versions": ver_entries,
         })
 
+    # The platform's own docs (paperboatlab/paperboat docs/): its user and technical manuals, at /paperboat/.
+    p_versions = discover_versions(platform, include_prereleases=include_prereleases, max_tags=max_tags)
+    p_entries = []
+    for v in p_versions:
+        tree = materialize_ref(platform, v["ref"], trees_root / "platform" / safe_dir_name(v["version"]))
+        p_entries.append({**v, "tree": tree, "src": tree / "docs" if (tree / "docs/index.rst").exists() else None})
+    out.append({
+        "site": "paperboat",
+        "title": "Paperboat",
+        "kind": "platform",
+        "repo": ORG + "paperboat",
+        "description": "The platform: the Launcher, the paperboat CLI and paperboatd. Its user and technical manuals.",
+        "versions": p_entries,
+    })
+
     return out
 
 
@@ -431,6 +446,7 @@ def download_page() -> str:
 
 def hub(all_sites: list[dict], built: str) -> str:
     groups = [
+        ("Platform", "the Launcher, the CLI and paperboatd", lambda s: s["kind"] == "platform"),
         ("Apps", "paperboat app open <name>", lambda s: s["kind"] == "app"),
         ("Toolkits", "Simplicial's blocks by package", lambda s: s["kind"] == "toolkit"),
         ("Libraries", "what the apps build on", lambda s: s["kind"] == "library"),

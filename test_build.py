@@ -93,7 +93,8 @@ class BuildVersioningTests(unittest.TestCase):
             init_repo(
                 work / "platform",
                 {"apps.toml": "".join(
-                    f'[[apps]]\nname = "{n}"\nrepo = "{app_remote}"\ndescription = "Demo app"\n' for n in ("demo-app", "julix"))},
+                    f'[[apps]]\nname = "{n}"\nrepo = "{app_remote}"\ndescription = "Demo app"\n' for n in ("demo-app", "julix")),
+                 "docs/index.rst": "Paperboat\n=========\n\nThe platform's manuals.\n"},
                 branch="main",
             )
             # The real builder and theme, copied so the theme change below leaves this repository alone.
@@ -144,8 +145,13 @@ class BuildVersioningTests(unittest.TestCase):
             self.assertTrue((out / "julix/tile.png").exists())
             self.assertIn("An engineering environment", (out / "index.html").read_text())
 
+            # The platform's own docs/ is a site of its own, at /paperboat/.
+            self.assertIn("The platform's manuals.", (out / "paperboat/index.html").read_text())
+            self.assertEqual(next(s for s in sites_json if s["site"] == "paperboat")["kind"], "platform")
+            self.assertIn("<h2>Platform</h2>", (out / "docs/index.html").read_text())
+
             versions_json = json.loads((out / "versions.json").read_text())
-            self.assertEqual(len(versions_json["sites"]), 2)
+            self.assertEqual(len(versions_json["sites"]), 3)
 
             # Verify --reuse-tags copies immutable tag v0.1.0 from --previous.
             shutil.copytree(out, prev)
