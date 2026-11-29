@@ -28,8 +28,6 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       CCACHE_DIR: ${{ github.workspace }}/.ccache
-      CMAKE_CXX_COMPILER_LAUNCHER: ccache
-      CMAKE_C_COMPILER_LAUNCHER: ccache
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -40,29 +38,20 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ninja-build ccache libopencv-dev coinor-libipopt-dev
           pip install sphinx shibuya
-      - name: Clone and fetch the repositories and git refs the manifests name
-        run: python3 build.py --work work --fetch
-      # The catalog tool, built with every optional toolkit in the tree, dumps each toolkit's blocks.
-      - name: Overlay the optional toolkits
-        run: for d in work/toolkit-*/engine/toolkit/*; do cp -r "$d" work/simplicial/engine/toolkit/; done
       - uses: actions/cache@v4
         with:
           path: .ccache
           key: ccache-pages-${{ github.run_id }}
           restore-keys: ccache-pages-
-      - name: Build the catalog tool
-        run: |
-          cmake -S work/simplicial/engine -B work/build -G Ninja -DCMAKE_BUILD_TYPE=Release \
-            -DPAPERBOAT_BUILD_TESTS=OFF -DPAPERBOAT_WITH_SUNDIALS=OFF
-          cmake --build work/build
       # The last deploy, so failed sites keep their last good build and immutable tags can be reused.
       - uses: actions/cache/restore@v4
         with:
           path: previous
           key: site-${{ github.run_id }}
           restore-keys: site-
+      # The same script builds the site locally (README): clone, build the catalog tool, build every site.
       - name: Build every site and tracked version
-        run: python3 build.py --work work --out _site --engine work/build/tools/paperboat-catalog --previous previous --reuse-tags
+        run: ./site.sh --no-serve --previous previous --reuse-tags
       - name: Run build script unit tests
         run: python3 -m unittest test_build.py
       - name: Keep this build for the next run

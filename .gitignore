@@ -3,3 +3,4 @@ previous/
 work/
 .ccache/
 __pycache__/
+.venv/
