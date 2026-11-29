@@ -6,6 +6,25 @@ tags = ["Markdown", "Julia", "Python"]
 runs = "Cells run in Paperboat's Julia and Python runtimes, in containers: nothing to install on the host but Paperboat and the app."
 getting_started = "getting_started.html"
 
+about = [
+  "Malachite is a notes app for technical work. A hub is a plain folder of Markdown notes and the files around them: models, stations, flows, scripts and results. Notes link to each other with [[name]], and a julia or python block in a note runs, with its output kept under it.",
+  "Every Paperboat app opens the same hub, so a project's notes, Articula's models, Simplicial's flows and Julix's scripts live in one folder, and each file opens in its own app from there.",
+  "Malachite keeps a version of the hub a few seconds after its files change, so earlier states of a file, a folder or the whole hub can be restored.",
+]
+status = "Where it stands: v0.1, the first app rebuilt on the new platform. Parts of its manual are not written yet."
+
+[[compare]]
+with = "Obsidian and similar note apps"
+text = "The notes follow the same conventions: [[links]] and backlinks, properties in a front matter, callouts written as > [!tip], and a graph of the links. Malachite runs Julia and Python cells itself, and the other Paperboat apps work in the same folder as the notes."
+
+[[compare]]
+with = "Jupyter"
+text = "A Jupyter notebook is one .ipynb file of JSON with its outputs inside, and a kernel per notebook. A Malachite note is plain Markdown; the outputs are kept apart in the hub's hidden .malachite folder, so the note reads as text and diffs cleanly. Every note in a hub shares one session per language. Jupyter offers many more languages and extensions."
+
+[[compare]]
+with = "Git, and sync services"
+text = "The history uses Git underneath, kept outside the hub, with versions made as files change: there is no .git folder in the hub and no commits to write. Malachite syncs nothing itself; a hub can sit in a folder Dropbox, OneDrive, Google Drive or iCloud Drive syncs."
+
 [[feature]]
 title = "One hub for every app"
 text = "A hub is a plain folder holding a whole piece of work: Articula's models, Simplicial's stations and flows, Julix's scripts, and the notes and results around them. Every app opens it from its bar, and a file opens in its own app."

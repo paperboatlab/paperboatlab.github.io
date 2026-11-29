@@ -6,6 +6,25 @@ tags = ["Julia"]
 runs = "Your code runs in Paperboat's Julia runtime, in a container: nothing to install on the host but Paperboat and the app."
 getting_started = "getting_started.html"
 
+about = [
+  "Julix is a window for working in Julia: a folder of scripts, a console, the session's variables, and the figures the code draws, side by side, in a layout close to MATLAB's desktop.",
+  "Run a whole script, a cell or a single line. Each line's result shows at its end, every figure is kept under the run that drew it, and the variables update after each run.",
+  "Julia runs in Paperboat's runtime, in a container, so it doesn't need to be installed on the computer.",
+]
+status = "Where it stands: v0.1, rebuilt on the new platform. Parts of its manual are not written yet."
+
+[[compare]]
+with = "VS Code with the Julia extension"
+text = "This is the usual setup, and it has a REPL, a workspace view and a plot pane too; Julix uses the same ## cell markers. Julix is a smaller window for this one job, with results at the end of each line and figures kept by run, and needs no Julia on the computer. VS Code edits every language and has far more extensions."
+
+[[compare]]
+with = "Pluto and Jupyter"
+text = "Notebooks keep the code and its output in one document. Julix works on plain .jl files that run wherever Julia does; the outputs stay in the window, not in the file."
+
+[[compare]]
+with = "MATLAB"
+text = "The layout is familiar from MATLAB: editor, command window, workspace and figures. The language is Julia, and the session's variables can feed a Simplicial model the way MATLAB's workspace feeds a Simulink one."
+
 [[feature]]
 title = "Scripts and cells"
 text = "A folder of .jl scripts. F5 runs a script, Ctrl Enter the cell at the cursor (a cell starts at a ## line), Shift Enter a line."

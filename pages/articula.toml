@@ -7,6 +7,20 @@ tags = ["Modelica", "OpenModelica"]
 runs = "OpenModelica's omc runs as Paperboat's omc runtime, in a container: nothing to install on the host but Paperboat and the app."
 getting_started = "getting_started.html"
 
+about = [
+  "Articula is an editor for Modelica models. Modelica describes a system by its equations and its connections rather than by the order of computation, which is what acausal means: connect a resistor to a capacitor and the compiler works out which way the equations are solved.",
+  "Articula drives OpenModelica's compiler, omc. You build a model on a diagram or as text, check it, simulate it and plot the results. A model can be exported as a station for Simplicial, a linear model for Julix, or an FMU.",
+]
+status = "Where it stands: v0.1, in beta, Linux x86_64 only, rebuilt on the new platform from Squero Studio OM."
+
+[[compare]]
+with = "OMEdit"
+text = "OMEdit is OpenModelica's own editor, and it uses the same compiler. Every edit in Articula goes through omc, so a .mo file saved here stays OMEdit-compatible. In Articula omc runs in a container, so OpenModelica isn't installed on the computer; models sit in a folder or a Malachite hub with the rest of the work; and a model exports straight to a Simplicial station."
+
+[[compare]]
+with = "Block diagrams"
+text = "In a block diagram, in Simulink or in Simplicial's flow, every block has inputs and outputs and you choose the direction of every signal. In Modelica a connection is an equation, so a physical model reads like its schematic. The two meet in Paperboat: an Articula model exports as a Simplicial station, and its parameters become the station's settings."
+
 [[feature]]
 title = "Diagram and model check"
 text = "Wire components and connectors on a canvas, or edit the .mo as text. Every edit goes through omc, so the file stays OMEdit-compatible, and the bar under the diagram counts equations and unknowns as you go."
@@ -23,8 +37,13 @@ text = "Simulate runs the model in omc, beside the diagram. Tick variables in th
 shot = "simulate"
 
 [[feature]]
-title = "Export a station"
-text = "Download the model as a Simplicial station (.pst), or start it; its parameters become the station's settings."
+title = "Export"
+text = "Model › Export… writes the model as a Simplicial station (its parameters become the station's settings), a station linearised at an operating point, a linear model (A, B, C and D as Julia, Python, MATLAB or Modelica), an FMU (FMI 2.0 or 3.0) or the flat model. Each export also shows the same articula export command to run in a terminal."
+todo = "the Export dialog, a Station export chosen"
+
+[[feature]]
+title = "3D playback"
+text = "A Modelica.Mechanics.MultiBody model that has been simulated also shows in 3D, its shapes played back against the run's time."
 
 [[feature]]
 title = "Folders and hubs"

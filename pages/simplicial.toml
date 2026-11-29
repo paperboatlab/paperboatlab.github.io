@@ -8,6 +8,25 @@ runs = "The engine is C++20; Python and Julia stations run in Paperboat's runtim
 getting_started = "getting_started.html"
 note = "v0.1 is in beta, for Linux x86_64."
 
+about = [
+  "Simplicial simulates systems as block diagrams. A station is the system being simulated: its code, its blocks, and a 2D or 3D scene of its parts. A flow is a diagram of blocks wired to that station. You set up the scene, wire the flow, then run it and watch the scene move and the values plot as it goes.",
+  "Stations are written in C++, Python or Julia. The engine is C++20; Python and Julia code runs in Paperboat's runtimes, so those languages don't need to be installed on the computer.",
+  "Change a setting and run again: every run is kept.",
+]
+status = "Where it stands: v0.1, in beta, Linux x86_64 only. Simplicial is being rebuilt on the new platform, and parts of its manual are not written yet."
+
+[[compare]]
+with = "Simulink"
+text = "Simulink, inside MATLAB, is the usual tool for this, and the core is the same: blocks, wires, a solver and live plots. A block's setting can bind to a variable in Julix's session, the way a Simulink model reads MATLAB's workspace. Simplicial adds a scene of the station's parts beside the diagram, takes blocks written in Python or Julia as well as C++, and is free software (GNU GPL version 3). Simulink's library of blocks and toolboxes is much larger."
+
+[[compare]]
+with = "One model file"
+text = "A Simulink model is one .slx file. Simplicial keeps the station (.pst) and the flow (.psf) apart: a flow is a small JSON file that holds only what it changes from its station, so it reads and diffs as text, and several flows can share one station."
+
+[[compare]]
+with = "A simulation script"
+text = "Writing the whole simulation as a Python or Julia script gives full control and no diagram. In Simplicial that code goes into the station's own parts, and the wiring, settings and plots are in the window."
+
 [[feature]]
 title = "Setup"
 text = "A 2D or 3D scene of the things in a station. Pick one to set its properties; a property can be bound to a variable."
