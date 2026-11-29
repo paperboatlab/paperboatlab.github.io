@@ -1,32 +1,32 @@
-# Malachite's page at /malachite/ (pages/app.html). Facts from malachite's README and its manual (/apps/malachite/).
+# Malachite's page at /malachite/ (pages/app.html). Facts from malachite's README, its manual (/apps/malachite/) and ARCHITECTURE.md.
 label = "Malachite"
 line = "The hub of your work: notes, models, flows, scripts and results in one folder that every Paperboat app opens, with Julia and Python cells in the notes."
 screenshot = ""   # the showcased features show the app
 tags = ["Markdown", "Julia", "Python"]
 runs = "Cells run in Paperboat's Julia and Python runtimes, in containers: nothing to install on the host but Paperboat and the app."
 getting_started = "getting_started.html"
-about = ["You keep a project's notes in Malachite: what you tried, why, and the numbers that came out. A hub is a plain folder; the models, flows and scripts the other apps make sit in it beside the notes."]
+about = ["Malachite keeps a piece of research in one folder, a hub: the notes, the data, the scripts and models, and the results and plots, linked to each other so the trail from a question to its answer is easy to follow later. On its own it is also a plain Markdown notes app."]
 status = "Where it stands: v0.1, the first app rebuilt on the new platform. Parts of its manual are not written yet."
 
 [[feature]]
-title = "Write notes and link them"
-text = "A note is a Markdown file. Type [[name]] to link another note; beside each note are its backlinks, its outgoing links and the notes around it. Properties go in a front matter, and a quote that starts with [!tip] or [!warning] becomes a callout."
+title = "Link your files together"
+text = "[[name]] links any file in the hub: a note, a script, a model, a station, a data file. ![[plot.png]] puts a picture, a video or a sound in the note, and any other file shows as a card that opens it. Beside each note are its backlinks, each with its line, its outgoing links and the notes around it."
 shot = "notes"
 
 [[feature]]
-title = "Run Julia and Python in a note"
-text = "A fenced julia or python block is a cell: Run (or Ctrl Enter) runs it, and its text, values and figures stay under it. Every note in the hub shares one session per language, so a variable set in one note is there in the next."
-shot = "cells"
+title = "Results that stay with their data and code"
+text = "A cell in a note runs in the note's folder, so it can read the data file the note links, work out the number the next paragraph discusses, and draw the plot, all under the text that explains them. Running it again recomputes them from the same file and code. Julix works in the same hub, so the scripts behind a result sit beside the note that links them, and the hub's history keeps each version of the notes, scripts and data."
+todo = "a note linking [[data/tank-step.csv]], a julia cell under it reading that file with readdlm and showing the time constant, and the paragraph after it using that value"
 
 [[feature]]
-title = "Keep a whole project in one hub"
-text = "The file tree holds everything: Articula's models, Simplicial's stations and flows, Julix's scripts, and the notes and results around them. Every Paperboat app opens the hub from its bar, and a file opens in its own app."
-shot = "hub"
-
-[[feature]]
-title = "See how notes connect"
-text = "The graph draws every note in the hub and the links between them on one canvas, kept per hub."
+title = "See how it connects"
+text = "The graph draws every note in the hub and the links between them, or only the notes around the one you are reading."
 shot = "graph"
+
+[[feature]]
+title = "Everyday Markdown notes"
+text = "Notes are plain .md files in any folder layout you choose: properties in a front matter, callouts such as > [!tip], and Read, Live and Edit views. Everything Paperboat writes for the hub is in one hidden .malachite folder, so the files stay readable without it."
+shot = "hub"
 
 [[feature]]
 title = "Go back to an earlier version"
@@ -34,16 +34,20 @@ text = "A version of the hub is kept a few seconds after its files change. Histo
 todo = "the History pane with a few versions listed and one file's Restore shown"
 
 [[feature]]
-title = "Plain files"
-text = "Any layout you choose; what Paperboat writes for the hub is in one hidden .malachite folder."
+title = "One session per language"
+text = "Julia and Python cells run in Paperboat's runtimes, one session per language that every note in the hub shares."
+
+[[feature]]
+title = "Every Paperboat app opens it"
+text = "Articula, Simplicial and Julix work in the same hub, and a file opens in its own app."
 
 [[feature]]
 title = "Cloud hubs"
 text = "Keep a hub in a cloud folder you already sync; Malachite syncs nothing itself and marks the conflict copies the sync leaves."
 
 [[compare]]
-with = "Notes and code in one plain file"
-text = "Notebook tools usually store the outputs inside the file. A Malachite note stays plain Markdown, with the outputs kept apart, so it reads and diffs as text, and the other Paperboat apps work in the same folder."
+with = "Notes stay plain files"
+text = "Notebook tools usually store the outputs inside the file. A Malachite note stays plain Markdown, with the outputs kept apart, so it reads and diffs as text."
 
 [[step]]
 title = "Install it"
@@ -57,5 +61,5 @@ text = "A folder named here opens as a hub; its settings are written on first op
 
 [[step]]
 title = "Write a note with a cell"
-code = "# Step response\nSee [[tank-level]].\n\n```julia\nlevel = 5.0 .* (1 .- exp.(-(0:10) ./ 14))\n```"
-text = "Link another note with [[name]], then run the cell."
+code = "# Step response\nThe data: [[data/tank-step.csv]].\n\n```julia\nusing DelimitedFiles\nd = readdlm(\"data/tank-step.csv\", ',', skipstart = 1)\nτ = d[findfirst(d[:, 2] .>= 0.632 * d[end, 2]), 1]\n```"
+text = "With the note at the hub's root and the CSV in data/, run the cell: it reads the file the note links and shows τ, the time to 63 % of the final level."
