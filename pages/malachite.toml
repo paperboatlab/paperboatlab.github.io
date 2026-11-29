@@ -5,57 +5,49 @@ screenshot = ""   # the showcased features show the app
 tags = ["Markdown", "Julia", "Python"]
 runs = "Cells run in Paperboat's Julia and Python runtimes, in containers: nothing to install on the host but Paperboat and the app."
 getting_started = "getting_started.html"
-
-about = [
-  "Malachite is a notes app for technical work. A hub is a plain folder of Markdown notes and the files around them: models, stations, flows, scripts and results. Notes link to each other with [[name]], and a julia or python block in a note runs, with its output kept under it.",
-  "Every Paperboat app opens the same hub, so a project's notes, Articula's models, Simplicial's flows and Julix's scripts live in one folder, and each file opens in its own app from there.",
-  "Malachite keeps a version of the hub a few seconds after its files change, so earlier states of a file, a folder or the whole hub can be restored.",
-]
+about = ["You keep a project's notes in Malachite: what you tried, why, and the numbers that came out. A hub is a plain folder; the models, flows and scripts the other apps make sit in it beside the notes."]
 status = "Where it stands: v0.1, the first app rebuilt on the new platform. Parts of its manual are not written yet."
 
-[[compare]]
-with = "Obsidian and similar note apps"
-text = "The notes follow the same conventions: [[links]] and backlinks, properties in a front matter, callouts written as > [!tip], and a graph of the links. Malachite runs Julia and Python cells itself, and the other Paperboat apps work in the same folder as the notes."
-
-[[compare]]
-with = "Jupyter"
-text = "A Jupyter notebook is one .ipynb file of JSON with its outputs inside, and a kernel per notebook. A Malachite note is plain Markdown; the outputs are kept apart in the hub's hidden .malachite folder, so the note reads as text and diffs cleanly. Every note in a hub shares one session per language. Jupyter offers many more languages and extensions."
-
-[[compare]]
-with = "Git, and sync services"
-text = "The history uses Git underneath, kept outside the hub, with versions made as files change: there is no .git folder in the hub and no commits to write. Malachite syncs nothing itself; a hub can sit in a folder Dropbox, OneDrive, Google Drive or iCloud Drive syncs."
-
 [[feature]]
-title = "One hub for every app"
-text = "A hub is a plain folder holding a whole piece of work: Articula's models, Simplicial's stations and flows, Julix's scripts, and the notes and results around them. Every app opens it from its bar, and a file opens in its own app."
-shot = "hub"
-
-[[feature]]
-title = "Notes and links"
-text = "Markdown notes that link with [[name]] and carry their properties in a front matter. Beside each note: its backlinks, its outgoing links and the notes around it."
+title = "Write notes and link them"
+text = "A note is a Markdown file. Type [[name]] to link another note; beside each note are its backlinks, its outgoing links and the notes around it. Properties go in a front matter, and a quote that starts with [!tip] or [!warning] becomes a callout."
 shot = "notes"
 
 [[feature]]
-title = "Julia and Python cells"
-text = "Fenced julia and python blocks in a note run in the hub's session for that language; what a cell prints or draws stays under it."
+title = "Run Julia and Python in a note"
+text = "A fenced julia or python block is a cell: Run (or Ctrl Enter) runs it, and its text, values and figures stay under it. Every note in the hub shares one session per language, so a variable set in one note is there in the next."
 shot = "cells"
 
 [[feature]]
-title = "Graph"
-text = "Every note in the hub and the links between them, on one canvas, kept per hub."
+title = "Keep a whole project in one hub"
+text = "The file tree holds everything: Articula's models, Simplicial's stations and flows, Julix's scripts, and the notes and results around them. Every Paperboat app opens the hub from its bar, and a file opens in its own app."
+shot = "hub"
+
+[[feature]]
+title = "See how notes connect"
+text = "The graph draws every note in the hub and the links between them on one canvas, kept per hub."
 shot = "graph"
 
 [[feature]]
-title = "Plain files"
-text = "Any layout you choose; Paperboat keeps what it writes for the hub in one hidden .malachite folder."
+title = "Go back to an earlier version"
+text = "A version of the hub is kept a few seconds after its files change. History lists them, newest first; Restore brings back one file, a folder or the whole hub, and keeps the current one too."
+todo = "the History pane with a few versions listed and one file's Restore shown"
 
 [[feature]]
-title = "History"
-text = "A version is kept as files change; restore one file, a folder or the whole hub."
+title = "Plain files"
+text = "Any layout you choose; what Paperboat writes for the hub is in one hidden .malachite folder."
 
 [[feature]]
 title = "Cloud hubs"
-text = "Keep a hub in a folder Dropbox, OneDrive, Google Drive or iCloud Drive syncs; Malachite flags their conflict copies."
+text = "Keep a hub in a folder Dropbox, OneDrive, Google Drive or iCloud Drive syncs; Malachite marks the conflict copies they leave."
+
+[[compare]]
+with = "Obsidian"
+text = "Notes follow the same conventions: [[links]], front matter, callouts and a graph. Malachite also runs Julia and Python cells, and the other Paperboat apps work in the same folder."
+
+[[compare]]
+with = "Jupyter"
+text = "A Jupyter notebook is one JSON file with its outputs inside. A Malachite note stays plain Markdown, with the outputs kept apart, so it reads and diffs as text. Jupyter offers many more languages."
 
 [[step]]
 title = "Install it"

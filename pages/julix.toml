@@ -5,54 +5,45 @@ screenshot = ""   # the showcased features show the app
 tags = ["Julia"]
 runs = "Your code runs in Paperboat's Julia runtime, in a container: nothing to install on the host but Paperboat and the app."
 getting_started = "getting_started.html"
-
-about = [
-  "Julix is a window for working in Julia: a folder of scripts, a console, the session's variables, and the figures the code draws, side by side, in a layout close to MATLAB's desktop.",
-  "Run a whole script, a cell or a single line. Each line's result shows at its end, every figure is kept under the run that drew it, and the variables update after each run.",
-  "Julia runs in Paperboat's runtime, in a container, so it doesn't need to be installed on the computer.",
-]
+about = ["You open a folder of Julia scripts and work through them: run a piece, look at the result, change it, run it again. The editor, the console, the variables and the figures are side by side, as in MATLAB's desktop."]
 status = "Where it stands: v0.1, rebuilt on the new platform. Parts of its manual are not written yet."
 
-[[compare]]
-with = "VS Code with the Julia extension"
-text = "This is the usual setup, and it has a REPL, a workspace view and a plot pane too; Julix uses the same ## cell markers. Julix is a smaller window for this one job, with results at the end of each line and figures kept by run, and needs no Julia on the computer. VS Code edits every language and has far more extensions."
-
-[[compare]]
-with = "Pluto and Jupyter"
-text = "Notebooks keep the code and its output in one document. Julix works on plain .jl files that run wherever Julia does; the outputs stay in the window, not in the file."
-
-[[compare]]
-with = "MATLAB"
-text = "The layout is familiar from MATLAB: editor, command window, workspace and figures. The language is Julia, and the session's variables can feed a Simplicial model the way MATLAB's workspace feeds a Simulink one."
-
 [[feature]]
-title = "Scripts and cells"
-text = "A folder of .jl scripts. F5 runs a script, Ctrl Enter the cell at the cursor (a cell starts at a ## line), Shift Enter a line."
+title = "Run a script, a cell or a line"
+text = "F5 runs the whole script, Ctrl Enter the cell at the cursor and Shift Enter the current line. A cell starts at a ## line, so a long script can be worked through a piece at a time."
 shot = "scripts"
 
 [[feature]]
-title = "Results at the line, figures by run"
-text = "Each line's result shows at its end: a sparkline for a vector, a heatmap for a matrix, a value, or a figure to open. Every figure is kept as a card under the run that drew it, with its thumbnail."
+title = "Read results at the line"
+text = "Each line's result shows at its end: a value, a sparkline for a vector, a heatmap for a matrix, or a figure to open. Figures are kept as cards under the run that drew them."
 shot = "results"
 
 [[feature]]
-title = "Console and variables"
-text = "The console runs an expression in the same session as your scripts. Variables lists what they left behind, with types, sizes and a preview, updated after every run."
+title = "Check variables, try things in the console"
+text = "Variables lists what the session holds, with types, sizes and a preview, updated after every run. The console runs an expression in the same session as the scripts."
 shot = "variables"
 
 [[feature]]
-title = "Figures"
-text = "What your code shows as SVG or PNG becomes a figure beside the editor, kept per run, to pan and zoom."
+title = "Look at figures"
+text = "What the code shows as SVG or PNG becomes a figure beside the editor, kept per run, to pan and zoom."
 shot = "figures"
 
 [[feature]]
-title = "3D figures"
-text = "JulixPlot draws 3D axes too: a surface or a curve you orbit with a drag, zoom with the wheel and snap to a side from the view cube."
+title = "Turn a 3D figure"
+text = "JulixPlot draws 3D axes too: drag to orbit a surface or a curve, zoom with the wheel, and snap to a side from the view cube."
 shot = "figure3d"
 
 [[feature]]
 title = "Shared with Simplicial"
 text = "While a Simplicial station runs, the session's variables show in its Variables card, and a block's setting can bind to one."
+
+[[compare]]
+with = "VS Code with the Julia extension"
+text = "The usual setup, with a REPL, a workspace and a plot pane, and the same ## cells. Julix is a smaller window for this one job and needs no Julia on the computer; VS Code edits every language."
+
+[[compare]]
+with = "Pluto and Jupyter"
+text = "Notebooks keep code and output in one document. Julix works on plain .jl files; the outputs stay in the window."
 
 [[step]]
 title = "Install it"
