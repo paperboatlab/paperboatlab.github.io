@@ -94,7 +94,7 @@ class BuildVersioningTests(unittest.TestCase):
                 work / "platform",
                 {"apps.toml": "".join(
                     f'[[apps]]\nname = "{n}"\nrepo = "{app_remote}"\ndescription = "Demo app"\n' for n in ("demo-app", "julix")),
-                 "docs/index.rst": "Paperboat\n=========\n\nThe platform's manuals.\n"},
+                 "docs/index.rst": "Paperboat\n=========\n\nThe platform manuals.\n"},
                 branch="main",
             )
             # The real builder and theme, copied so the theme change below leaves this repository alone.
@@ -146,7 +146,7 @@ class BuildVersioningTests(unittest.TestCase):
             self.assertIn("An engineering environment", (out / "index.html").read_text())
 
             # The platform's own docs/ is a site of its own, at /paperboat/.
-            self.assertIn("The platform's manuals.", (out / "paperboat/index.html").read_text())
+            self.assertIn("The platform manuals.", (out / "paperboat/index.html").read_text())
             self.assertEqual(next(s for s in sites_json if s["site"] == "paperboat")["kind"], "platform")
             self.assertIn("<h2>Platform</h2>", (out / "docs/index.html").read_text())
 
