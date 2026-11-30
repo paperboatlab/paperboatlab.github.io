@@ -18,7 +18,7 @@ for itself, as a project site would shadow its path here.
 | `/download/` | the Launcher and the newest release's packages, per target: `pages/download.html` in `pages/app.html`'s chrome; the buttons are filled in the browser from the GitHub API, so a release needs no rebuild |
 | `/apps/<name>/` | `docs/` in each app's repository: the platform's `apps.toml` (`paperboatlab/paperboat`) |
 
-`build.py` reads `toolkits.toml` from `simplicial` and `apps.toml` from `paperboat`, clones the listed
+`build.py` reads `toolkits.toml` and `apps.toml` from `paperboat` (the platform's registries), clones the listed
 repositories (and `paperboat` itself, for its own `docs/`), discovers tracked versions directly from git refs (`release` branch if present, SemVer
 `v*` tags, and `dev`), and builds each version with this repository's `docs/site/build.py` and its theme
 in `docs/_static/` (producing HTML and the `help.json` bundle used by each app's Help window). No

@@ -6,11 +6,10 @@
 
 site.sh runs both, with the catalog tool built in between, and serves the result: the pipeline runs it too.
 
-WORK holds a Simplicial checkout (WORK/simplicial: the engine, its built-in toolkits and toolkits.toml);
-every other repository is cloned next to it from the manifests (Simplicial's toolkits.toml, the
-platform's apps.toml), so this repository keeps no list of its own. Versions for every repository are
-tracked directly from git refs (`release` branch if present, `v*` release tags, and `dev`). Each
-site/version is built by docs/site/build.py (here, with its theme in docs/_static) into
+WORK holds a Simplicial checkout (WORK/simplicial: the engine and its built-in toolkits); every other
+repository is cloned next to it from the platform's manifests (toolkits.toml, apps.toml), so this
+repository keeps no list of its own. Versions for every repository are tracked directly from git refs
+(`release` branch if present, `v*` release tags, and `dev`). Each site/version is built by docs/site/build.py (here, with its theme in docs/_static) into
 OUT/<site>/<version>/, and each site's default version (release > latest tag > dev) is also served
 at OUT/<site>/ for backwards-compatible links and Help lookups.
 """
@@ -172,35 +171,35 @@ def sites(
     include_prereleases: bool = False,
     max_tags: int = 0,
 ) -> list[dict]:
-    """Every site and its git-tracked versions, from Simplicial's toolkits.toml and the platform's apps.toml."""
+    """Every site and its git-tracked versions, from the platform's toolkits.toml and apps.toml."""
     pb_repo = checkout(work, "simplicial", ORG + "simplicial", fetch=fetch)
 
     pb_versions = discover_versions(pb_repo, include_prereleases=include_prereleases, max_tags=max_tags)
     trees_root = work / ".trees"
 
-    # Extract each tracked Simplicial ref once so toolkits.toml and the built-in toolkits come from that version.
+    # Extract each tracked Simplicial ref once so the built-in toolkits come from that version.
     pb_trees: dict[str, Path] = {}
-    toolkit_defs: dict[str, dict] = {}
     builtin_names: list[str] = []
     for v in pb_versions:
         tree = materialize_ref(pb_repo, v["ref"], trees_root / "simplicial" / safe_dir_name(v["version"]))
         pb_trees[v["version"]] = tree
-        if (tree / "toolkits.toml").exists():
-            for t in tomllib.loads((tree / "toolkits.toml").read_text()).get("toolkits", []):
-                toolkit_defs.setdefault(t["name"], t)
         for docs in sorted((tree / "engine/toolkit/src").glob("*/docs")):
             if docs.parent.name not in builtin_names:
                 builtin_names.append(docs.parent.name)
 
-    # The platform's app registry (paperboatlab/paperboat).
+    # The platform's registries (paperboatlab/paperboat): its apps, and the toolkits (the only toolkit registry).
     # ponytail: read at origin/HEAD only, not per platform version; version it when the platform tags releases.
-    app_defs: dict[str, dict] = {}
     platform = checkout(work, "platform", ORG + "paperboat", fetch=fetch)
-    for ref in ("HEAD",) if platform.parent == LOCAL else ("refs/remotes/origin/HEAD", "HEAD"):
-        if git_ok(platform, "cat-file", "-e", f"{ref}:apps.toml"):
-            for a in tomllib.loads(git(platform, "show", f"{ref}:apps.toml")).get("apps", []):
-                app_defs.setdefault(a["name"], {**a, "kind": "app"})
-            break
+
+    def registry(name: str, key: str) -> list[dict]:
+        for ref in ("HEAD",) if platform.parent == LOCAL else ("refs/remotes/origin/HEAD", "HEAD"):
+            if git_ok(platform, "cat-file", "-e", f"{ref}:{name}"):
+                return tomllib.loads(git(platform, "show", f"{ref}:{name}")).get(key, [])
+        return []
+
+    app_defs = {a["name"]: {**a, "kind": "app"} for a in registry("apps.toml", "apps")}
+    # base is Simplicial's own engine/toolkit/src, built in above
+    toolkit_defs = {t["name"]: t for t in registry("toolkits.toml", "toolkits") if t.get("kind") == "optional"}
 
     out: list[dict] = []
 
@@ -248,7 +247,7 @@ def sites(
             "kind": "toolkit",
             "repo": t["repo"].removesuffix(".git"),
             "description": t.get("description", ""),
-            "requires": t.get("requires", []),
+            "requires": t.get("needs", []),
             "versions": ver_entries,
         })
 
