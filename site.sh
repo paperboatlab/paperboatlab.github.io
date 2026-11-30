@@ -36,8 +36,8 @@ cp -a work/.trees/simplicial/dev work/catalog-src
 for d in work/.trees/toolkit-*/dev/engine/toolkit/*; do cp -a "$d" work/catalog-src/engine/toolkit/; done
 cmake -S work/catalog-src/engine -B work/build -G Ninja -DCMAKE_BUILD_TYPE=Release \
   -DPAPERBOAT_BUILD_TESTS=OFF -DPAPERBOAT_WITH_SUNDIALS=OFF
-# Half the cores by default, so a local build leaves the machine usable; CI sets its own.
-cmake --build work/build --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-$(( ($(nproc) + 1) / 2 ))}"
+# Two jobs by default, so a local build leaves the machine usable; CI sets its own.
+cmake --build work/build --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-2}"
 
 url=https://paperboatlab.org/
 ((serve)) && url=http://localhost:$port/
