@@ -60,6 +60,8 @@ jobs:
       # The same script builds the site locally (README): clone, build the catalog tool, build every site.
       - name: Build every site and tracked version
         run: ./site.sh --no-serve --previous previous --reuse-tags
+        env:
+          CMAKE_BUILD_PARALLEL_LEVEL: 4   # every core of the runner; site.sh defaults to half
       - name: Run build script unit tests
         run: python3 -m unittest test_build.py
       - name: Keep this build for the next run
