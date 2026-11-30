@@ -26,15 +26,19 @@ private repository is read: the -legacy repositories are private, and their manu
 published. `tokens.css` is generated from paperboat-ui (checked out beside this repository): run
 `python3 docs/gen_tokens.py` when its tokens change (`--check` says whether they did).
 
-## Build
+## Preview and build
 
-With the repositories cloned under `work/`:
+`site.sh` builds the whole site into `_site/` and serves it at <http://localhost:8000/>; the pages
+workflow runs the same script with `--no-serve`, so what you review is what deploys:
 
 ```sh
-python3 build.py --work work --fetch
-python3 build.py --work work --out _site --engine ../simplicial/engine/build/tools/paperboat-catalog
-python3 -m http.server -d _site
+./site.sh                                          # clone into work/, build everything, serve
+./site.sh --local ~/Projects/paperboatlab --dev-only   # those checkouts' HEAD (an unmerged branch), dev only
 ```
+
+It needs git, CMake, Ninja and a C++20 compiler (for Simplicial's catalog tool), and installs Sphinx
+and Shibuya into `.venv/` if Python lacks them. `--local` builds committed work only; repositories
+not checked out there are cloned. Other options go to `build.py`.
 
 Run the unit tests:
 

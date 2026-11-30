@@ -58,6 +58,28 @@ class BuildVersioningTests(unittest.TestCase):
             self.assertEqual([v["version"] for v in vers_with_rel], ["release", "v0.2.0", "v0.1.0", "dev"])
             self.assertEqual(build.default_version(vers_with_rel)["version"], "release")
 
+    def test_local_checkout_builds_its_head_as_dev(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo = root / "app"
+            init_repo(repo, {"docs/index.rst": "App\n===\n\nDev.\n"}, branch="dev")
+            git(repo, "tag", "v0.1.0")
+            git(repo, "checkout", "-q", "-b", "feature")
+            (repo / "docs/index.rst").write_text("App\n===\n\nUnmerged.\n")
+            git(repo, "commit", "-qam", "feature")
+            try:
+                build.LOCAL, build.DEV_ONLY = root, True
+                self.assertEqual(build.checkout(root / "work", "app", "https://example.org/x/app.git"), repo)
+                vers = build.discover_versions(repo)
+                self.assertEqual([(v["version"], v["ref"]) for v in vers], [("dev", "HEAD")])
+                tree = build.materialize_ref(repo, "HEAD", root / "tree")
+                self.assertIn("Unmerged.", (tree / "docs/index.rst").read_text())
+                git(repo, "checkout", "-q", "dev")   # HEAD moved: the cached tree follows it
+                tree = build.materialize_ref(repo, "HEAD", root / "tree")
+                self.assertIn("Dev.", (tree / "docs/index.rst").read_text())
+            finally:
+                build.LOCAL, build.DEV_ONLY = None, False
+
     def test_prerelease_fallback_when_no_stable_tag(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp) / "pre"

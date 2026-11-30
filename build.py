@@ -4,6 +4,8 @@
     python3 build.py --work WORK --fetch                 # clone/fetch what the manifests name
     python3 build.py --work WORK --out OUT --engine paperboat-catalog [--previous PREV]
 
+site.sh runs both, with the catalog tool built in between, and serves the result: the pipeline runs it too.
+
 WORK holds a Simplicial checkout (WORK/simplicial: the engine, its built-in toolkits and toolkits.toml);
 every other repository is cloned next to it from the manifests (Simplicial's toolkits.toml, the
 platform's apps.toml), so this repository keeps no list of its own. Versions for every repository are
@@ -34,6 +36,8 @@ DOCS = HERE / "docs"   # the docs builder (site/) and its theme (_static/); toke
 ORG = "https://github.com/paperboatlab/"
 SITE_ORG_URL = "https://paperboatlab.org/"
 SEMVER_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$")
+LOCAL: Path | None = None   # --local: use the checkouts here, their HEAD as dev, instead of clones
+DEV_ONLY = False            # --dev-only: skip the release branch and tags
 
 
 def git(repo: Path, *args: str) -> str:
@@ -59,6 +63,8 @@ def parse_semver(tag: str) -> tuple[int, int, int, int, tuple] | None:
 
 def checkout(work: Path, name: str, url: str, fetch: bool = False) -> Path:
     path = work / name
+    if LOCAL and (LOCAL / Path(url).stem / ".git").exists():
+        return LOCAL / Path(url).stem
     if not path.exists():
         subprocess.run(["git", "clone", "-q", "--filter=blob:none", url, str(path)], check=True)
     elif fetch and git_ok(path, "remote", "get-url", "origin"):
@@ -81,7 +87,7 @@ def discover_versions(repo: Path, *, include_prereleases: bool = False, max_tags
     versions: list[dict] = []
     seen_versions: set[str] = set()
 
-    release_ref = resolve_branch_ref(repo, "release")
+    release_ref = None if DEV_ONLY else resolve_branch_ref(repo, "release")
     if release_ref:
         commit = git(repo, "rev-parse", "--short", release_ref)
         versions.append({
@@ -93,7 +99,7 @@ def discover_versions(repo: Path, *, include_prereleases: bool = False, max_tags
         })
         seen_versions.add("release")
 
-    raw_tags = git(repo, "tag", "-l", "v*").splitlines()
+    raw_tags = [] if DEV_ONLY else git(repo, "tag", "-l", "v*").splitlines()
     parsed = [(parse_semver(t), t) for t in raw_tags]
     valid_tags = [(key, tag) for key, tag in parsed if key is not None]
     valid_tags.sort(key=lambda item: item[0], reverse=True)
@@ -118,7 +124,8 @@ def discover_versions(repo: Path, *, include_prereleases: bool = False, max_tags
         })
         seen_versions.add(tag)
 
-    dev_ref = resolve_branch_ref(repo, "dev") or resolve_branch_ref(repo, "main") or "HEAD"
+    local = LOCAL is not None and repo.parent == LOCAL
+    dev_ref = "HEAD" if local else resolve_branch_ref(repo, "dev") or resolve_branch_ref(repo, "main") or "HEAD"
     if "dev" not in seen_versions and git_ok(repo, "rev-parse", "--verify", "--quiet", dev_ref):
         commit = git(repo, "rev-parse", "--short", dev_ref)
         versions.append({
@@ -142,14 +149,15 @@ def default_version(versions: list[dict]) -> dict | None:
 
 def materialize_ref(repo: Path, ref: str, dest: Path) -> Path:
     """Export `ref` from `repo` into `dest` via `git archive` (safe across concurrent/dirty checkouts)."""
-    if (dest / ".pb-ref").exists() and (dest / ".pb-ref").read_text().strip() == ref:
+    commit = git(repo, "rev-parse", ref)   # not the ref's name: a branch or HEAD moves between runs
+    if (dest / ".pb-ref").exists() and (dest / ".pb-ref").read_text().strip() == commit:
         return dest
     shutil.rmtree(dest, ignore_errors=True)
     dest.mkdir(parents=True, exist_ok=True)
     proc = subprocess.run(["git", "-C", str(repo), "archive", "--format=tar", ref], capture_output=True, check=True)
     with tarfile.open(fileobj=io.BytesIO(proc.stdout), mode="r:") as tf:
         tf.extractall(dest, filter="data")
-    (dest / ".pb-ref").write_text(ref)
+    (dest / ".pb-ref").write_text(commit)
     return dest
 
 
@@ -188,7 +196,7 @@ def sites(
     # ponytail: read at origin/HEAD only, not per platform version; version it when the platform tags releases.
     app_defs: dict[str, dict] = {}
     platform = checkout(work, "platform", ORG + "paperboat", fetch=fetch)
-    for ref in ("refs/remotes/origin/HEAD", "HEAD"):
+    for ref in ("HEAD",) if platform.parent == LOCAL else ("refs/remotes/origin/HEAD", "HEAD"):
         if git_ok(platform, "cat-file", "-e", f"{ref}:apps.toml"):
             for a in tomllib.loads(git(platform, "show", f"{ref}:apps.toml")).get("apps", []):
                 app_defs.setdefault(a["name"], {**a, "kind": "app"})
@@ -327,6 +335,7 @@ def build_site(
     cmd = [
         sys.executable, str(builder), str(ver["src"]), str(out),
         "--name", site["site"],
+        "--title", site["title"],
         "--repo", site["repo"],
         "--version", ver["version"],
         "--url", url,
@@ -334,7 +343,7 @@ def build_site(
     ]
     if ver.get("package"):
         cmd += ["--engine", engine, "--package", ver["package"], "--blocks", str(ver["blocks"])]
-    res = subprocess.run(cmd, capture_output=True, text=True, env={**os.environ, "PB_ORG_URL": SITE_ORG_URL})
+    res = subprocess.run(cmd, capture_output=True, text=True)   # PB_ORG_URL: main() sets it from --org-url
     return res.returncode == 0, (res.stdout + res.stderr)[-4000:]
 
 
@@ -486,9 +495,14 @@ def main() -> int:
     ap.add_argument("--include-prereleases", action="store_true", help="include v*-alpha/rc tags even when stable tags exist")
     ap.add_argument("--max-tags", type=int, default=0, help="maximum release tags per repository (0 = all)")
     ap.add_argument("--reuse-tags", action="store_true", help="reuse immutable tag builds from --previous when commit and versions match")
+    ap.add_argument("--local", type=Path, help="build the repositories checked out here (their HEAD as dev), cloning the rest")
+    ap.add_argument("--dev-only", action="store_true", help="build dev only: no release branch or tags")
     args = ap.parse_args()
+    global LOCAL, DEV_ONLY
+    LOCAL, DEV_ONLY = args.local and args.local.expanduser().resolve(), args.dev_only
 
     org_url = args.org_url if args.org_url.endswith("/") else args.org_url + "/"
+    os.environ["PB_ORG_URL"] = org_url   # the theme's links back to the hub and landing
     all_sites = sites(
         args.work,
         fetch=args.fetch,
