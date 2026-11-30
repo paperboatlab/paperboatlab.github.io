@@ -413,7 +413,7 @@ def app_page(app: str) -> str:
     if c.get("screenshot"):
         shot = ('<div class="shot"><img class="lt" src="light.webp" alt="{0} in light mode">'
                 '<img class="dk" src="dark.webp" alt="{0} in dark mode"></div>').format(esc(c["label"]))
-    elif any(f.get("shot") for f in c["feature"]):   # the features show the app
+    elif any(f.get("shot") or f.get("todo") for f in c["feature"]):   # the features show the app
         shot = ""
     else:  # no screenshot yet: an empty window frame with the tile
         shot = '<div class="shot empty" role="img" aria-label="No screenshot yet"><img src="tile.png" alt=""></div>'
@@ -423,12 +423,18 @@ def app_page(app: str) -> str:
         "line": esc(c["line"]),
         "shot": shot,
         # a feature with a shot is shown large, beside its picture (<shot>-light/-dark.webp); the rest are cards
+        "about": "".join(f"<p>{esc(p)}</p>" for p in c.get("about", [])),
+        # how it differs from the tools people usually use for this: one card per tool, then where it stands
+        "compare": "".join(f'<div class="feat"><h3>{esc(x["with"])}</h3><p>{esc(x["text"])}</p></div>' for x in c.get("compare", [])),
+        "status": f'<p class="status">{esc(c["status"])}</p>' if c.get("status") else "",
+        # a feature with a shot is shown large over its picture; one with todo, over an empty frame saying so
         "showcase": "".join(
             f'<div class="show"><div class="txt"><h3>{esc(f["title"])}</h3><p>{esc(f["text"])}</p></div>'
-            f'<div class="shot"><img class="lt" src="{esc(f["shot"])}-light.webp" alt="{esc(f["title"])}" loading="lazy">'
-            f'<img class="dk" src="{esc(f["shot"])}-dark.webp" alt="{esc(f["title"])}" loading="lazy"></div></div>'
-            for f in c["feature"] if f.get("shot")),
-        "features": "".join(f'<div class="feat"><h3>{esc(f["title"])}</h3><p>{esc(f["text"])}</p></div>' for f in c["feature"] if not f.get("shot")),
+            + (f'<div class="shot"><img class="lt" src="{esc(f["shot"])}-light.webp" alt="{esc(f["title"])}" loading="lazy">'
+               f'<img class="dk" src="{esc(f["shot"])}-dark.webp" alt="{esc(f["title"])}" loading="lazy"></div></div>' if f.get("shot") else
+               f'<div class="shot empty todo" role="img" aria-label="Screenshot to come"><span>Screenshot to come: {esc(f["todo"])}</span></div></div>')
+            for f in c["feature"] if f.get("shot") or f.get("todo")),
+        "features": "".join(f'<div class="feat"><h3>{esc(f["title"])}</h3><p>{esc(f["text"])}</p></div>' for f in c["feature"] if not (f.get("shot") or f.get("todo"))),
         "tags": "".join(f"<i>{esc(t)}</i>" for t in c["tags"]),
         "runs": esc(c["runs"]),
         "note": f'<p class="note">{esc(c["note"])}</p>' if c.get("note") else "",

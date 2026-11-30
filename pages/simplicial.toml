@@ -1,5 +1,5 @@
 # Simplicial's page at /simplicial/ (pages/app.html). Facts from simplicial's README, its manual
-# (/apps/simplicial/) and its commands.toml.
+# (/apps/simplicial/), its ARCHITECTURE.md, and articula's docs/export.rst for the import.
 label = "Simplicial"
 line = "Visual flow, station and block-diagram simulation: a C++20 engine, stations in C++, Python or Julia, and toolkits of blocks."
 screenshot = ""   # the showcased features show the app
@@ -7,33 +7,48 @@ tags = ["C++", "Python", "Julia"]
 runs = "The engine is C++20; Python and Julia stations run in Paperboat's runtimes, in containers."
 getting_started = "getting_started.html"
 note = "v0.1 is in beta, for Linux x86_64."
+about = ["A station is the equipment you simulate; a flow is the process you run on it. Simplicial keeps the two apart, gives you controls and plots for them without any interface to build, and runs them while you watch."]
+status = "Where it stands: v0.1, in beta, Linux x86_64 only. Simplicial is being rebuilt on the new platform, and parts of its manual are not written yet."
 
 [[feature]]
-title = "Setup"
-text = "A 2D or 3D scene of the things in a station. Pick one to set its properties; a property can be bound to a variable."
+title = "Bring in a model from Articula"
+text = "Build the physical model in Articula, in Modelica, then press Start in Simplicial, or Export station… to keep the .pst in your folder or hub. You get a station: the model's parameters are properties of its object on the Station page, its inputs and outputs are a block on the Flow, and a model with MultiBody bodies and joints moves in the 3D view as it runs. A model without events runs as equations; one with events runs as an FMU."
+todo = "Simplicial on a station exported from Articula: the model's object and its parameters on the Station page, its block on the Flow"
+
+[[feature]]
+title = "Keep the equipment apart from the process"
+text = "Simplicial follows the ISA-88 split between equipment and procedure. The station (.pst) holds the equipment: its parts, their properties such as a mass or a length, and their initial conditions, all set on the Station page. A flow (.psf) holds the procedure: the blocks that drive the station, read it and decide what to do. A flow stores only what it changes, so one station can carry several flows, a flow can be rewired without touching the station, and a new version of the station opens under every flow that uses it, with a warning for anything that no longer fits."
 shot = "setup"
 
 [[feature]]
-title = "Flow"
-text = "A node graph of blocks that turns the setup into results: wire ports, set parameters. A setting takes a number, a variable or a formula of them."
-shot = "flow"
-
-[[feature]]
-title = "Run"
-text = "Watch it while it runs: the scene moves, the Board plots live values, and progress and logs follow along. Every run is kept."
+title = "Controls and plots with nothing to build"
+text = "The Board comes from the flow: each monitor block in it (a graph, a scope, a display, a lamp, a switch, a choice) is an instrument on the Board, and each station object's properties are on the Station page. Nothing is laid out by hand before the first run. To change it, Arrange the Board: drag instruments or move them with the arrow keys, set their sizes, add tabs, headings, notes and separators, and put live block values in a label. The layout is saved with the flow, and a station can bring a starting layout of its own."
 shot = "run"
 
 [[feature]]
-title = "Stations and flows"
-text = "A .pst is the station, in C++, Python or Julia. A .psf flow keeps only what it changes and finds its station by name and version."
+title = "Wire a flow"
+text = "Drag from an output to an input to wire blocks; Arrange lays them out along their wires. Add block opens the library, grouped by toolkit and searchable, and / searches for a block at the pointer. A number setting takes a number, a variable's name or a formula such as kp / 5."
+shot = "flow"
+
+[[feature]]
+title = "Run and watch"
+text = "Ctrl R runs the flow: the scene moves, the Board plots live values, and progress and logs follow along. Esc cancels. Every run is kept."
+
+[[feature]]
+title = "Stations in C++, Python or Julia"
+text = "paperboat new demo --python makes a station to start from: the engine runs the graph, and your file adds the domain's parts."
 
 [[feature]]
 title = "Julix's variables"
-text = "While Julix runs, its session's variables show under From Julix; a block's setting binds to one, as to any variable."
+text = "While Julix runs, its session's variables show in the Variables card under From Julix; a setting binds to one as to any other variable."
 
 [[feature]]
 title = "Toolkits"
-text = "Optional packages of blocks: control, optimization, OpenCV and mesh operations."
+text = "Optional packages of blocks, installed from Run › Toolkits…: control, optimisation, OpenCV and mesh operations."
+
+[[compare]]
+with = "A scene beside the diagram"
+text = "Block-diagram tools usually show the blocks and the plots. A Simplicial station adds a scene of its parts that moves while it runs, and its blocks can be written in C++, Python or Julia. It is free software (GNU GPL version 3)."
 
 [[step]]
 title = "Install it"

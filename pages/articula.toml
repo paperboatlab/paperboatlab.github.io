@@ -6,29 +6,41 @@ note = "v0.1 is in beta, for Linux x86_64."
 tags = ["Modelica", "OpenModelica"]
 runs = "OpenModelica's omc runs as Paperboat's omc runtime, in a container: nothing to install on the host but Paperboat and the app."
 getting_started = "getting_started.html"
+about = ["You build a physical model from parts, as you would draw its schematic, and simulate it. Modelica connects parts by equations, so you wire a motor to a load without choosing which way each signal flows; OpenModelica's compiler, omc, works out the rest."]
+status = "Where it stands: v0.1, in beta, Linux x86_64 only, rebuilt on the new platform from Squero Studio OM."
 
 [[feature]]
-title = "Diagram and model check"
-text = "Wire components and connectors on a canvas, or edit the .mo as text. Every edit goes through omc, so the file stays OMEdit-compatible, and the bar under the diagram counts equations and unknowns as you go."
-shot = "diagram"
-
-[[feature]]
-title = "Library browser"
-text = "The Modelica Standard Library and your own packages as one tree. Drag a part onto the diagram; F1 reads its class's documentation."
+title = "Find parts in the library"
+text = "The Modelica Standard Library and your own packages are one tree. Drag a part onto the diagram; F1 reads its class's documentation."
 shot = "library"
 
 [[feature]]
+title = "Wire a diagram, check the model"
+text = "Connect the parts' ports on the canvas, or edit the .mo as text. Every edit goes through omc, so the file stays standard Modelica that OpenModelica reads, and the bar under the diagram counts equations and unknowns as you go. Check (Model › Check) lists omc's messages in the Console."
+shot = "diagram"
+
+[[feature]]
 title = "Simulate and plot"
-text = "Simulate runs the model in omc, beside the diagram. Tick variables in the browser to plot them, and read each one's final value."
+text = "Simulate (Ctrl R) runs the model with the stop time and solver in one row above the results. Tick variables in the browser to plot them, and read each one's final value."
 shot = "simulate"
 
 [[feature]]
-title = "Export a station"
-text = "Download the model as a Simplicial station (.pst), or start it; its parameters become the station's settings."
+title = "Watch a 3D model move"
+text = "A Modelica.Mechanics.MultiBody model that has been simulated also shows in 3D, its shapes played back against the run's time. Ctrl K, Open example: 05 Double pendulum shows one."
+todo = "the 3d stage playing back the 05 Double pendulum example"
+
+[[feature]]
+title = "Export to the other apps"
+text = "Model › Export… writes the model as a Simplicial station (its parameters become the station's settings), a linear model (A, B, C and D as Julia, Python or Modelica code) for Julix, an FMU (FMI 2.0 or 3.0) or the flat model. Each export also shows the same articula export command for a terminal."
+todo = "the Export dialog, a Station export chosen"
 
 [[feature]]
 title = "Folders and hubs"
 text = "Work in a folder or a Malachite hub; omc sees only that workspace."
+
+[[compare]]
+with = "Standard Modelica"
+text = "Articula uses OpenModelica's compiler, so a .mo saved here is standard Modelica that OpenModelica reads. omc runs in a container, so OpenModelica isn't installed on the computer, and a model exports straight to a Simplicial station."
 
 [[step]]
 title = "Install it"
