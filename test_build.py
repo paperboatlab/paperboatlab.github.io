@@ -80,6 +80,23 @@ class BuildVersioningTests(unittest.TestCase):
             finally:
                 build.LOCAL, build.DEV_ONLY = None, False
 
+    def test_optional_toolkits_come_from_the_platform_registry(self) -> None:
+        # simplicial#132: one registry, the platform's; Simplicial's own toolkits.toml is not read
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            meshop = tmp / "remotes/meshop"
+            init_repo(meshop, {"engine/toolkit/meshop/docs/index.rst": "Meshop\n======\n"}, branch="dev")
+            work = tmp / "work"
+            init_repo(work / "simplicial", {"toolkits.toml": '[[toolkits]]\nname = "stale"\nrepo = "nowhere"\n'}, branch="dev")
+            init_repo(work / "platform", {"toolkits.toml": (
+                '[[toolkits]]\nname = "base"\nkind = "base"\nrepo = "x"\n'
+                f'[[toolkits]]\nname = "meshop"\nkind = "optional"\nrepo = "{meshop}"\ndescription = "Meshes"\nneeds = ["optimization"]\n')},
+                branch="main")
+            toolkits = {s["site"]: s for s in build.sites(work) if s["kind"] == "toolkit"}
+            self.assertEqual(list(toolkits), ["toolkits/meshop"])
+            self.assertEqual(toolkits["toolkits/meshop"]["requires"], ["optimization"])
+            self.assertEqual(toolkits["toolkits/meshop"]["description"], "Meshes")
+
     def test_prerelease_fallback_when_no_stable_tag(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp) / "pre"
