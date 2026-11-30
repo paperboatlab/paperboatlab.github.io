@@ -422,7 +422,6 @@ def app_page(app: str) -> str:
         "label": esc(c["label"]),
         "line": esc(c["line"]),
         "shot": shot,
-        # a feature with a shot is shown large, beside its picture (<shot>-light/-dark.webp); the rest are cards
         "about": "".join(f"<p>{esc(p)}</p>" for p in c.get("about", [])),
         # how it differs from the tools people usually use for this: one card per tool, then where it stands
         "compare": "".join(f'<div class="feat"><h3>{esc(x["with"])}</h3><p>{esc(x["text"])}</p></div>' for x in c.get("compare", [])),
