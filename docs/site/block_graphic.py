@@ -1,7 +1,7 @@
 """Render Paperboat block graphics (compact plate and original card) as HTML + SVG.
 
-Mirrors the web UI's block rendering rules (`paperboat-shared/src/icon.ts`, `Compact.tsx`,
-`ports.ts`, `poly.ts`, and `apps/web/src/Block.tsx`) so generated toolkit documentation
+Mirrors the kit's block rendering rules (paperboat-ui `src/canvas/icon.ts`, `Compact.tsx`,
+`ports.ts` and `poly.ts`) so generated toolkit documentation
 pages show accurate previews in both light and dark themes without browser dependencies.
 """
 

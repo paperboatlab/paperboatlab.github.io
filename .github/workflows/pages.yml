@@ -35,6 +35,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      # The docs' tokens.css is generated from the kit's; fail when the kit has moved on without it.
+      - name: Check the docs' tokens match the kit
+        run: |
+          git clone --depth 1 https://github.com/paperboatlab/paperboat-ui ../paperboat-ui
+          python3 docs/gen_tokens.py --check
       - name: Install tools
         run: |
           sudo apt-get update
