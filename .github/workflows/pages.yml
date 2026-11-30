@@ -35,11 +35,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      # The docs' tokens.css is generated from the kit's; fail when the kit has moved on without it.
+      # The docs' tokens.css is generated from the kit's. A PR or a push to dev fails when the kit has moved on
+      # without it; a deploy only warns, so a kit change never holds back the nightly site.
       - name: Check the docs' tokens match the kit
+        env:
+          DEPLOYS: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/release' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'repository_dispatch') }}
         run: |
           git clone --depth 1 https://github.com/paperboatlab/paperboat-ui ../paperboat-ui
-          python3 docs/gen_tokens.py --check
+          python3 docs/gen_tokens.py --check || { [ "$DEPLOYS" = true ] || exit 1; echo "::warning::docs/_static/tokens.css is behind the kit: run python3 docs/gen_tokens.py"; }
       - name: Install tools
         run: |
           sudo apt-get update
