@@ -1,4 +1,5 @@
-# Malachite's page at /malachite/ (pages/app.html). Facts from malachite's README, its manual (/apps/malachite/) and ARCHITECTURE.md.
+# Malachite's page at /malachite/ (pages/app.html). Facts from malachite's README, its manual (/apps/malachite/) and ARCHITECTURE.md; [[together]] from its
+# docs/hubs.rst, notes.rst and cells.rst, each app's docs on hubs, and paperboat's docs/user/launcher.rst.
 label = "Malachite"
 line = "The hub of your work: notes, models, flows, scripts and results in one folder that every Paperboat app opens, with Julia and Python cells in the notes."
 screenshot = ""   # the showcased features show the app
@@ -38,10 +39,6 @@ title = "One session per language"
 text = "Julia and Python cells run in Paperboat's runtimes, one session per language that every note in the hub shares."
 
 [[feature]]
-title = "Every Paperboat app opens it"
-text = "Articula, Simplicial and Julix work in the same hub, and a file opens in its own app."
-
-[[feature]]
 title = "Cloud hubs"
 text = "Keep a hub in a cloud folder you already sync; Malachite syncs nothing itself and marks the conflict copies the sync leaves."
 
@@ -63,3 +60,23 @@ text = "A folder named here opens as a hub; its settings are written on first op
 title = "Write a note with a cell"
 code = "# Step response\nThe data: [[data/tank-step.csv]].\n\n```julia\nusing DelimitedFiles\nd = readdlm(\"data/tank-step.csv\", ',', skipstart = 1)\nτ = d[findfirst(d[:, 2] .>= 0.632 * d[end, 2]), 1]\n```"
 text = "With the note at the hub's root and the CSV in data/, run the cell: it reads the file the note links and shows τ, the time to 63 % of the final level."
+
+[[together]]
+app = "Simplicial"
+text = "Simplicial opens a hub and keeps its flows and stations there. In a note, ![[flows/mix.psf]] draws a flow read-only, its blocks and wires, or only one part of it with #name; ![[stations/rig.pst]] shows a station's objects, toolkits and starter flow. Open in Simplicial runs or edits it."
+todo = "pages/malachite/with-simplicial-light.webp and -dark: a note embedding a .psf, the flow card drawn in the note with Open in Simplicial on its foot"
+
+[[together]]
+app = "Julix"
+text = "Julix opens a hub's scripts, and a link to a .jl opens it in Julix. Embedded in a note, ![[models/tank_step.jl]] is a run card: it runs in the hub's Julia session from the script's own folder, as Julix runs it, and its output, JulixPlot figures included, stays under the card, marked stale once the script changes."
+todo = "pages/malachite/with-julix-light.webp and -dark: a note with a .jl run card and its figure under it, the same script open in Julix on the hub beside it"
+
+[[together]]
+app = "Articula"
+text = "Articula opens a hub's Modelica models and exports into the hub: a station for Simplicial in stations/, an FMU or a linear model in out/. In a note, ![[model/Furuta.mo]] shows the class the file declares, its description and the classes inside, and opens it in Articula."
+todo = "pages/malachite/with-articula-light.webp and -dark: a note embedding a .mo, its class card in the note, and Articula open on the same hub"
+
+[[together]]
+app = "The Launcher"
+text = "With Malachite installed, the Launcher has a Hubs page: make, add, rename and move the hubs on this computer, and see and restore their history. The Launcher sets hubs up; each app picks its own from its bar."
+todo = "pages/malachite/with-launcher-light.webp and -dark: the Launcher's Hubs page with a few hubs listed and one hub's History open"

@@ -432,6 +432,15 @@ def app_page(app: str) -> str:
                f'<img class="dk" src="{esc(f["shot"])}-dark.webp" alt="{esc(f["title"])}" loading="lazy"></div></div>' if f.get("shot") else
                f'<div class="shot empty todo" role="img" aria-label="Screenshot to come"><span>Screenshot to come: {esc(f["todo"])}</span></div></div>')
             for f in c["feature"] if f.get("shot") or f.get("todo")),
+        # how it works with the other apps: a card per app, each over its own picture (or an empty frame saying which)
+        "together": "" if not c.get("together") else (
+            '<section aria-labelledby="together"><h2 id="together">With the other apps</h2><div class="duo">'
+            + "".join(f'<div class="feat"><h3>{esc(x["app"])}</h3><p>{esc(x["text"])}</p>'
+                      + (f'<div class="shot"><img class="lt" src="{esc(x["shot"])}-light.webp" alt="{esc(x["app"])} with {esc(c["label"])}" loading="lazy">'
+                         f'<img class="dk" src="{esc(x["shot"])}-dark.webp" alt="{esc(x["app"])} with {esc(c["label"])}" loading="lazy"></div></div>' if x.get("shot") else
+                         f'<div class="shot empty todo" role="img" aria-label="Screenshot to come"><span>Screenshot to come: {esc(x["todo"])}</span></div></div>')
+                      for x in c["together"])
+            + '</div></section>'),
         "features": "".join(f'<div class="feat"><h3>{esc(f["title"])}</h3><p>{esc(f["text"])}</p></div>' for f in c["feature"] if not (f.get("shot") or f.get("todo"))),
         "tags": "".join(f"<i>{esc(t)}</i>" for t in c["tags"]),
         "runs": esc(c["runs"]),
