@@ -86,6 +86,13 @@ h2{margin:0 0 var(--space-5);font:600 var(--size-xl)/1.15 var(--font-display);le
 .feat h3{margin:0 0 var(--space-2);font:600 18px/1.2 var(--font-display);letter-spacing:-.01em}
 .feat p{margin:0;font:var(--size-sm)/1.55 var(--font-sans);color:var(--text-muted)}
 
+/* with the other apps: a card per app, its picture under its text */
+.duo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:var(--space-4)}
+.duo .feat{display:flex;flex-direction:column}
+.duo .shot{margin-top:auto;border-radius:var(--radius-lg);box-shadow:none}
+.duo p{margin-bottom:var(--space-4)}
+.duo .shot.todo{height:auto;aspect-ratio:16/10}
+
 /* what it runs */
 .runs{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3) var(--space-4)}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
@@ -154,6 +161,7 @@ h2{margin:0 0 var(--space-5);font:600 var(--size-xl)/1.15 var(--font-display);le
   <section aria-labelledby="runs"><h2 id="runs">What it runs</h2><div class="runs"><div class="tags">{{tags}}</div><p>{{runs}}</p></div></section>
   <section aria-labelledby="start"><h2 id="start">Get started</h2>{{note}}<p class="note">Apps install into Paperboat: <a href="/download/">download the Launcher</a>, then press Install on {{label}}'s card on its Apps page (for now on the Beta channel: Settings › Launcher › Update channel), or use the commands below.</p><ol class="steps">{{steps}}</ol>
     <a class="more" href="/apps/{{app}}/{{getting_started}}">Read the getting started</a></section>
+  {{together}}
   <section aria-labelledby="more"><h2 id="more">More</h2><nav class="links" aria-label="More">
     <a href="/apps/{{app}}/">Docs</a><a href="https://github.com/paperboatlab/{{app}}">GitHub</a>
     <a href="https://github.com/paperboatlab/{{app}}/issues">Issues</a><a href="https://github.com/paperboatlab/{{app}}/releases">Releases</a></nav></section>
