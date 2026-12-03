@@ -1,17 +1,19 @@
-# Articula's page at /articula/ (pages/app.html). Facts from articula's README and its manual (/apps/articula/).
+# Articula's page at /articula/ (pages/app.html). Facts from articula at v0.1.1: README, docs/workbench.rst (simulate,
+# re-simulate, plots, a stopped run), docs/export.rst (export and import), src/popover/ComponentDialog.tsx (the component
+# dialog) and src/library/LibraryClass.tsx (Open, Duplicate, Extend).
 label = "Articula"
 line = "Acausal modelling: an OpenModelica editor with a library browser, a diagram, the model's text, a model check, and Simulate with a plot and a variables browser."
 screenshot = ""   # none: the showcased features show the app
-note = "v0.1 is in beta, for Linux x86_64."
+note = "v0.1 runs on Linux x86_64."
 tags = ["Modelica", "OpenModelica"]
 runs = "OpenModelica's omc runs as Paperboat's omc runtime, in a container: nothing to install on the host but Paperboat and the app."
 getting_started = "getting_started.html"
 about = ["You build a physical model from parts, as you would draw its schematic, and simulate it. Modelica connects parts by equations, so you wire a motor to a load without choosing which way each signal flows; OpenModelica's compiler, omc, works out the rest."]
-status = "Where it stands: v0.1, in beta, Linux x86_64 only, rebuilt on the new platform from Squero Studio OM."
+status = "Where it stands: v0.1.1, from the first stable line (v0.1.0), Linux x86_64 only, rebuilt on the new platform from Squero Studio OM."
 
 [[feature]]
 title = "Find parts in the library"
-text = "The Modelica Standard Library and your own packages are one tree. Drag a part onto the diagram; F1 reads its class's documentation."
+text = "The Modelica Standard Library and your own packages are one tree. Drag a part onto the diagram; F1 reads its class's documentation. A library class opens read-only, its diagram or its text, and Duplicate or Extend makes a class of your own from it."
 shot = "library"
 
 [[feature]]
@@ -21,18 +23,31 @@ shot = "diagram"
 
 [[feature]]
 title = "Simulate and plot"
-text = "Simulate (Ctrl R) runs the model with the stop time and solver in one row above the results. Tick variables in the browser to plot them, and read each one's final value."
+text = "Simulate (Ctrl R) runs the model; its stop time, solver and the rest of its setup sit in the run notch, and can be kept in the model. Tick variables in the browser to plot them over time, or two against each other as x–y, in as many plot tabs as you need. The last six runs stay as chips under the plot to show side by side, and CSV saves what a plot shows."
 shot = "simulate"
+
+[[feature]]
+title = "Change a parameter, run again"
+text = "After a run the model's parameters head the variables browser. Type a new value and Re-simulate runs the model again without compiling it, the run before dashed beside the new one. Revert drops the change; Keep in model writes it into the .mo."
+todo = "pages/articula/resimulate-light.webp and -dark: the variables browser after a run with one parameter changed (its old value struck through), the run notch saying Re-simulate · 1 changed, and the plot with the earlier run dashed"
 
 [[feature]]
 title = "Watch a 3D model move"
 text = "A Modelica.Mechanics.MultiBody model that has been simulated also shows in 3D, its shapes played back against the run's time. Ctrl K, Open example: 05 Double pendulum shows one."
-todo = "the 3d stage playing back the 05 Double pendulum example"
+todo = "pages/articula/3d-light.webp and -dark: the 3d stage playing back the 05 Double pendulum example"
 
 [[feature]]
 title = "Export to the other apps"
-text = "Model › Export… writes the model as a Simplicial station (its parameters become the station's settings), a linear model (A, B, C and D as Julia, Python or Modelica code) for Julix, an FMU (FMI 2.0 or 3.0) or the flat model. Each export also shows the same articula export command for a terminal."
-todo = "the Export dialog, a Station export chosen"
+text = "Model › Export… (Ctrl E) writes the model as a Simplicial station (its parameters become the station's settings) or a linear station, a linear model (A, B, C and D as Julia, Python or Modelica code) for Julix, an FMU (FMI 2.0 or 3.0), the flat model, its equations, or the last run's results as CSV. Each export also shows the same articula export command for a terminal. Import brings parameters in from a .toml or .json, a .csv as a data table, or a gain designed in Julix as a block."
+todo = "pages/articula/export-light.webp and -dark: the Export dialog (Ctrl E), its kinds down the left with Station chosen, Where and In a terminal on the right"
+
+[[feature]]
+title = "A part's parameters in one dialog"
+text = "Double-click a part for its parameters, laid out in tabs and groups as its class describes them. Nothing is written until OK, and then the whole change is one undo step."
+
+[[feature]]
+title = "When a run stops"
+text = "A model that builds but stops running gets a card that says when and why: the assert's own words, its line as a link, and a plot of the variables in its condition up to the stop."
 
 [[feature]]
 title = "Folders and hubs"
@@ -44,7 +59,7 @@ text = "Articula uses OpenModelica's compiler, so a .mo saved here is standard M
 
 [[step]]
 title = "Install it"
-code = "paperboat channel beta\npaperboat app install articula"
+code = "paperboat app install articula"
 text = "Installing pulls the omc runtime too."
 
 [[step]]
@@ -56,3 +71,7 @@ text = "Articula opens a folder of .mo files, or a hub. Without one it opens on 
 title = "Add the standard library"
 code = "paperboat package add omc Modelica --project ~/models"
 text = "Then drag parts from Library onto the diagram, wire their ports and press Simulate (Ctrl R)."
+
+[works]
+apps = ["Simplicial", "Julix", "Malachite"]
+text = "Articula exports a model as a Simplicial station or as a linear model for Julix, takes Julix's gain back in, and keeps its models and results in a Malachite hub, where a note shows them."

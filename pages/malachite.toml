@@ -1,5 +1,8 @@
-# Malachite's page at /malachite/ (pages/app.html). Facts from malachite's README, its manual (/apps/malachite/) and ARCHITECTURE.md; [[together]] from its
-# docs/hubs.rst, notes.rst and cells.rst, each app's docs on hubs, and paperboat's docs/user/launcher.rst.
+# Malachite's page at /malachite/ (pages/app.html). Facts from malachite at v0.1.10: README, docs/ (notes, cells, hubs,
+# history, getting_started), client/editor/ (rules.ts, equation.ts, BlockEditor.tsx, grid.tsx, snippet.ts, embed.ts,
+# handles.tsx), client/ (App.tsx: Seal, Edit source; Views.tsx; Diagram.tsx; FlowCard.tsx; Embeds.tsx; Media.tsx).
+# [[together]] and [connect] from those, articula v0.1.1 docs/export.rst, julix v0.1.7 docs/workbench.rst, simplicial
+# v0.1.5 docs/user_manual.rst, and paperboat v0.2.6 apps.toml (opens) and docs/user/launcher.rst.
 label = "Malachite"
 line = "The hub of your work: notes, models, flows, scripts and results in one folder that every Paperboat app opens, with Julia and Python cells in the notes."
 screenshot = ""   # the showcased features show the app
@@ -7,17 +10,27 @@ tags = ["Markdown", "Julia", "Python"]
 runs = "Cells run in Paperboat's Julia and Python runtimes, in containers: nothing to install on the host but Paperboat and the app."
 getting_started = "getting_started.html"
 about = ["Malachite keeps a piece of research in one folder, a hub: the notes, the data, the scripts and models, and the results and plots, linked to each other so the trail from a question to its answer is easy to follow later. On its own it is also a plain Markdown notes app."]
-status = "Where it stands: v0.1, the first app rebuilt on the new platform. Parts of its manual are not written yet."
+status = "Where it stands: v0.1.10, from the first stable line (v0.1.0), and the first app on the new platform. Parts of its manual are not written yet."
 
 [[feature]]
 title = "Link your files together"
-text = "[[name]] links any file in the hub: a note, a script, a model, a station, a data file. ![[plot.png]] puts a picture, a video or a sound in the note, and any other file shows as a card that opens it. Beside each note are its backlinks, each with its line, its outgoing links and the notes around it."
+text = "[[name]] links any file in the hub: a note, a script, a model, a station, a data file; a click opens it in its app. ![[name]] draws it in the note instead: a picture, a video or a sound, another note or one of its sections, a CSV as a plot, and the other apps' files as cards. A link to a file that doesn't exist yet makes it in one click, from a starter. Beside each note are its backlinks, each with its line, its outgoing links and the notes around it."
 shot = "notes"
+
+[[feature]]
+title = "Write in blocks"
+text = "The note you read is the note you edit. Type / for a block: a heading, a list, a to-do, a quote, a table, a code cell, an equation, a diagram, or a note or file to embed. # , - , [] and > at the start of a line do the same, and [[ picks a file to link. A block's handle drags it, and its menu duplicates it, moves it or turns it into another kind. The file stays plain Markdown: Ctrl K › Edit source shows it."
+todo = "pages/malachite/blocks-light.webp and -dark: a note with the / menu open under an empty line, a heading, a to-do list and a table above it, one block's handle menu showing Turn into"
+
+[[feature]]
+title = "Equations where you write them"
+text = "Pick Equation from / or type $$: the LaTeX goes on top and the equation is drawn under it as you type. Click away and only the equation stays; click it to change it. $ in a sentence writes a formula in the line, in a small field above it."
+todo = "pages/malachite/equations-light.webp and -dark: a note with a drawn equation block, one equation open with its LaTeX on top and the drawn result under it, and an inline formula in the paragraph after"
 
 [[feature]]
 title = "Results that stay with their data and code"
 text = "A cell in a note runs in the note's folder, so it can read the data file the note links, work out the number the next paragraph discusses, and draw the plot, all under the text that explains them. Running it again recomputes them from the same file and code. Julix works in the same hub, so the scripts behind a result sit beside the note that links them, and the hub's history keeps each version of the notes, scripts and data."
-todo = "a note linking [[data/tank-step.csv]], a julia cell under it reading that file with readdlm and showing the time constant, and the paragraph after it using that value"
+todo = "pages/malachite/results-light.webp and -dark: a note linking [[data/tank-step.csv]], a julia cell under it reading that file with readdlm and showing the time constant, and the paragraph after it using that value"
 
 [[feature]]
 title = "See how it connects"
@@ -26,13 +39,25 @@ shot = "graph"
 
 [[feature]]
 title = "Everyday Markdown notes"
-text = "Notes are plain .md files in any folder layout you choose: properties in a front matter, callouts such as > [!tip], and Read, Live and Edit views. Everything Paperboat writes for the hub is in one hidden .malachite folder, so the files stay readable without it."
+text = "Notes are plain .md files in any folder layout you choose, with their properties in a front matter and callouts such as > [!tip]. Everything Paperboat writes for the hub is in one hidden .malachite folder, so the files stay readable without it."
 shot = "hub"
 
 [[feature]]
 title = "Go back to an earlier version"
 text = "A version of the hub is kept a few seconds after its files change. History lists them, newest first; Restore brings back one file, a folder or the whole hub, and keeps the current one too."
-todo = "the History pane with a few versions listed and one file's Restore shown"
+todo = "pages/malachite/history-light.webp and -dark: the History pane with a few versions listed and one file's Restore shown"
+
+[[feature]]
+title = "Diagrams and tables"
+text = "/ Diagram draws boxes, decisions and arrows that snap into place, kept as a .diagram.svg picture beside the note. A table edits as a grid, takes a spreadsheet's rows pasted in, and stays a Markdown table."
+
+[[feature]]
+title = "Views of your notes"
+text = "Views lists the hub's notes by their properties as a board, a list or a timeline. Moving a card to another column sets that property on the note."
+
+[[feature]]
+title = "Seal a note"
+text = "Seal freezes a note's text and records its hash, so a result stays as it was written. Corrections go in a new note."
 
 [[feature]]
 title = "One session per language"
@@ -48,7 +73,7 @@ text = "Notebook tools usually store the outputs inside the file. A Malachite no
 
 [[step]]
 title = "Install it"
-code = "paperboat channel beta\npaperboat app install malachite"
+code = "paperboat app install malachite"
 text = "Installing pulls the Julia and Python runtimes too."
 
 [[step]]
@@ -60,6 +85,81 @@ text = "A folder named here opens as a hub; its settings are written on first op
 title = "Write a note with a cell"
 code = "# Step response\nThe data: [[data/tank-step.csv]].\n\n```julia\nusing DelimitedFiles\nd = readdlm(\"data/tank-step.csv\", ',', skipstart = 1)\nτ = d[findfirst(d[:, 2] .>= 0.632 * d[end, 2]), 1]\n```"
 text = "With the note at the hub's root and the CSV in data/, run the cell: it reads the file the note links and shows τ, the time to 63 % of the final level."
+
+[connect]
+svg = "connect.svg"
+intro = "Every Paperboat app opens the same hub, so a model, a flow and a script made in one are files the others can use. Malachite is where they meet: a note links each file, draws it in place, and opens it in its own app with one click."
+example = "An example: from a pendulum model to a note"
+limits = "What isn't there yet: a Simplicial run isn't kept as a file, so a note plots Articula's results or a Julix figure, not the flow's run. A run card's output and figures are kept in the hub's .malachite folder and show again when the note opens, but they aren't written into the note itself. Julix's variables reach Simplicial only while Julix is open, and aren't saved in the flow."
+todo = "pages/malachite/chain-light.webp and -dark: the note from step 5 in Malachite, with the Pendulum.mo class card, the balance.psf flow card, the lqr.jl run card with its output and figure under it, and the run.csv plot"
+
+[[connect.edge]]
+from = "Articula"
+to = "Simplicial"
+what = "The model as a station"
+text = "Model › Export… › Station writes a .pst into the hub, or Start in Simplicial opens it straight away. The model's parameters are the station's properties, its inputs and outputs a block on the Flow, and its 3D shapes move as it runs."
+
+[[connect.edge]]
+from = "Articula"
+to = "Julix"
+what = "A linear model"
+text = "Export › Linear model writes the model's A, B, C and D at an operating point as a Julia file, which a Julix script includes to design a controller."
+
+[[connect.edge]]
+from = "Julix"
+to = "Articula"
+what = "A gain, back into the model"
+text = "Import › Linear model reads a gain K from a .toml your script writes, and adds it to the model as a state-feedback block."
+
+[[connect.edge]]
+from = "Julix"
+to = "Simplicial"
+what = "Variables"
+text = "While Julix is open, its session's variables show in Simplicial's Variables card under From Julix, and a block's setting binds to one. Each run takes the value Julix has then."
+
+[[connect.edge]]
+from = "Simplicial"
+to = "Malachite"
+what = "Flows and stations"
+text = "![[flows/balance.psf]] draws a flow in the note, read-only: its blocks, wires and groups, or one part of it. A .pst shows the station's objects, toolkits and starter flow."
+
+[[connect.edge]]
+from = "Julix"
+to = "Malachite"
+what = "Scripts, runs and figures"
+text = "![[design/lqr.jl]] is a run card: it runs in the hub's Julia session from the script's folder, and its output and JulixPlot figures stay under it, marked stale once the script changes."
+
+[[connect.edge]]
+from = "Articula"
+to = "Malachite"
+what = "Models and results"
+text = "![[model/Pendulum.mo]] shows the class the file declares, its description and the classes inside. Articula's results, exported as a .csv, embed as a plot."
+
+[[connect.edge]]
+from = "Malachite"
+to = "Every app"
+what = "Linked files, opened in their app"
+text = "A link or a card's Open takes the file to its app: a .psf or .pst to Simplicial, a .jl to Julix, a .mo to Articula. Alt A switches between the apps working on the hub."
+
+[[connect.step]]
+title = "Model the pendulum in Articula"
+text = "In the hub's model folder, build the pendulum from the library, Check it and Simulate. Export › Results keeps the run as runs/<date>_Pendulum/run.csv."
+
+[[connect.step]]
+title = "Make it a station"
+text = "Model › Export… › Station writes stations/Pendulum.pst into the hub, ready for Simplicial."
+
+[[connect.step]]
+title = "Work out the gain in Julix"
+text = "Export › Linear model writes model/out/Pendulum-lin.jl. In Julix, design/lqr.jl includes it and works out the feedback gain K; press F5 and K is in the session."
+
+[[connect.step]]
+title = "Drive it from a flow in Simplicial"
+text = "Open stations/Pendulum.pst: the model is a block on the Flow. Wire the feedback, bind its gain setting to K under From Julix, press Ctrl R, and save the flow as flows/balance.psf."
+
+[[connect.step]]
+title = "Keep the trail in a note"
+text = "In Malachite, one note embeds them all: ![[model/Pendulum.mo]], ![[flows/balance.psf]], ![[design/lqr.jl]] with K and its plot under it, and Articula's run.csv as a plot. Each card opens its file in its own app."
 
 [[together]]
 app = "Simplicial"
@@ -73,7 +173,7 @@ todo = "pages/malachite/with-julix-light.webp and -dark: a note with a .jl run c
 
 [[together]]
 app = "Articula"
-text = "Articula opens a hub's Modelica models and exports into the hub: a station for Simplicial in stations/, an FMU or a linear model in out/. In a note, ![[model/Furuta.mo]] shows the class the file declares, its description and the classes inside, and opens it in Articula."
+text = "Articula opens a hub's Modelica models and exports into the hub: a station for Simplicial in stations/, an FMU or a linear model in out/, a run's results as a .csv in runs/. In a note, ![[model/Furuta.mo]] shows the class the file declares, its description and the classes inside, and opens it in Articula."
 todo = "pages/malachite/with-articula-light.webp and -dark: a note embedding a .mo, its class card in the note, and Articula open on the same hub"
 
 [[together]]

@@ -233,7 +233,13 @@ class AppPages(unittest.TestCase):
                 if f.get("shot"):
                     for t in ("light", "dark"):
                         self.assertTrue((build.PAGES / app / f"{f['shot']}-{t}.webp").exists(), f"{app}: {f['shot']}-{t}.webp")
-            if tomllib.loads(content.read_text()).get("screenshot"):
+            c = tomllib.loads(content.read_text())
+            if c.get("connect"):   # the map: the drawn graph inline, and every edge in words too
+                self.assertIn('<figure class="map"><div class="graph"><svg', page, app)
+                self.assertEqual(page.count('<li><span class="ends">'), len(c["connect"]["edge"]), app)
+            if c.get("works"):   # the strip links to the map
+                self.assertIn('href="/malachite/#together"', page, app)
+            if c.get("screenshot"):
                 self.assertTrue((build.PAGES / app / "light.webp").exists() and (build.PAGES / app / "dark.webp").exists(), app)
 
     @unittest.skipUnless((Path(build.HERE) / "work/platform/.git").exists(), "needs the platform checkout (CI: work/platform)")

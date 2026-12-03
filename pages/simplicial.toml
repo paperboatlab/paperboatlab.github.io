@@ -1,15 +1,15 @@
-# Simplicial's page at /simplicial/ (pages/app.html). Facts from simplicial's README, its manual
-# (/apps/simplicial/), its ARCHITECTURE.md, and articula's docs/export.rst for the import, and
-# julix's docs/workbench.rst with simplicial's user_manual.rst and flow_files.rst for Julix's variables.
+# Simplicial's page at /simplicial/ (pages/app.html). Facts from simplicial at v0.1.5: README, docs/user_manual.rst
+# (run and replay, run settings, sample times, the built-in blocks, Julix's variables, toolkits), flow_files.rst and
+# ARCHITECTURE.md; articula v0.1.1 docs/export.rst for the import; julix v0.1.7 docs/workbench.rst.
 label = "Simplicial"
 line = "Visual flow, station and block-diagram simulation: a C++20 engine, stations in C++, Python or Julia, and toolkits of blocks."
 screenshot = ""   # the showcased features show the app
 tags = ["C++", "Python", "Julia"]
 runs = "The engine is C++20; Python and Julia stations run in Paperboat's runtimes, in containers."
 getting_started = "getting_started.html"
-note = "v0.1 is in beta, for Linux x86_64."
+note = "v0.1 runs on Linux x86_64: Ubuntu 24.04, Fedora 40 or newer."
 about = ["A station is the equipment you simulate; a flow is the process you run on it. Simplicial keeps the two apart, gives you controls and plots for them without any interface to build, and runs them while you watch."]
-status = "Where it stands: v0.1, in beta, Linux x86_64 only. Simplicial is being rebuilt on the new platform, and parts of its manual are not written yet."
+status = "Where it stands: v0.1.5, from the first stable line (v0.1.0), Linux x86_64 only, rebuilt on the new platform. Parts of its manual are not written yet."
 
 [[feature]]
 title = "Keep the equipment apart from the process"
@@ -27,8 +27,17 @@ text = "Drag from an output to an input to wire blocks; Arrange lays them out al
 shot = "flow"
 
 [[feature]]
-title = "Run and watch"
-text = "Ctrl R runs the flow: the scene moves, the Board plots live values, and progress and logs follow along. Esc cancels. Every run is kept."
+title = "Solvers and sample times"
+text = "Run settings choose how a run integrates: a fixed step (Euler, RK2, RK4) or an adaptive solver (RK45, CVODE, IDA) with its tolerances. Every block has a sample time: continuous, discrete on the clock, discrete at a rate and offset of its own, or constant, and View › Sample times colours each block by it on the Flow. A step ends exactly where a Step jumps, a Pulse has an edge or a Relay switches, so nothing is smeared across it."
+todo = "pages/simplicial/solver-light.webp and -dark: the Run settings dialog with RK45 and its tolerances, and the Flow behind it with View › Sample times on, blocks outlined by sample time"
+
+[[feature]]
+title = "Run and replay"
+text = "Ctrl R runs the flow as fast as it can; then the replay plays it back: play, pause, scrub, a speed from 0.1× to 100×, and loop. The Board, the Station page and the 3D view follow the playhead. Pace a run at 1× to watch it as it goes. Esc cancels."
+
+[[feature]]
+title = "Continuous and discrete blocks built in"
+text = "Integrator with limits and a reset, Derivative, Transfer function, Zero-pole-gain, State space, PID and Transport delay; Unit delay, Zero-order hold, Discrete integrator, Relay and Rate transition; Pulse and Signal switch. They come with every station."
 
 [[feature]]
 title = "Stations in C++, Python or Julia"
@@ -36,12 +45,12 @@ text = "paperboat new demo --python makes a station to start from: the engine ru
 
 [[feature]]
 title = "Toolkits"
-text = "Optional packages of blocks, installed from Run › Toolkits…: control, optimisation, OpenCV and mesh operations."
+text = "Optional packages of blocks, installed from Run › Toolkits…: control, optimisation, OpenCV and mesh operations. Each shows its version, and Update when a newer release is out."
 
 [[feature]]
 title = "Bring in a model from Articula"
-text = "Build the physical model in Articula, in Modelica, then press Start in Simplicial, or Export station… to keep the .pst in your folder or hub. You get a station: the model's parameters are properties of its object on the Station page, its inputs and outputs are a block on the Flow, and a model with MultiBody bodies and joints moves in the 3D view as it runs. A model without events runs as equations; one with events runs as an FMU."
-todo = "Simplicial on a station exported from Articula: the model's object and its parameters on the Station page, its block on the Flow"
+text = "Build the physical model in Articula, in Modelica, then press Start in Simplicial, or Export station… to keep the .pst in your folder or hub. You get a station: the model's parameters are properties of its object on the Station page, its inputs and outputs are a block on the Flow, and a model with MultiBody bodies and joints moves in the 3D view as it runs. A model without events runs as equations; one with events runs as an FMU. Linear station exports it linearised at an operating point, as one state-space block that needs no FMU."
+todo = "pages/simplicial/articula-light.webp and -dark: Simplicial on a station exported from Articula: the model's object and its parameters on the Station page, its block on the Flow"
 
 [[feature]]
 title = "Use Julix's variables in a flow"
@@ -54,7 +63,7 @@ text = "Block-diagram tools usually show the blocks and the plots. A Simplicial 
 
 [[step]]
 title = "Install it"
-code = "paperboat channel beta\npaperboat app install simplicial"
+code = "paperboat app install simplicial"
 text = "It adds the station and run commands to the paperboat CLI."
 
 [[step]]
@@ -66,3 +75,7 @@ text = "A folder or a Malachite hub. Without one it opens on the Start page; a .
 title = "Run it"
 code = "paperboat station list\npaperboat run <station>"
 text = "The list shows the examples and the stations you have; run builds one if needed, starts it and opens it in Simplicial."
+
+[works]
+apps = ["Articula", "Julix", "Malachite"]
+text = "Simplicial runs Articula's models as stations, binds a block's settings to Julix's variables, and keeps its flows and stations in a Malachite hub, where a note draws them."
