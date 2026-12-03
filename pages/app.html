@@ -27,7 +27,7 @@ code{font:var(--size-xs) var(--font-mono)}
 .site{position:sticky;top:0;z-index:10;height:64px;display:flex;align-items:center;gap:var(--space-5);padding:0 var(--gutter-x);background:color-mix(in srgb,var(--surface-panel) 82%,transparent);backdrop-filter:blur(14px) saturate(1.2);border-bottom:1px solid var(--line)}
 .lk{display:inline-flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;margin-right:auto}
 .lk img{width:28px;height:28px;border-radius:23.9%;display:block}
-.lk b{font:600 18px/1 var(--font-display);letter-spacing:-.01em}
+.lk b{font:600 18px/1 var(--font-brand);letter-spacing:-.01em}
 .site nav{display:flex;align-items:center;gap:var(--space-1)}
 .site nav a{font:500 var(--size-md)/1 var(--font-sans);color:var(--text-muted);text-decoration:none;padding:8px 12px;border-radius:var(--radius-md);transition:color var(--motion),background var(--motion)}
 .site nav a:hover{color:var(--text);background:color-mix(in srgb,var(--text) 6%,transparent)}
@@ -40,12 +40,12 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 
 
 section{padding:clamp(40px,5vw,72px) 0 0}
-h2{margin:0 0 var(--space-5);font:600 var(--size-xl)/1.15 var(--font-display);letter-spacing:-.01em}
+h2{margin:0 0 var(--space-5);font:600 var(--size-xl)/1.15 var(--font-brand);letter-spacing:-.01em}
 
 /* the hero */
 .hero{display:flex;align-items:center;gap:clamp(20px,3vw,40px);padding-top:clamp(48px,6vw,88px)}
 .hero .tile{width:clamp(96px,9vw,128px);height:auto;border-radius:23.9%;box-shadow:var(--shadow-2);flex:none}
-.hero h1{margin:0;font:600 clamp(44px,5vw,64px)/1.05 var(--font-display);letter-spacing:-.02em}
+.hero h1{margin:0;font:600 clamp(44px,5vw,64px)/1.05 var(--font-brand);letter-spacing:-.02em}
 .hero h1 span{font-weight:400;color:var(--text-muted)}
 .hero p{margin:var(--space-3) 0 0;max-width:60ch;font:var(--size-md)/1.5 var(--font-sans);color:var(--text-muted)}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);margin-top:var(--space-5)}
@@ -79,11 +79,11 @@ h2{margin:0 0 var(--space-5);font:600 var(--size-xl)/1.15 var(--font-display);le
 .show{margin-bottom:clamp(48px,7vw,96px)}
 .show .txt{max-width:62ch;margin-bottom:var(--space-4)}
 .show .shot{margin-top:0}
-.show h3{margin:0 0 var(--space-2);font:600 clamp(24px,2.6vw,32px)/1.15 var(--font-display);letter-spacing:-.015em}
+.show h3{margin:0 0 var(--space-2);font:600 clamp(24px,2.6vw,32px)/1.15 var(--font-brand);letter-spacing:-.015em}
 .show p{margin:0;font:var(--size-md)/1.6 var(--font-sans);color:var(--text-muted)}
 .feats{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--space-4)}
 .feat{padding:20px;background:var(--surface-panel);border:1px solid var(--line);border-radius:var(--radius-xl)}
-.feat h3{margin:0 0 var(--space-2);font:600 18px/1.2 var(--font-display);letter-spacing:-.01em}
+.feat h3{margin:0 0 var(--space-2);font:600 18px/1.2 var(--font-brand);letter-spacing:-.01em}
 .feat p{margin:0;font:var(--size-sm)/1.55 var(--font-sans);color:var(--text-muted)}
 
 /* with the other apps: a card per app, its picture under its text */

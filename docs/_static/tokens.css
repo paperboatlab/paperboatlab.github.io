@@ -281,7 +281,8 @@
   --tile-julix: linear-gradient(135deg, #c2a8ea, #7a5db4);
   --tile-malachite: linear-gradient(135deg, #8fdcbc, #2d8a6c);
 
-  --font-display: "Funnel Display", var(--font-sans);   /* wordmarks, titles, panel heads */
+  --font-display: var(--font-sans);   /* titles, panel heads, the app's name: every UI string is the body face */
+  --font-brand: "Funnel Display", var(--font-sans);   /* only a note's headings (Malachite) and the logo; never app UI */
 
   /* ---- Roles ------------------------------------------------------------------------ */
   /* Light and dark, chosen from the research (ui-example.html, Tokens):
