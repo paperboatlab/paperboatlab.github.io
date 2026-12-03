@@ -21,7 +21,7 @@ html.light, html.dark {
   --sy-c-foot-text: var(--text-muted);
   --sy-c-foot-divider: var(--line);
   --sy-f-text: var(--font-sans);
-  --sy-f-heading: var(--font-display);
+  --sy-f-heading: var(--font-brand);
   --sy-f-mono: var(--font-mono);
 
   /* the accent scale: fills are the tint, lines 40 %, text --accent-text */
@@ -51,7 +51,7 @@ html.light, html.dark {
 }
 
 body { font-family: var(--font-sans); }
-h1, h2, h3, .yue h1, .yue h2, .yue h3 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; }
+h1, h2, h3, .yue h1, .yue h2, .yue h3 { font-family: var(--font-brand); font-weight: 600; letter-spacing: -0.01em; }
 .yue h1 { letter-spacing: -0.02em; }
 code, pre, kbd, samp { font-family: var(--font-mono); }
 
@@ -59,8 +59,8 @@ code, pre, kbd, samp { font-family: var(--font-mono); }
 .sy-head-brand { display: inline-flex; align-items: center; }   /* Shibuya leaves it inline: whitespace spaced it in light only */
 .sy-head-brand img { width: 28px; height: 28px; border-radius: 23.9%; margin-right: 10px; }
 .sy-head-brand .pb-pre { margin-right: 0.28em; }
-.sy-head-brand .pb-pre { font: 400 18px/1 var(--font-display); color: var(--text-muted); letter-spacing: -0.01em; }
-.sy-head-brand strong, .sy-head-brand img + strong { display: inline; font: 600 18px/1 var(--font-display); color: var(--text); letter-spacing: -0.01em; }  /* the name stays text beside the tile */
+.sy-head-brand .pb-pre { font: 400 18px/1 var(--font-brand); color: var(--text-muted); letter-spacing: -0.01em; }
+.sy-head-brand strong, .sy-head-brand img + strong { display: inline; font: 600 18px/1 var(--font-brand); color: var(--text); letter-spacing: -0.01em; }  /* the name stays text beside the tile */
 .sy-head-links a { font: 500 var(--size-md)/1 var(--font-sans); color: var(--text-muted); border-radius: var(--radius-md); }
 .sy-head-links a:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
 .sy-head-blur { background: color-mix(in srgb, var(--surface-panel) 82%, transparent); }
@@ -99,7 +99,7 @@ code, pre, kbd, samp { font-family: var(--font-mono); }
 .pb-foot .cols { display: grid; grid-template-columns: minmax(220px, 1.4fr) repeat(3, minmax(140px, 1fr)); gap: var(--space-6) var(--space-5); }
 .pb-foot .lk { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; margin: 0 0 var(--space-3); }
 .pb-foot .lk img { width: 28px; height: 28px; border-radius: 23.9%; display: block; }
-.pb-foot .lk b { font: 600 18px/1 var(--font-display); letter-spacing: -0.01em; }
+.pb-foot .lk b { font: 600 18px/1 var(--font-brand); letter-spacing: -0.01em; }
 .pb-foot .about p { margin: 0; max-width: 30ch; font: var(--size-sm)/1.5 var(--font-sans); color: var(--text-muted); }
 .pb-foot h4 { margin: 0 0 var(--space-3); font: 600 var(--size-sm)/1 var(--font-sans); color: var(--text); }
 .pb-foot ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
