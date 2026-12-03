@@ -17,8 +17,8 @@
   --pb-night-900: #e9e9e4;
   --pb-black: #0d0d0d;
 
-  --pb-font-sans: "Geist Sans", system-ui, sans-serif;
-  --pb-font-mono: "Geist Mono", ui-monospace, monospace;
+  --pb-font-sans: var(--font-sans);
+  --pb-font-mono: var(--font-mono);
   --pb-size-2xs: 12px;
   --pb-size-xs: 12.5px;
   --pb-radius-sm: 3px;

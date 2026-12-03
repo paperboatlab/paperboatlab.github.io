@@ -1,7 +1,8 @@
 """The docs' design tokens: ../paperboat-ui/src/tokens.css (the rebrand's one source, @paperboatlab/ui)
-with its font imports replaced by @font-face rules for the fonts in docs/_static/fonts, written to
+with its @fontsource imports replaced by @font-face rules for the fonts in docs/_static/fonts, written to
 docs/_static/tokens.css. Every docs site (docs/site/pbsite.py), the org site's hub and docs/plan.html
-link it, so a change to a token changes the apps and the docs together.
+link it, so a change to a token changes the apps and the docs together. The kit's own @font-face rules
+(Schibsted Grotesk, IBM Plex Mono) point at ./fonts/, so its src/fonts files are copied there as they are.
 
     python3 docs/gen_tokens.py            # write docs/_static/tokens.css
     python3 docs/gen_tokens.py --check    # fail if it is out of date (CI)
@@ -16,8 +17,6 @@ TARGET = ROOT / "docs/_static/tokens.css"
 
 # @fontsource's files, copied into docs/_static/fonts (no network at view time).
 FONTS = [
-    ("Geist Sans", "geist-sans", (400, 500, 600)),
-    ("Geist Mono", "geist-mono", (400, 500)),
     ("Funnel Display", "funnel-display", (400, 600)),
 ]
 
