@@ -15,7 +15,7 @@
      The org site, https://paperboatlab.org (repo paperboatlab.github.io): this page is its / (copied there
      as landing.html; build.py writes it to /index.html), the docs hub at /docs/, each manual at
      /apps/<app>/, /paperboat/, /toolkits/<name>/. Links inside the site are root-relative. Download goes
-     to /download/. Fonts are inlined (Funnel Display 600 from paperboat-ui's @fontsource;
+     to /download/. Fonts are inlined (Funnel Display 600, the lockup only, from paperboat-ui's @fontsource;
      Schibsted Grotesk and IBM Plex Mono from its src/fonts): no requests for fonts.
      Top bar  over the banner, transparent; sticky, and once the page scrolls it takes a frosted panel
             and a hairline. The umbrella lockup (home), Apps, Download, Docs, then GitHub and the theme
@@ -316,7 +316,8 @@
   --tile-julix: linear-gradient(135deg, #c2a8ea, #7a5db4);
   --tile-malachite: linear-gradient(135deg, #8fdcbc, #2d8a6c);
 
-  --font-display: "Funnel Display", var(--font-sans);   /* wordmarks, titles, panel heads */
+  --font-display: var(--font-sans);   /* titles, panel heads, the app's name: every UI string is the body face */
+  --font-brand: "Funnel Display", var(--font-sans);   /* only a note's headings (Malachite) and the logo; never app UI */
 
   /* ---- Roles ------------------------------------------------------------------------ */
   /* Light and dark, chosen from the research (ui-example.html, Tokens):
@@ -472,7 +473,7 @@ html,body{margin:0;font:var(--size-sm)/1.45 var(--font-sans);color:var(--text);b
 /* the empty tile (render.jl: TILE_HALF .46, TILE_R .22 → radius 23.9%); the paper is drawn on it */
 .tile{flex:none;width:clamp(104px,10.5vw,160px);aspect-ratio:1;border-radius:23.9%;background:var(--tile-paperboat);box-shadow:var(--shadow-2),inset 0 1px 0 rgb(255 255 255/.14)}
 .words{display:flex;flex-direction:column;gap:var(--space-3)}
-.words h1{margin:0;font:600 clamp(44px,5.4vw,80px)/1 var(--font-display);letter-spacing:-.02em;color:var(--text)}
+.words h1{margin:0;font:600 clamp(44px,5.4vw,80px)/1 var(--font-sans);letter-spacing:-.02em;color:var(--text)}
 .copy p{margin:0;max-width:34ch;text-wrap:balance;font:400 clamp(16px,1.4vw,20px)/1.4 var(--font-sans);color:var(--text-muted)}
 
 /* the apps */
@@ -487,7 +488,7 @@ html,body{margin:0;font:var(--size-sm)/1.45 var(--font-sans);color:var(--text);b
 :root[data-theme="dark"] .c-malachite{--a:var(--green-300);--at:var(--green-300)}
 :root[data-theme="dark"] .c-patiosim{--a:#9fb3e0;--at:#9fb3e0}
 .head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-4);margin-bottom:var(--space-5)}
-.head h2{margin:0;font:600 var(--size-xl)/1.15 var(--font-display);letter-spacing:-.01em}
+.head h2{margin:0;font:600 var(--size-xl)/1.15 var(--font-sans);letter-spacing:-.01em}
 .head p{margin:0;font:var(--size-md)/1.45 var(--font-sans);color:var(--text-muted)}
 .head.next{margin-top:clamp(48px,5vw,72px)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--space-4)}
@@ -500,7 +501,7 @@ html,body{margin:0;font:var(--size-sm)/1.45 var(--font-sans);color:var(--text);b
 .card .ic,.card .more{position:relative;z-index:1}
 .card .ic{width:56px;height:56px;border-radius:23.9%;display:block}
 [data-fold]{cursor:pointer;-webkit-user-drag:none;user-select:none}
-.card h3{margin:var(--space-2) 0 0;font:600 22px/1.15 var(--font-display);letter-spacing:-.01em}
+.card h3{margin:var(--space-2) 0 0;font:600 22px/1.15 var(--font-sans);letter-spacing:-.01em}
 .card p{margin:0;font:var(--size-md)/1.5 var(--font-sans);color:var(--text-muted);flex:1}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tags i{font:normal var(--size-2xs)/1 var(--font-mono);padding:5px 8px;border-radius:var(--radius-sm);background:var(--surface-sunken);color:var(--text-muted)}
@@ -512,7 +513,7 @@ html,body{margin:0;font:var(--size-sm)/1.45 var(--font-sans);color:var(--text);b
 /* planned: wide, the mark bigger, dashed (not built yet) */
 .plan{display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,3vw,40px);align-items:center;padding:clamp(24px,3vw,40px);background:var(--surface-panel);border:1px dashed var(--line-strong);border-radius:var(--radius-xl)}
 .plan .ic{width:clamp(96px,10vw,144px);height:auto;aspect-ratio:1;border-radius:23.9%}
-.plan h3{display:flex;align-items:center;gap:var(--space-3);margin:0;font:600 30px/1.1 var(--font-display);letter-spacing:-.01em}
+.plan h3{display:flex;align-items:center;gap:var(--space-3);margin:0;font:600 30px/1.1 var(--font-sans);letter-spacing:-.01em}
 .plan .lede{margin:var(--space-2) 0 var(--space-4);max-width:62ch;font:var(--size-md)/1.5 var(--font-sans);color:var(--text-muted)}
 .plan ul{margin:0 0 var(--space-5);padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2) var(--space-5)}
 .plan li{font:var(--size-md)/1.45 var(--font-sans);display:flex;gap:10px}
@@ -535,7 +536,7 @@ html,body{margin:0;font:var(--size-sm)/1.45 var(--font-sans);color:var(--text);b
 .site.scrolled{background:color-mix(in srgb,var(--surface-panel) 82%,transparent);backdrop-filter:blur(14px) saturate(1.2);border-color:var(--line)}
 .lk{display:inline-flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;margin-right:auto}
 .lk img{width:28px;height:28px;border-radius:23.9%;display:block}
-.lk b{font:600 18px/1 var(--font-display);letter-spacing:-.01em}
+.lk b{font:600 18px/1 var(--font-brand);letter-spacing:-.01em}
 .site nav{display:flex;align-items:center;gap:var(--space-1)}
 .site nav a{font:500 var(--size-md)/1 var(--font-sans);color:var(--text-muted);text-decoration:none;padding:8px 12px;border-radius:var(--radius-md);transition:color var(--motion),background var(--motion)}
 .site nav a:hover{color:var(--text);background:color-mix(in srgb,var(--text) 6%,transparent)}

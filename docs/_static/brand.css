@@ -21,7 +21,7 @@ html.light, html.dark {
   --sy-c-foot-text: var(--text-muted);
   --sy-c-foot-divider: var(--line);
   --sy-f-text: var(--font-sans);
-  --sy-f-heading: var(--font-brand);
+  --sy-f-heading: var(--font-sans);
   --sy-f-mono: var(--font-mono);
 
   /* the accent scale: fills are the tint, lines 40 %, text --accent-text */
@@ -51,7 +51,7 @@ html.light, html.dark {
 }
 
 body { font-family: var(--font-sans); }
-h1, h2, h3, .yue h1, .yue h2, .yue h3 { font-family: var(--font-brand); font-weight: 600; letter-spacing: -0.01em; }
+h1, h2, h3, .yue h1, .yue h2, .yue h3 { font-family: var(--font-sans); font-weight: 600; letter-spacing: -0.01em; }
 .yue h1 { letter-spacing: -0.02em; }
 code, pre, kbd, samp { font-family: var(--font-mono); }
 
