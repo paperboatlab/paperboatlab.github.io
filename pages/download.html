@@ -46,7 +46,7 @@
   </section>
 
   <section aria-labelledby="then"><h2 id="then">Then install the apps</h2>
-    <p class="note">The apps are in beta for now: set the update channel to Beta first, in the Launcher's Settings › Launcher › Update channel, or with <code>paperboat channel beta</code>. An app installs with its runtimes, which run in containers, so podman or docker is the only other thing the host needs.</p>
+    <p class="note">The apps install from the Release channel, the default. An app installs with its runtimes, which run in containers, so podman or docker is the only other thing the host needs.</p>
     <h3 class="way">In the Launcher</h3>
     <div class="way-grid">
       <ol class="steps">
@@ -59,8 +59,7 @@
     </div>
     <h3 class="way">With the CLI</h3>
     <ol class="steps">
-      <li><h3>Install an app</h3><pre>paperboat channel beta
-paperboat app install julix</pre><p>The Launcher's Apps page shows it installed too.</p></li>
+      <li><h3>Install an app</h3><pre>paperboat app install julix</pre><p>The Launcher's Apps page shows it installed too.</p></li>
       <li><h3>Open it</h3><pre>paperboat app open julix ~/work</pre><p>Each app's page says what it does: <a href="/simplicial/">Simplicial</a>, <a href="/articula/">Articula</a>, <a href="/julix/">Julix</a>, <a href="/malachite/">Malachite</a>.</p></li>
     </ol>
   </section>

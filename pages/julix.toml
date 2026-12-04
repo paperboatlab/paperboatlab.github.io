@@ -1,4 +1,6 @@
-# Julix's page at /julix/ (pages/app.html). Facts from julix's README, its manual (/apps/julix/) and ARCHITECTURE.md.
+# Julix's page at /julix/ (pages/app.html). Facts from julix at v0.1.7: README, docs/workbench.rst, the v0.1.0 release
+# notes, client/Debug.tsx and Code.tsx (the debugger), client/App.tsx (figures: orbit, Export…), server/session.ts
+# (clear, clc); simplicial v0.1.5 docs/user_manual.rst (From Julix); articula v0.1.1 docs/export.rst (linear models).
 label = "Julix"
 line = "A Julia workbench: scripts, a console, the session's variables and the figures your code draws, in one window."
 screenshot = ""   # the showcased features show the app
@@ -6,7 +8,7 @@ tags = ["Julia"]
 runs = "Your code runs in Paperboat's Julia runtime, in a container: nothing to install on the host but Paperboat and the app."
 getting_started = "getting_started.html"
 about = ["You open a folder of Julia scripts and work through them: run a piece, look at the result, change it, run it again. The editor, the console, the variables and the figures share one window."]
-status = "Where it stands: v0.1, rebuilt on the new platform. Parts of its manual are not written yet."
+status = "Where it stands: v0.1.7, from the first stable line (v0.1.0), rebuilt on the new platform. Parts of its manual are not written yet."
 
 [[feature]]
 title = "Run a script, a cell or a line"
@@ -15,13 +17,18 @@ shot = "scripts"
 
 [[feature]]
 title = "Figures sorted by run"
-text = "Every figure your code shows is kept under the run that drew it, in the Figures tab: the script, the time and how many figures, newest first, each with a thumbnail. Nothing opens in a window of its own, so the screen doesn't fill up with plots; open one to see it beside the editor, and close a run's figures with its ×."
+text = "Every figure your code shows is kept under the run that drew it, in the Figures tab: the script, the time and how many figures, newest first, each with a thumbnail. Nothing opens in a window of its own, so the screen doesn't fill up with plots; open one to see it beside the editor, pan and zoom it, and Export… saves it as SVG or PNG. Close a run's figures with its ×."
 shot = "results"
 
 [[feature]]
+title = "Debug a script"
+text = "Click the margin, or press F9, for a breakpoint: on or off, or with a condition that is Julia code read where it stops. Start debugging from the Debug tab and step with the keys in the run notch: the call stack shows each frame with its locals, and Watch reads expressions in the frame."
+todo = "pages/julix/debug-light.webp and -dark: a script paused at a breakpoint, the line marked in the margin, the Debug tab with the call stack, one frame's locals and a Watch expression, the step keys in the run notch"
+
+[[feature]]
 title = "Work in your lab notebook's hub"
-text = "Julix opens a Malachite hub as well as a folder, so the scripts sit beside the notes, data and results they belong to, and Malachite's history keeps the scripts' versions with the notes'. The hub's menu opens the same hub in Malachite."
-todo = "Julix working in a Malachite hub: the hub's tree with notes beside the scripts, the hub's menu open"
+text = "Julix opens a Malachite hub as well as a folder, so the scripts sit beside the notes, data and results they belong to, and Malachite's history keeps the scripts' versions with the notes'. The hub's menu opens the same hub in Malachite, where a note can embed a script as a run card with its output and figures."
+todo = "pages/julix/hub-light.webp and -dark: Julix working in a Malachite hub: the hub's tree with notes beside the scripts, the hub's menu open"
 
 [[feature]]
 title = "Check variables, try things in the console"
@@ -30,11 +37,19 @@ shot = "variables"
 
 [[feature]]
 title = "3D figures"
-text = "JulixPlot draws 3D axes too, to orbit, zoom and view from a side."
+text = "JulixPlot draws 3D axes too, to orbit, pan and zoom."
+
+[[feature]]
+title = "Start afresh mid-script"
+text = "clear() on a line of its own starts the session afresh in the middle of a script, and clc() clears the console."
 
 [[feature]]
 title = "Shared with Simplicial"
-text = "While a Simplicial station runs, the session's variables show in its Variables card, and a block's setting can bind to one."
+text = "While Julix is open, Simplicial lists the session's variables under From Julix after every run, and a block's setting can bind to one."
+
+[[feature]]
+title = "Linear models from Articula"
+text = "Articula exports a model's A, B, C and D as a Julia file: include it in a script to design a controller, and Articula's Import › Linear model takes the gain back into the model."
 
 [[compare]]
 with = "Plain scripts, not notebooks"
@@ -42,7 +57,7 @@ text = "Notebook tools keep the code and its output in one document. Julix works
 
 [[step]]
 title = "Install it"
-code = "paperboat channel beta\npaperboat app install julix"
+code = "paperboat app install julix"
 text = "Installing pulls the Julia runtime too."
 
 [[step]]
@@ -54,3 +69,7 @@ text = "A folder of .jl scripts, or a Malachite hub; the read-only examples are 
 title = "Run a cell"
 code = "## A first cell\nx = range(0, 10; length = 100)\ny = sin.(x)"
 text = "Put the cursor in the cell and press Ctrl Enter; x and y appear under Variables."
+
+[works]
+apps = ["Simplicial", "Articula", "Malachite"]
+text = "Julix shares its variables with Simplicial, includes the linear models Articula exports, and works in a Malachite hub, where a note runs a script and shows its figures."

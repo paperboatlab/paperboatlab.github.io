@@ -402,6 +402,39 @@ def card(s: dict) -> str:
 
 
 PAGES = HERE / "pages"
+APPS = ("simplicial", "articula", "julix", "malachite")
+
+
+def _tile(name: str) -> str:
+    """An app's tile before its name, or the name alone for anything else ("Every app")."""
+    a = name.lower()
+    return (f'<img src="/_hub/tiles/{a}.png" alt="" width="20" height="20">' if a in APPS else "") + html.escape(name)
+
+
+def connect_map(app: str, x: dict) -> str:
+    """Malachite's map of the apps: the drawn graph (pages/<app>/<svg>, inline so it takes the page's tokens; hidden
+    on phones and from screen readers), the same edges as a list everyone gets, then one chain walked through."""
+    esc = html.escape
+    svg = (PAGES / app / x["svg"]).read_text()
+    edges = "".join(
+        f'<li><span class="ends">{_tile(e["from"])}<span aria-label="to"> → </span>{_tile(e["to"])}</span>'
+        f'<b>{esc(e["what"])}</b><p>{esc(e["text"])}</p></li>' for e in x["edge"])
+    steps = "".join(f'<li><h4>{esc(s["title"])}</h4><p>{esc(s["text"])}</p></li>' for s in x["step"])
+    return (f'<div class="intro"><p>{esc(x["intro"])}</p></div>'
+            f'<figure class="map"><div class="graph">{svg}</div>'
+            f'<figcaption class="sr">What travels between the apps, listed below.</figcaption></figure>'
+            f'<ul class="edges" aria-label="What travels between the apps">{edges}</ul>'
+            f'<h3 class="chain-h">{esc(x["example"])}</h3><ol class="chain">{steps}</ol>'
+            + (f'<p class="limits">{esc(x["limits"])}</p>' if x.get("limits") else "")
+            + (f'<div class="shot empty todo" role="img" aria-label="Screenshot to come"><span>Screenshot to come: {esc(x["todo"])}</span></div>'
+               if x.get("todo") else ""))
+
+
+def works_strip(x: dict) -> str:
+    """The short strip on an app's page that names the apps it works with and links to Malachite's map of them."""
+    tiles = "".join(f'<img src="/_hub/tiles/{a.lower()}.png" alt="{html.escape(a)}" width="40" height="40">' for a in x["apps"])
+    return (f'<section aria-labelledby="works"><h2 id="works">Works with</h2><div class="works"><div class="wt">{tiles}</div>'
+            f'<p>{html.escape(x["text"])}</p><a class="more" href="/malachite/#together">See how the apps connect</a></div></section>')
 
 
 def app_page(app: str) -> str:
@@ -432,9 +465,11 @@ def app_page(app: str) -> str:
                f'<img class="dk" src="{esc(f["shot"])}-dark.webp" alt="{esc(f["title"])}" loading="lazy"></div></div>' if f.get("shot") else
                f'<div class="shot empty todo" role="img" aria-label="Screenshot to come"><span>Screenshot to come: {esc(f["todo"])}</span></div></div>')
             for f in c["feature"] if f.get("shot") or f.get("todo")),
-        # how it works with the other apps: a card per app, each over its own picture (or an empty frame saying which)
-        "together": "" if not c.get("together") else (
-            '<section aria-labelledby="together"><h2 id="together">With the other apps</h2><div class="duo">'
+        # how it works with the other apps: the map of what travels between them (connect), then a card per app,
+        # each over its own picture (or an empty frame saying which); an app without them links to that map (works)
+        "together": works_strip(c["works"]) if c.get("works") else "" if not c.get("together") else (
+            '<section aria-labelledby="together"><h2 id="together">With the other apps</h2>'
+            + (connect_map(app, c["connect"]) if c.get("connect") else "") + '<div class="duo">'
             + "".join(f'<div class="feat"><h3>{esc(x["app"])}</h3><p>{esc(x["text"])}</p>'
                       + (f'<div class="shot"><img class="lt" src="{esc(x["shot"])}-light.webp" alt="{esc(x["app"])} with {esc(c["label"])}" loading="lazy">'
                          f'<img class="dk" src="{esc(x["shot"])}-dark.webp" alt="{esc(x["app"])} with {esc(c["label"])}" loading="lazy"></div></div>' if x.get("shot") else
