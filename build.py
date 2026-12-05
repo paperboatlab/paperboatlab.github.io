@@ -426,7 +426,9 @@ def connect_map(app: str, x: dict) -> str:
             f'<ul class="edges" aria-label="What travels between the apps">{edges}</ul>'
             f'<h3 class="chain-h">{esc(x["example"])}</h3><ol class="chain">{steps}</ol>'
             + (f'<p class="limits">{esc(x["limits"])}</p>' if x.get("limits") else "")
-            + (f'<div class="shot empty todo" role="img" aria-label="Screenshot to come"><span>Screenshot to come: {esc(x["todo"])}</span></div>'
+            + (f'<div class="shot"><img class="lt" src="{esc(x["shot"])}-light.webp" alt="{esc(x["example"])}" loading="lazy">'
+               f'<img class="dk" src="{esc(x["shot"])}-dark.webp" alt="{esc(x["example"])}" loading="lazy"></div>' if x.get("shot") else
+               f'<div class="shot empty todo" role="img" aria-label="Screenshot to come"><span>Screenshot to come: {esc(x["todo"])}</span></div>'
                if x.get("todo") else ""))
 
 
