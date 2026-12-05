@@ -713,7 +713,7 @@ def main() -> int:
             for s in all_sites
         ],
     }, indent=1))
-    shutil.copy(HERE / "landing.html", args.out / "index.html")   # the landing; built in agent-docs/rebrand/apps/site
+    shutil.copy(HERE / "landing.html", args.out / "index.html")   # the landing; built in the design hub's rebrand/apps/site
     (args.out / "docs").mkdir(exist_ok=True)
     (args.out / "docs/index.html").write_text(hub(all_sites, built))
 
