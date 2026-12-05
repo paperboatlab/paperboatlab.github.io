@@ -229,11 +229,11 @@ class AppPages(unittest.TestCase):
             self.assertIn(f'data-app="{app}"', page)
             self.assertIn(f'href="/apps/{app}/"', page)
             self.assertTrue((build.PAGES / app / "tile.png").exists(), app)
-            for f in tomllib.loads(content.read_text())["feature"]:   # a showcased feature has its pictures
+            c = tomllib.loads(content.read_text())
+            for f in c["feature"] + c.get("together", []) + [c.get("connect", {})]:   # each shot has its pictures
                 if f.get("shot"):
                     for t in ("light", "dark"):
                         self.assertTrue((build.PAGES / app / f"{f['shot']}-{t}.webp").exists(), f"{app}: {f['shot']}-{t}.webp")
-            c = tomllib.loads(content.read_text())
             if c.get("connect"):   # the map: the drawn graph inline, and every edge in words too
                 self.assertIn('<figure class="map"><div class="graph"><svg', page, app)
                 self.assertEqual(page.count('<li><span class="ends">'), len(c["connect"]["edge"]), app)
