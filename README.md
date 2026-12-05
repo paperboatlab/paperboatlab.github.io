@@ -7,7 +7,7 @@ for itself, as a project site would shadow its path here.
 
 | Path | Source |
 | --- | --- |
-| `/` | the landing (`landing.html`, built by `agent-docs/rebrand/apps/site/build.py`: copy its `index.html` here, never edit it here), `sites.json`, and `versions.json` |
+| `/` | the landing (`landing.html`, built by the design hub's `UI kit and design system/files/rebrand/apps/site/build.py` ([cyyth/paperboat_design_documents](https://github.com/cyyth/paperboat_design_documents)): copy its `index.html` here, never edit it here), `sites.json`, and `versions.json` |
 | `/docs/` | the docs hub (`hub.html`) |
 | `/paperboat/` | the platform's `docs/` (`paperboatlab/paperboat`): its user and technical manuals |
 | `/<site>/` | each site's default version (`release` branch > newest `v*` tag > `dev`) |
