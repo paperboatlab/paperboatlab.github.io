@@ -1,7 +1,7 @@
 # Articula's page at /articula/ (pages/app.html). Facts from articula at v0.1.1: README, docs/workbench.rst (simulate,
 # re-simulate, plots, a stopped run), docs/export.rst (export and import), src/popover/ComponentDialog.tsx (the component
 # dialog) and src/library/LibraryClass.tsx (Open, Duplicate, Extend); docs/workbench.rst at main
-# (preview tabs, articula#219).
+# (preview tabs, articula#219; undo, articula#222).
 label = "Articula"
 line = "Acausal modelling: an OpenModelica editor with a library browser, a diagram, the model's text, a model check, and Simulate with a plot and a variables browser."
 screenshot = ""   # none: the showcased features show the app
@@ -46,6 +46,11 @@ todo = "pages/articula/export-light.webp and -dark: the Export dialog (Ctrl E), 
 since = "articula 0.1.2"   # preview tabs (articula#219), on main after v0.1.1
 title = "Look at a model without keeping it"
 text = "A model you only look at opens in one preview tab, its name in italic: a click in Files, a file picked in Ctrl K, Open (read-only) on a library class, a stopped run's line. The next one takes its place. Editing it, running it, a double click, Pin or Keep open (also in Ctrl K) keeps it, and kept library classes stand side by side. Kept tabs stay until you close them. Settings › Editor › Preview tabs turns it off."
+
+[[feature]]
+since = "articula 0.1.2"   # undo history (articula#218, #220, #222), on main after v0.1.1
+title = "Undo in the text and in Files"
+text = "Each file's text keeps its own undo while another model shows, and a change made on disk comes in as one step that Ctrl Z takes back. A class or package you delete goes to the trash, with no question. In Files, Move to trash, a class rename and a class dragged to another package are steps: Ctrl Z and Ctrl Shift Z in the tree, and Edit › Undo names the step (\"Undo rename of Tank\"). The disk is checked first; when something is in the way it says why and changes nothing. ⋯ › Trash lists what went to the trash and restores it. The diagram's own undo still starts afresh with each model."
 
 [[feature]]
 title = "A part's parameters in one dialog"

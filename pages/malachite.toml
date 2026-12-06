@@ -1,7 +1,8 @@
 # Malachite's page at /malachite/ (pages/app.html). Facts from malachite at v0.1.10: README, docs/ (notes, cells, hubs,
 # history, getting_started), client/editor/ (rules.ts, equation.ts, BlockEditor.tsx, grid.tsx, snippet.ts, embed.ts,
 # handles.tsx), client/ (App.tsx: Seal, Edit source; Views.tsx; Diagram.tsx; FlowCard.tsx; Embeds.tsx; Media.tsx);
-# docs/notes.rst at main (Tabs and previews, malachite#212).
+# docs/notes.rst at main (Tabs and previews, malachite#212; Undo and redo,
+# malachite#219).
 # [[together]] and [connect] from those, articula v0.1.1 docs/export.rst, julix v0.1.7 docs/workbench.rst, simplicial
 # v0.1.5 docs/user_manual.rst, and paperboat v0.2.6 apps.toml (opens) and docs/user/launcher.rst.
 label = "Malachite"
@@ -57,6 +58,11 @@ shot = "history"
 since = "malachite 0.1.11"   # preview tabs (malachite#212), on main after v0.1.10
 title = "Look at a note without keeping it"
 text = "A note or file you only look at opens in one preview tab, its name in italic: a click in Files, a search result, a followed link, a backlink, a node of the graph, a row in Views. The next one takes its place, so following links leaves one tab, not one per note. Typing in it, running its cells, a double click, Pin or Keep open (also in Ctrl K) keeps it. Up to twelve kept tabs stay open; the preview doesn't count. Settings › Editor › Preview tabs turns it off."
+
+[[feature]]
+since = "malachite 0.1.11"   # undo history (malachite#208, #209, #219), on main after v0.1.10
+title = "Undo in notes and in Files"
+text = "Each note and file keeps its own undo while you look at others, and a change made on disk (git, another app) comes in as one step that Ctrl Z takes back. In Files, a rename, a move (a drag included), Move to trash and a new note, file or folder are steps too: Ctrl Z and Ctrl Shift Z in the tree, and Edit › Undo names the step (\"Undo move of fit.jl\"). Undo checks the disk first; when something is in the way it says why and changes nothing. Move to trash no longer asks: the trash, from its key at the head of Files, lists what went there and restores it. A drag of a folder of over 100 files still asks first."
 
 [[feature]]
 title = "Diagrams and tables"
