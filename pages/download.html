@@ -1,4 +1,6 @@
-<!-- /download/: the Launcher and the packages of the newest paperboat release. build.py (download_page) puts
+<!-- /download/: the Launcher and the packages of the newest paperboat release, then installing the apps and, from the
+     platform release after v0.2.8, adding Paperboat packages (paperboat docs/user/launcher.rst, Packages;
+     docs/technical/packages.rst): a since/until wrapper is shown by release (build.py gate_html). build.py (download_page) puts
      this <main> in app.html's chrome. The buttons are filled in the browser from the GitHub API, so a new
      release shows without a rebuild; until then (or offline) they open the releases page. A new target is
      one line in TARGETS. -->
@@ -63,6 +65,28 @@
       <li><h3>Open it</h3><pre>paperboat app open julix ~/work</pre><p>Each app's page says what it does: <a href="/simplicial/">Simplicial</a>, <a href="/articula/">Articula</a>, <a href="/julix/">Julix</a>, <a href="/malachite/">Malachite</a>.</p></li>
     </ol>
   </section>
+
+  <!-- since 0.2.9 -->
+  <section aria-labelledby="pkgs"><h2 id="pkgs">Then add packages</h2>
+    <p class="note">A Paperboat package adds to the apps: a Simplicial toolkit, a Julia or Python package, a Modelica library. It installs once, for you, and every folder and hub has it; nothing is installed per folder. Packages an app comes with install with the app, at the version it needs, and go when it goes.</p>
+    <h3 class="way">In the Launcher</h3>
+    <div class="way-grid">
+      <ol class="steps">
+        <li><h3>Open Packages</h3><p>Installed lists what you have, Available what the indexes offer, with a search.</p></li>
+        <li><h3>Install a package</h3><p>Press Install on its row; what it needs installs first. A notification says what changed and where the change came from, a terminal or an app included.</p></li>
+        <li><h3>Keep them current</h3><p>Updates lists the newer versions, and Update all takes them. A package that comes with an app updates with the app.</p></li>
+      </ol>
+      <div class="shot"><img class="lt" src="launcher-packages-light.webp" alt="The Launcher's Packages page: the index's packages, two installed, and the control toolkit's add-on and what it needs">
+        <img class="dk" src="launcher-packages-dark.webp" alt="The Launcher's Packages page: the index's packages, two installed, and the control toolkit's add-on and what it needs"></div>
+    </div>
+    <h3 class="way">With the CLI</h3>
+    <ol class="steps">
+      <li><h3>Install a package</h3><pre>paperboat package install control</pre><p>The Launcher's Packages page shows it installed too.</p></li>
+      <li><h3>Add one Julia, Python or Modelica package</h3><pre>paperboat package add julia ControlSystems</pre><p>For you, in every folder. An open app takes it in: Julix and Malachite with no restart, an update after a session restart; Articula loads a library into its session; Simplicial offers to restart a station whose toolkit changed.</p></li>
+      <li><h3>Coming from an older Paperboat</h3><pre>paperboat package doctor --fix</pre><p>Installs for you what a folder had installed for itself, and drops the folder's record. Nothing in the folder is removed.</p></li>
+    </ol>
+  </section>
+  <!-- /since -->
 </main>
 <script>
 // The newest release (prereleases too) and, per target, its files. Each asset: [button, file name pattern].

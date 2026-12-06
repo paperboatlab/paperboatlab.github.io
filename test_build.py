@@ -255,6 +255,60 @@ class AppPages(unittest.TestCase):
             self.assertTrue((build.PAGES / f"{a['name']}.toml").exists(), f"{a['name']} has no pages/{a['name']}.toml")
 
 
+class ReleaseGate(unittest.TestCase):
+    """Content marked `since`/`until` a platform release (build.gate, build.gate_html): the P5/P6 packages text
+    shows once paperboat releases after v0.2.8, and the text it replaces until then."""
+
+    def test_since_and_until(self) -> None:
+        since, until = {"since": "0.2.9"}, {"until": "v0.2.9"}
+        for release, new in ((None, False), ("v0.2.8", False), ("v0.2.9-rc.1", False), ("v0.2.9", True), ("0.3.0", True)):
+            self.assertEqual(build.released(since, release), new, release)
+            self.assertEqual(build.released(until, release), not new, release)
+            self.assertTrue(build.released({}, release))
+        with self.assertRaises(ValueError):
+            build.released({"since": "soon"}, "v0.2.8")
+
+    def test_gate_drops_list_tables_only(self) -> None:
+        c = {"label": "X", "step": [{"title": "a", "until": "0.3.0"}, {"title": "b", "since": "0.3.0"}, {"title": "c"}],
+             "tags": ["t"], "works": {"apps": ["Y"]}}
+        self.assertEqual([x["title"] for x in build.gate(c, "v0.2.8")["step"]], ["a", "c"])
+        self.assertEqual([x["title"] for x in build.gate(c, "v0.3.0")["step"]], ["b", "c"])
+        self.assertEqual(build.gate(c, None)["tags"], ["t"])
+
+    def test_gate_html(self) -> None:
+        text = "A<!-- since 0.3.0 -->new<!-- /since --><!-- until 0.3.0 -->old<!-- /until -->Z"
+        self.assertEqual(build.gate_html(text, "v0.2.8"), "AoldZ")
+        self.assertEqual(build.gate_html(text, None), "AoldZ")
+        self.assertEqual(build.gate_html(text, "v0.3.1"), "AnewZ")
+
+    def test_the_release_read_and_its_fallback(self) -> None:
+        from unittest import mock
+        with mock.patch.dict(build.os.environ, {"PAPERBOAT_RELEASE": "v9.9.9"}):
+            self.assertEqual(build.platform_release(), "v9.9.9")
+        with mock.patch.dict(build.os.environ, {"PAPERBOAT_RELEASE": ""}):
+            self.assertIsNone(build.platform_release())
+        env = {k: v for k, v in build.os.environ.items() if k != "PAPERBOAT_RELEASE"}
+        with mock.patch.dict(build.os.environ, env, clear=True), \
+                mock.patch.object(build.urllib.request, "urlopen", side_effect=OSError("offline")):
+            self.assertIsNone(build.platform_release())
+
+    def test_packages_text_before_and_after_the_release(self) -> None:
+        for app in ("articula", "julix", "malachite", "simplicial"):
+            before, after = build.app_page(app, "v0.2.8"), build.app_page(app, "v0.2.9")
+            self.assertEqual(before, build.app_page(app), app)                # no release known: as before
+            self.assertNotIn("Packages page", before, app)
+            self.assertIn("Packages page", after, app)
+        self.assertIn("--project ~/models", build.app_page("articula", "v0.2.8"))
+        self.assertNotIn("--project", build.app_page("articula", "v0.2.9"))
+        self.assertEqual(build.app_page("simplicial", "v0.2.9").count("<h3>Toolkits</h3>"), 1)
+        before, after = build.download_page("v0.2.8"), build.download_page("v0.3.0")
+        self.assertEqual(before, build.download_page())
+        self.assertNotIn("Then add packages", before)
+        self.assertNotIn("<!-- since", before + after)
+        self.assertIn("Then add packages", after)
+        self.assertIn("launcher-packages-light.webp", after)
+
+
 class BlockColours(unittest.TestCase):
     def test_domain_colours_are_the_kits_tokens(self) -> None:
         """A block's domain ink is the kit's --dom-* token (paperboat-ui#165), which docs/_static/tokens.css sets in

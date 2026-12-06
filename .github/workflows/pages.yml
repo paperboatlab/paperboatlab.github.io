@@ -1,6 +1,8 @@
 # Builds every repository's docs across tracked git versions into one site and deploys to https://paperboatlab.org/.
 # Pushes to `dev` and PRs verify the build; pushes to `release`, nightly runs, manual runs, and upstream
 # `docs` / `release` dispatches deploy the site. Repositories come from paperboat's toolkits.toml and apps.toml.
+# Content can wait for a platform release (`since`/`until`, README): an hourly run rebuilds and deploys as soon as
+# paperboat's latest release differs from the one the live site was built for (its /platform-release.json).
 name: pages
 
 on:
@@ -9,7 +11,8 @@ on:
   pull_request:
     branches: [release, dev]
   schedule:
-    - cron: "17 3 * * *"
+    - cron: "17 3 * * *"    # nightly: always rebuild and deploy
+    - cron: "47 * * * *"    # hourly: rebuild only when paperboat released since the last deploy (release-check)
   workflow_dispatch:
   repository_dispatch:
     types: [docs, release]
@@ -24,7 +27,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The hourly run builds only when paperboat's latest release isn't the one the live site shows; every other
+  # event builds. Unreadable either way (an API error, the stamp not deployed yet) on the latest side: no build;
+  # on the site's side: build, which deploys the stamp.
+  release-check:
+    runs-on: ubuntu-24.04
+    outputs:
+      build: ${{ steps.check.outputs.build }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HOURLY: ${{ github.event.schedule == '47 * * * *' }}
+        run: |
+          if [ "$HOURLY" != true ]; then echo build=true >> "$GITHUB_OUTPUT"; exit 0; fi
+          latest=$(gh api repos/paperboatlab/paperboat/releases/latest --jq .tag_name || true)
+          shown=$(curl -fsSL https://paperboatlab.org/platform-release.json | jq -r '.tag // ""' || true)
+          echo "paperboat's latest release: ${latest:-unreadable}; the live site was built for: ${shown:-unknown}"
+          if [ -n "$latest" ] && [ "$latest" != "$shown" ]; then echo build=true; else echo build=false; fi >> "$GITHUB_OUTPUT"
+
   build:
+    needs: release-check
+    if: needs.release-check.outputs.build == 'true'
     runs-on: ubuntu-24.04
     env:
       CCACHE_DIR: ${{ github.workspace }}/.ccache
@@ -61,6 +85,7 @@ jobs:
       - name: Build every site and tracked version
         run: ./site.sh --no-serve --previous previous --reuse-tags
         env:
+          GITHUB_TOKEN: ${{ github.token }}   # build.py reads paperboat's latest release (the release gate)
           CMAKE_BUILD_PARALLEL_LEVEL: 4   # every core of the runner; site.sh defaults to 2
       - name: Run build script unit tests
         run: python3 -m unittest test_build.py

@@ -15,7 +15,7 @@ for itself, as a project site would shadow its path here.
 | `/toolkits/<package>/` | `simplicial/engine/toolkit/src/<package>/docs/` (built-in toolkits) |
 | `/toolkits/<name>/` | `engine/toolkit/<name>/docs/` in each optional toolkit's repository |
 | `/<app>/` | each app's page, what it is: `pages/app.html` filled from `pages/<app>.toml` (and `pages/<app>/`: the tile, screenshots). `about` (what it is), `[[compare]]` (how it differs from the tools people usually use, plainly) and `status` lead the page. A `[[feature]]` with `shot = "<name>"` is shown large over `<name>-light.webp`/`-dark.webp`, a real 1440x900 window; one with `todo = "<what to show>"` over an empty frame marked "Screenshot to come". `[[together]]` (`app`, `text`, `shot` or `todo`) adds a section before More, With the other apps: a card per app over its picture. `[connect]` (Malachite's: `svg`, a drawing in `pages/<app>/` inlined so it takes the page's tokens, `[[connect.edge]]` what travels between two apps, `[[connect.step]]` one chain walked through, `limits`, `shot` or `todo`) opens that section with the map of how the apps connect; the drawing hides on phones, where the edge list says the same. `[works]` (`apps`, `text`) is the other apps' short strip that links to it A new app is a content file, never a new template; every app in the platform's `apps.toml` needs one |
-| `/download/` | the Launcher and the newest release's packages, per target: `pages/download.html` in `pages/app.html`'s chrome; the buttons are filled in the browser from the GitHub API, so a release needs no rebuild |
+| `/download/` | the Launcher and the newest release's packages, per target, then how to install the apps and add Paperboat packages (the Launcher's Packages page): `pages/download.html` in `pages/app.html`'s chrome; the buttons are filled in the browser from the GitHub API, so a release needs no rebuild |
 | `/apps/<name>/` | `docs/` in each app's repository: the platform's `apps.toml` (`paperboatlab/paperboat`) |
 
 `build.py` reads `toolkits.toml` and `apps.toml` from `paperboat` (the platform's registries), clones the listed
@@ -25,6 +25,28 @@ in `docs/_static/` (producing HTML and the `help.json` bundle used by each app's
 private repository is read: the -legacy repositories are private, and their manuals are no longer
 published. `tokens.css` is generated from paperboat-ui (checked out beside this repository): run
 `python3 docs/gen_tokens.py` when its tokens change (`--check` says whether they did).
+
+## Content that waits for a platform release
+
+Text about something on paperboat's main but not yet released can go in now and show by itself once paperboat
+releases it. `build.py` reads paperboat's latest release (`repos/paperboatlab/paperboat/releases/latest`; with
+`GITHUB_TOKEN` when set) and renders each page as of that release:
+
+- In `pages/<app>.toml`, any table in a list (`[[feature]]`, `[[step]]`, `[[compare]]`, `[[together]]`, …) may carry
+  `since = "0.2.9"` (shown from that release on) or `until = "0.2.9"` (shown before it). To replace a text, keep
+  the old table with `until` and add the new one with `since`, at the same version.
+- In `pages/download.html`, wrap HTML in `<!-- since 0.2.9 -->…<!-- /since -->` or
+  `<!-- until 0.2.9 -->…<!-- /until -->`.
+- If the release can't be read (offline, rate-limited), the site shows what it showed before: `until` content,
+  never `since`. `PAPERBOAT_RELEASE=v0.3.0` pretends a release (`PAPERBOAT_RELEASE=` none), for a preview:
+  `PAPERBOAT_RELEASE=v0.2.9 ./site.sh`.
+- The site writes the release it was built for to `/platform-release.json`. The pages workflow's hourly run
+  compares it with paperboat's latest release and rebuilds and deploys when they differ, so new text goes live
+  within the hour of a release, with no merge. A `release` `repository_dispatch` from paperboat's release
+  workflow rebuilds at once (it needs a token with access to this repository).
+
+The packages text of P5 and P6 (the user scope and the Launcher's Packages page) is gated on `0.2.9`: the first
+release after v0.2.8.
 
 ## Preview and build
 
@@ -52,4 +74,5 @@ python3 -m unittest test_build.py      # the end-to-end build needs: pip install
 
 - Changes to the hub/builder land on `dev` (verified on PRs and pushes without publishing).
 - Releasing the docs site happens on the `release` branch (merge `dev` into `release`), nightly,
-  manually via `workflow_dispatch`, or on `docs` / `release` `repository_dispatch` events.
+  manually via `workflow_dispatch`, or on `docs` / `release` `repository_dispatch` events; and within the hour
+  of a paperboat release (the hourly release check above). Scheduled runs build the default branch, `dev`.
