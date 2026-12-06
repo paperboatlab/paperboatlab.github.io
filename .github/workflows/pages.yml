@@ -1,8 +1,9 @@
 # Builds every repository's docs across tracked git versions into one site and deploys to https://paperboatlab.org/.
 # Pushes to `dev` and PRs verify the build; pushes to `release`, nightly runs, manual runs, and upstream
 # `docs` / `release` dispatches deploy the site. Repositories come from paperboat's toolkits.toml and apps.toml.
-# Content can wait for a platform release (`since`/`until`, README): an hourly run rebuilds and deploys as soon as
-# paperboat's latest release differs from the one the live site was built for (its /platform-release.json).
+# Content can wait for a release, paperboat's or an app's own (`since`/`until`, README): an hourly run rebuilds and
+# deploys as soon as one of those latest releases differs from the one the live site was built for (its
+# /platform-release.json).
 name: pages
 
 on:
@@ -12,7 +13,7 @@ on:
     branches: [release, dev]
   schedule:
     - cron: "17 3 * * *"    # nightly: always rebuild and deploy
-    - cron: "47 * * * *"    # hourly: rebuild only when paperboat released since the last deploy (release-check)
+    - cron: "47 * * * *"    # hourly: rebuild only when paperboat or a gated app released since the last deploy (release-check)
   workflow_dispatch:
   repository_dispatch:
     types: [docs, release]
@@ -27,9 +28,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # The hourly run builds only when paperboat's latest release isn't the one the live site shows; every other
-  # event builds. Unreadable either way (an API error, the stamp not deployed yet) on the latest side: no build;
-  # on the site's side: build, which deploys the stamp.
+  # The hourly run builds only when a release the pages wait for isn't the one the live site shows: paperboat's, and
+  # each app's own a page gates on (/platform-release.json's "releases"; a stamp from before it has paperboat's "tag"
+  # only). Every other event builds. Unreadable either way (an API error, the stamp not deployed yet) on the latest
+  # side: no build for that repository; on the site's side: build, which deploys the stamp.
   release-check:
     runs-on: ubuntu-24.04
     outputs:
@@ -41,10 +43,16 @@ jobs:
           HOURLY: ${{ github.event.schedule == '47 * * * *' }}
         run: |
           if [ "$HOURLY" != true ]; then echo build=true >> "$GITHUB_OUTPUT"; exit 0; fi
-          latest=$(gh api repos/paperboatlab/paperboat/releases/latest --jq .tag_name || true)
-          shown=$(curl -fsSL https://paperboatlab.org/platform-release.json | jq -r '.tag // ""' || true)
-          echo "paperboat's latest release: ${latest:-unreadable}; the live site was built for: ${shown:-unknown}"
-          if [ -n "$latest" ] && [ "$latest" != "$shown" ]; then echo build=true; else echo build=false; fi >> "$GITHUB_OUTPUT"
+          stamp=$(curl -fsSL https://paperboatlab.org/platform-release.json || echo '{}')
+          shown=$(jq -c '.releases // {paperboat: .tag}' <<< "$stamp" 2>/dev/null || echo '{}')
+          build=false
+          for repo in $(jq -r '(keys + ["paperboat"]) | unique[]' <<< "$shown"); do
+            latest=$(gh api "repos/paperboatlab/$repo/releases/latest" --jq .tag_name || true)
+            was=$(jq -r --arg r "$repo" '.[$r] // ""' <<< "$shown")
+            echo "$repo's latest release: ${latest:-unreadable}; the live site was built for: ${was:-unknown}"
+            if [ -n "$latest" ] && [ "$latest" != "$was" ]; then build=true; fi
+          done
+          echo build=$build >> "$GITHUB_OUTPUT"
 
   build:
     needs: release-check
@@ -85,7 +93,7 @@ jobs:
       - name: Build every site and tracked version
         run: ./site.sh --no-serve --previous previous --reuse-tags
         env:
-          GITHUB_TOKEN: ${{ github.token }}   # build.py reads paperboat's latest release (the release gate)
+          GITHUB_TOKEN: ${{ github.token }}   # build.py reads paperboat's and the gated apps' latest releases (the release gate)
           CMAKE_BUILD_PARALLEL_LEVEL: 4   # every core of the runner; site.sh defaults to 2
       - name: Run build script unit tests
         run: python3 -m unittest test_build.py

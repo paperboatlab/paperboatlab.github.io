@@ -292,6 +292,55 @@ class ReleaseGate(unittest.TestCase):
                 mock.patch.object(build.urllib.request, "urlopen", side_effect=OSError("offline")):
             self.assertIsNone(build.platform_release())
 
+    def test_an_apps_own_release(self) -> None:
+        """`since = "julix 0.1.8"` waits for Julix's own release, read beside paperboat's; a bare version is still
+        paperboat's, and a release that isn't known shows the text from before."""
+        since, until = {"since": "julix 0.1.8"}, {"until": "julix v0.1.8"}
+        for julix, new in ((None, False), ("v0.1.7", False), ("v0.1.8-rc.1", False), ("v0.1.8", True), ("v0.2.0", True)):
+            releases = {"paperboat": "v9.9.9", "julix": julix}
+            self.assertEqual(build.released(since, releases), new, julix)
+            self.assertEqual(build.released(until, releases), not new, julix)
+        self.assertFalse(build.released(since, "v9.9.9"))                       # paperboat's tag alone: not Julix's
+        self.assertFalse(build.released(since, {"paperboat": "v9.9.9"}))
+        self.assertTrue(build.released({"since": "0.2.9"}, {"paperboat": "v0.2.9", "julix": None}))
+        for bad in ("julix soon", "Julix 0.1.8", "julix 0.1.8 x"):
+            with self.assertRaises(ValueError):
+                build.released({"since": bad}, {})
+        text = "A<!-- since julix 0.1.8 -->new<!-- /since --><!-- until julix 0.1.8 -->old<!-- /until -->Z"
+        self.assertEqual(build.gate_html(text, {"julix": "v0.1.7"}), "AoldZ")
+        self.assertEqual(build.gate_html(text, {"julix": "v0.1.8"}), "AnewZ")
+        self.assertTrue({"paperboat", "julix", "malachite", "articula"} <= build.gated_repos())
+
+    def test_an_apps_release_read_and_its_fallback(self) -> None:
+        from unittest import mock
+        with mock.patch.dict(build.os.environ, {"JULIX_RELEASE": "v0.1.8"}):
+            self.assertEqual(build.latest_release("julix"), "v0.1.8")
+        env = {k: v for k, v in build.os.environ.items() if not k.endswith("_RELEASE")}
+        seen = []
+        def offline(req, timeout):
+            seen.append(req.full_url)
+            raise OSError("offline")
+        with mock.patch.dict(build.os.environ, env, clear=True), mock.patch.object(build.urllib.request, "urlopen", offline):
+            self.assertIsNone(build.latest_release("malachite"))
+        self.assertEqual(seen, ["https://api.github.com/repos/paperboatlab/malachite/releases/latest"])
+
+    def test_preview_tabs_before_and_after_each_apps_release(self) -> None:
+        """Preview tabs (julix#120, malachite#212, articula#219) show from each app's first release after v0.1.7,
+        v0.1.10 and v0.1.1; until then, and when the release can't be read, the page is as today."""
+        for app, before, after in (("julix", "v0.1.7", "v0.1.8"), ("malachite", "v0.1.10", "v0.1.11"),
+                                   ("articula", "v0.1.1", "v0.1.2")):
+            old = build.app_page(app, {"paperboat": "v0.2.8", app: before})
+            self.assertEqual(old, build.app_page(app, "v0.2.8"), app)
+            self.assertEqual(build.app_page(app), build.app_page(app, {app: None}), app)
+            self.assertNotIn("preview tab", old, app)
+            new = build.app_page(app, {"paperboat": "v0.2.8", app: after})
+            self.assertIn("one preview tab", new, app)
+            self.assertIn("Settings › Editor › Preview tabs", new, app)
+            self.assertNotIn("one preview tab", build.app_page(app, {"paperboat": "v0.2.8", "julix" if app != "julix" else "malachite": "v9.9.9"}), app)
+        self.assertIn("a debug stop", build.app_page("julix", {"julix": "v0.1.8"}))
+        self.assertIn("a node of the graph", build.app_page("malachite", {"malachite": "v0.1.11"}))
+        self.assertNotIn("backlink", build.app_page("articula", {"articula": "v0.1.2"}))
+
     def test_packages_text_before_and_after_the_release(self) -> None:
         for app in ("articula", "julix", "malachite", "simplicial"):
             before, after = build.app_page(app, "v0.2.8"), build.app_page(app, "v0.2.9")
