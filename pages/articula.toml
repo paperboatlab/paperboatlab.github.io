@@ -45,7 +45,7 @@ todo = "pages/articula/export-light.webp and -dark: the Export dialog (Ctrl E), 
 [[feature]]
 since = "articula 0.1.2"   # preview tabs (articula#219), on main after v0.1.1
 title = "Look at a model without keeping it"
-text = "A model you only look at opens in one preview tab, its name in italic: a click in Files, a search result, a library class opened read-only, a stopped run's line in another file. The next one takes its place. Editing it, running it, a double click, Pin or Keep open (also in Ctrl K) keeps it, and kept library classes stand side by side. Up to twelve kept tabs stay open; the preview doesn't count. Settings › Editor › Preview tabs turns it off."
+text = "A model you only look at opens in one preview tab, its name in italic: a click in Files, a file picked in Ctrl K, Open (read-only) on a library class, a stopped run's line. The next one takes its place. Editing it, running it, a double click, Pin or Keep open (also in Ctrl K) keeps it, and kept library classes stand side by side. Kept tabs stay until you close them. Settings › Editor › Preview tabs turns it off."
 
 [[feature]]
 title = "A part's parameters in one dialog"

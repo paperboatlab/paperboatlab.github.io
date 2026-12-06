@@ -339,7 +339,9 @@ class ReleaseGate(unittest.TestCase):
             self.assertNotIn("one preview tab", build.app_page(app, {"paperboat": "v0.2.8", "julix" if app != "julix" else "malachite": "v9.9.9"}), app)
         self.assertIn("a debug stop", build.app_page("julix", {"julix": "v0.1.8"}))
         self.assertIn("a node of the graph", build.app_page("malachite", {"malachite": "v0.1.11"}))
-        self.assertNotIn("backlink", build.app_page("articula", {"articula": "v0.1.2"}))
+        articula = build.app_page("articula", {"articula": "v0.1.2"})
+        self.assertNotIn("backlink", articula)
+        self.assertNotIn("twelve", articula)                                    # Articula sets no cap
 
     def test_packages_text_before_and_after_the_release(self) -> None:
         for app in ("articula", "julix", "malachite", "simplicial"):
