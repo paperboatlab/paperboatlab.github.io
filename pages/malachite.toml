@@ -79,7 +79,7 @@ text = "Notebook tools usually store the outputs inside the file. A Malachite no
 [[step]]
 title = "Install it"
 code = "paperboat app install malachite"
-text = "Installing pulls the Julia and Python runtimes too."
+text = "Installing pulls the Julia and Python runtimes too. Julia and Python packages install once, for you, and every hub has them: from the Launcher's Packages page or with paperboat package add julia <name> (or python). One installed while Malachite is open works in its cells at once; an update takes effect after that language's session restarts."
 
 [[step]]
 title = "Open a folder as a hub"

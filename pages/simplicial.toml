@@ -45,7 +45,7 @@ text = "paperboat new demo --python makes a station to start from: the engine ru
 
 [[feature]]
 title = "Toolkits"
-text = "Optional packages of blocks, installed from Run › Toolkits…: control, optimisation, OpenCV and mesh operations. Each shows its version, and Update when a newer release is out."
+text = "Optional packages of blocks: control, optimisation, OpenCV and mesh operations. Install one from Run › Toolkits… or the Launcher's Packages page, once, for you: every folder has it. Each shows its version, and Update when a newer release is out. When a toolkit changes while a station that uses it runs, Simplicial offers Restart station, which loads its blocks."
 
 [[feature]]
 title = "Bring in a model from Articula"
