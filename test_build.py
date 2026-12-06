@@ -255,5 +255,21 @@ class AppPages(unittest.TestCase):
             self.assertTrue((build.PAGES / f"{a['name']}.toml").exists(), f"{a['name']} has no pages/{a['name']}.toml")
 
 
+class BlockColours(unittest.TestCase):
+    def test_domain_colours_are_the_kits_tokens(self) -> None:
+        """A block's domain ink is the kit's --dom-* token (paperboat-ui#165), which docs/_static/tokens.css sets in
+        light and dark; an undefined site-only name would draw every domain in plain ink."""
+        sys.path.insert(0, str(Path(__file__).parent / "docs/site"))
+        import block_graphic
+
+        tokens = (Path(__file__).parent / "docs/_static/tokens.css").read_text()
+        for table in (block_graphic.STROKE, block_graphic.FILL):
+            for name, value in table.items():
+                if "dom-" in value:
+                    self.assertEqual(value, f"var(--dom-{name}, var(--pb-ink))")
+                    self.assertGreaterEqual(tokens.count(f"--dom-{name}:"), 3, f"--dom-{name} in light, dark and System dark")
+        self.assertIn("electrical", block_graphic.STROKE)
+
+
 if __name__ == "__main__":
     unittest.main()
