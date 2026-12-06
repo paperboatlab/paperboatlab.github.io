@@ -16,12 +16,12 @@ STROKE = {
     "ink": "var(--pb-ink)",
     "muted": "var(--pb-line-strong)",
     "signal": "var(--pb-signal)",
-    "electrical": "var(--pb-dom-electrical, var(--pb-ink))",
-    "translational": "var(--pb-dom-translational, var(--pb-ink))",
-    "thermal": "var(--pb-dom-thermal, var(--pb-ink))",
-    "fluid": "var(--pb-dom-fluid, var(--pb-ink))",
-    "magnetic": "var(--pb-dom-magnetic, var(--pb-ink))",
-    "rotational": "var(--pb-dom-rotational, var(--pb-ink))",
+    "electrical": "var(--dom-electrical, var(--pb-ink))",
+    "translational": "var(--dom-translational, var(--pb-ink))",
+    "thermal": "var(--dom-thermal, var(--pb-ink))",
+    "fluid": "var(--dom-fluid, var(--pb-ink))",
+    "magnetic": "var(--dom-magnetic, var(--pb-ink))",
+    "rotational": "var(--dom-rotational, var(--pb-ink))",
 }
 WEIGHT = {"thin": 1, "normal": 1.5, "wire": 2}
 DASH = {"solid": "none", "axis": "2 2", "dash": "5 3", "dot": "1 2", "dashdot": "5 2 1 2"}
@@ -32,12 +32,12 @@ FILL = {
     "sunken": "var(--pb-surface-sunken)",
     "signal": "var(--pb-signal)",
     "screen": "var(--pb-surface-screen)",
-    "electrical": "var(--pb-dom-electrical, var(--pb-ink))",
-    "translational": "var(--pb-dom-translational, var(--pb-ink))",
-    "thermal": "var(--pb-dom-thermal, var(--pb-ink))",
-    "fluid": "var(--pb-dom-fluid, var(--pb-ink))",
-    "magnetic": "var(--pb-dom-magnetic, var(--pb-ink))",
-    "rotational": "var(--pb-dom-rotational, var(--pb-ink))",
+    "electrical": "var(--dom-electrical, var(--pb-ink))",
+    "translational": "var(--dom-translational, var(--pb-ink))",
+    "thermal": "var(--dom-thermal, var(--pb-ink))",
+    "fluid": "var(--dom-fluid, var(--pb-ink))",
+    "magnetic": "var(--dom-magnetic, var(--pb-ink))",
+    "rotational": "var(--dom-rotational, var(--pb-ink))",
 }
 CORNER = {"0": 0, "sm": 3, "md": 5}
 FONT = {"sans": "var(--pb-font-sans)", "mono": "var(--pb-font-mono)"}
