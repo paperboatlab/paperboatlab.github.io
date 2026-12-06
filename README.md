@@ -50,8 +50,9 @@ once it is released. `build.py` reads paperboat's latest release (`repos/paperbo
   repository).
 
 The packages text of P5 and P6 (the user scope and the Launcher's Packages page) is gated on `0.2.9`: the first
-release after v0.2.8. Preview tabs (julix#120, malachite#212, articula#219) are gated on `julix 0.1.8`,
-`malachite 0.1.11` and `articula 0.1.2`: each app's first release after v0.1.7, v0.1.10 and v0.1.1.
+release after v0.2.8. Preview tabs (julix#120, malachite#212, articula#219) and undo history (julix#121,
+malachite#208 and #209, articula#218 and #220) are gated on `julix 0.1.8`, `malachite 0.1.11` and `articula 0.1.2`:
+each app's first release after v0.1.7, v0.1.10 and v0.1.1.
 
 ## Preview and build
 

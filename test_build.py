@@ -343,6 +343,26 @@ class ReleaseGate(unittest.TestCase):
         self.assertNotIn("backlink", articula)
         self.assertNotIn("twelve", articula)                                    # Articula sets no cap
 
+    def test_undo_history_before_and_after_each_apps_release(self) -> None:
+        """Undo history (julix#121, malachite#208/#209, articula#218/#220) shows from each app's next release, with
+        only what that app does: Articula's Files undo has no new or Duplicate steps and no 100-file question."""
+        for app, before, after, title in (("julix", "v0.1.7", "v0.1.8", "Undo in scripts and in Files"),
+                                          ("malachite", "v0.1.10", "v0.1.11", "Undo in notes and in Files"),
+                                          ("articula", "v0.1.1", "v0.1.2", "Undo in the text and in Files")):
+            self.assertNotIn(title, build.app_page(app, {app: before}), app)
+            self.assertNotIn(title, build.app_page(app), app)
+            self.assertIn(f"<h3>{title}</h3>", build.app_page(app, {app: after}), app)
+        julix = build.app_page("julix", {"julix": "v0.1.8"})
+        self.assertIn("Duplicate and Move to trash are steps", julix)
+        malachite = build.app_page("malachite", {"malachite": "v0.1.11"})
+        self.assertIn("its key at the head of Files", malachite)
+        self.assertNotIn("Duplicate", malachite.split("Undo in notes and in Files", 1)[1].split("</p>", 1)[0])
+        articula = build.app_page("articula", {"articula": "v0.1.2"}).split("Undo in the text and in Files", 1)[1]
+        articula = articula.split("</p>", 1)[0]
+        self.assertNotIn("100 files", articula)
+        self.assertNotIn("new ", articula)
+        self.assertIn("starts afresh with each model", articula)                # the canvas (articula#214)
+
     def test_packages_text_before_and_after_the_release(self) -> None:
         for app in ("articula", "julix", "malachite", "simplicial"):
             before, after = build.app_page(app, "v0.2.8"), build.app_page(app, "v0.2.9")
