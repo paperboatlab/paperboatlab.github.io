@@ -4,3 +4,7 @@ work/
 .ccache/
 __pycache__/
 .venv/
+
+# Agent instruction files stay local
+AGENTS.md
+CLAUDE.md
