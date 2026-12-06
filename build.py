@@ -28,6 +28,7 @@ import sys
 import tarfile
 import tempfile
 import tomllib
+import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -58,6 +59,53 @@ def parse_semver(tag: str) -> tuple[int, int, int, int, tuple] | None:
         return (major, minor, patch, 1, ())
     parts = tuple((0, int(p)) if p.isdigit() else (1, p) for p in pre.split("."))
     return (major, minor, patch, 0, parts)
+
+
+PLATFORM_RELEASE_API = "https://api.github.com/repos/paperboatlab/paperboat/releases/latest"
+GATE_RE = re.compile(r"<!-- (since|until) (v?[0-9][0-9A-Za-z.-]*) -->(.*?)<!-- /\1 -->", re.S)
+
+
+def platform_release() -> str | None:
+    """The platform's newest release tag (paperboat's releases/latest), which release-gated content is shown for.
+    PAPERBOAT_RELEASE pretends one (a tag, or "" for none); GITHUB_TOKEN, when set, lifts the API's rate limit.
+    None when it can't be read: the site then shows what it showed before any gated release."""
+    if "PAPERBOAT_RELEASE" in os.environ:
+        return os.environ["PAPERBOAT_RELEASE"] or None
+    req = urllib.request.Request(PLATFORM_RELEASE_API, headers={"Accept": "application/vnd.github+json"})
+    if os.environ.get("GITHUB_TOKEN"):
+        req.add_header("Authorization", f"Bearer {os.environ['GITHUB_TOKEN']}")
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return json.load(r)["tag_name"]
+    except Exception as e:  # offline, rate-limited, no release: the content from before
+        print(f"::warning title=platform release::{e}: release-gated content shows as before any release", file=sys.stderr)
+        return None
+
+
+def released(item: dict, release: str | None) -> bool:
+    """Whether a page item is shown for this platform release: `since = "0.3.0"` from that release on,
+    `until = "0.3.0"` before it (the text it replaces). No release known: `until` items only."""
+    have = release and parse_semver("v" + release.removeprefix("v"))
+    def at(key: str) -> bool:
+        need = parse_semver("v" + str(item[key]).removeprefix("v"))
+        if not need:
+            raise ValueError(f"{key} = {item[key]!r} is not a version")
+        return bool(have) and have >= need
+    return (not item.get("since") or at("since")) and (not item.get("until") or not at("until"))
+
+
+def gate(value, release: str | None):
+    """A page's content with the tables in its lists that this release doesn't have left out (`since`, `until`)."""
+    if isinstance(value, dict):
+        return {k: gate(v, release) for k, v in value.items()}
+    if isinstance(value, list):
+        return [gate(v, release) for v in value if not isinstance(v, dict) or released(v, release)]
+    return value
+
+
+def gate_html(text: str, release: str | None) -> str:
+    """`<!-- since 0.3.0 -->…<!-- /since -->` and `<!-- until 0.3.0 -->…<!-- /until -->` in a page's HTML."""
+    return GATE_RE.sub(lambda m: m.group(3) if released({m.group(1): m.group(2)}, release) else "", text)
 
 
 def checkout(work: Path, name: str, url: str, fetch: bool = False) -> Path:
@@ -439,10 +487,10 @@ def works_strip(x: dict) -> str:
             f'<p>{html.escape(x["text"])}</p><a class="more" href="/malachite/#together">See how the apps connect</a></div></section>')
 
 
-def app_page(app: str) -> str:
+def app_page(app: str, release: str | None = None) -> str:
     """An app's page at /<app>/: pages/app.html filled from pages/<app>.toml (what it is, from its README
-    and manual). Every value is text; the template holds all the markup."""
-    c = tomllib.loads((PAGES / f"{app}.toml").read_text())
+    and manual), as of the platform's `release` (gate). Every value is text; the template holds all the markup."""
+    c = gate(tomllib.loads((PAGES / f"{app}.toml").read_text()), release)
     esc = html.escape
     if c.get("screenshot"):
         shot = ('<div class="shot"><img class="lt" src="light.webp" alt="{0} in light mode">'
@@ -491,11 +539,12 @@ def app_page(app: str) -> str:
     return out
 
 
-def download_page() -> str:
-    """/download/: pages/download.html (the Launcher, the newest release's packages) in app.html's chrome."""
+def download_page(release: str | None = None) -> str:
+    """/download/: pages/download.html (the Launcher, the newest release's packages) in app.html's chrome, as
+    of the platform's `release` (gate_html)."""
     chrome = (PAGES / "app.html").read_text()
     head, rest = chrome.split('<main class="wrap">', 1)
-    out = head + (PAGES / "download.html").read_text() + rest.split("</main>", 1)[1]
+    out = head + gate_html((PAGES / "download.html").read_text(), release) + rest.split("</main>", 1)[1]
     fill = {"app": "paperboat", "label": "Download", "line": "Download the Paperboat Launcher and the paperboat CLI."}
     for k, v in fill.items():
         out = out.replace("{{" + k + "}}", v)
@@ -724,7 +773,10 @@ def main() -> int:
     shutil.copy(static_root / "tokens.css", args.out / "_hub/tokens.css")   # generated from paperboat-ui
     if (static_root / "tiles").exists():
         shutil.copytree(static_root / "tiles", args.out / "_hub/tiles")
-    # Each app's page at /<app>/ (the landing's cards open it; its Docs link opens /apps/<app>/).
+    # Each app's page at /<app>/ (the landing's cards open it; its Docs link opens /apps/<app>/), and /download/,
+    # as of the platform's newest release; platform-release.json says which, for the workflow's release check.
+    release = platform_release()
+    (args.out / "platform-release.json").write_text(json.dumps({"tag": release}) + "\n")
     for s in all_sites:
         app = s["site"].removeprefix("apps/")
         if s["kind"] != "app":
@@ -733,9 +785,9 @@ def main() -> int:
             print(f"::error title={app} has no page::add pages/{app}.toml (and pages/{app}/tile.png)", file=sys.stderr)
             continue
         shutil.copytree(PAGES / app, args.out / app, dirs_exist_ok=True)
-        (args.out / app / "index.html").write_text(app_page(app))
+        (args.out / app / "index.html").write_text(app_page(app, release))
     shutil.copytree(PAGES / "download", args.out / "download", dirs_exist_ok=True)   # its pictures
-    (args.out / "download/index.html").write_text(download_page())
+    (args.out / "download/index.html").write_text(download_page(release))
     (args.out / ".nojekyll").touch()  # Sphinx's _static and _images folders
     print(f"{len(all_sites)} sites, {failed} failed")
     return 0

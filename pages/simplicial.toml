@@ -44,6 +44,12 @@ title = "Stations in C++, Python or Julia"
 text = "paperboat new demo --python makes a station to start from: the engine runs the graph, and your file adds the domain's parts."
 
 [[feature]]
+until = "0.2.9"   # before the packages page and the user scope (P5, P6)
+title = "Toolkits"
+text = "Optional packages of blocks, installed from Run › Toolkits…: control, optimisation, OpenCV and mesh operations. Each shows its version, and Update when a newer release is out."
+
+[[feature]]
+since = "0.2.9"
 title = "Toolkits"
 text = "Optional packages of blocks: control, optimisation, OpenCV and mesh operations. Install one from Run › Toolkits… or the Launcher's Packages page, once, for you: every folder has it. Each shows its version, and Update when a newer release is out. When a toolkit changes while a station that uses it runs, Simplicial offers Restart station, which loads its blocks."
 

@@ -68,6 +68,13 @@ code = "paperboat app open articula ~/models"
 text = "Articula opens a folder of .mo files, or a hub. Without one it opens on the Start page."
 
 [[step]]
+until = "0.2.9"   # before the packages page and the user scope (P5, P6)
+title = "Add the standard library"
+code = "paperboat package add omc Modelica --project ~/models"
+text = "Then drag parts from Library onto the diagram, wire their ports and press Simulate (Ctrl R)."
+
+[[step]]
+since = "0.2.9"
 title = "Add the standard library"
 code = "paperboat package add omc Modelica"
 text = "Once, for you: every folder has it. A library installed while Articula is open, in a terminal or on the Launcher's Packages page, shows in the Library with no restart. Then drag parts from Library onto the diagram, wire their ports and press Simulate (Ctrl R)."

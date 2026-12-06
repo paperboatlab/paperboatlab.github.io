@@ -1,5 +1,6 @@
-<!-- /download/: the Launcher and the packages of the newest paperboat release, then installing the apps and adding
-     Paperboat packages (paperboat docs/user/launcher.rst, Packages; docs/technical/packages.rst). build.py (download_page) puts
+<!-- /download/: the Launcher and the packages of the newest paperboat release, then installing the apps and, from the
+     platform release after v0.2.8, adding Paperboat packages (paperboat docs/user/launcher.rst, Packages;
+     docs/technical/packages.rst): a since/until wrapper is shown by release (build.py gate_html). build.py (download_page) puts
      this <main> in app.html's chrome. The buttons are filled in the browser from the GitHub API, so a new
      release shows without a rebuild; until then (or offline) they open the releases page. A new target is
      one line in TARGETS. -->
@@ -65,6 +66,7 @@
     </ol>
   </section>
 
+  <!-- since 0.2.9 -->
   <section aria-labelledby="pkgs"><h2 id="pkgs">Then add packages</h2>
     <p class="note">A Paperboat package adds to the apps: a Simplicial toolkit, a Julia or Python package, a Modelica library. It installs once, for you, and every folder and hub has it; nothing is installed per folder. Packages an app comes with install with the app, at the version it needs, and go when it goes.</p>
     <h3 class="way">In the Launcher</h3>
@@ -84,6 +86,7 @@
       <li><h3>Coming from an older Paperboat</h3><pre>paperboat package doctor --fix</pre><p>Installs for you what a folder had installed for itself, and drops the folder's record. Nothing in the folder is removed.</p></li>
     </ol>
   </section>
+  <!-- /since -->
 </main>
 <script>
 // The newest release (prereleases too) and, per target, its files. Each asset: [button, file name pattern].

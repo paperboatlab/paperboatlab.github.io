@@ -26,6 +26,28 @@ private repository is read: the -legacy repositories are private, and their manu
 published. `tokens.css` is generated from paperboat-ui (checked out beside this repository): run
 `python3 docs/gen_tokens.py` when its tokens change (`--check` says whether they did).
 
+## Content that waits for a platform release
+
+Text about something on paperboat's main but not yet released can go in now and show by itself once paperboat
+releases it. `build.py` reads paperboat's latest release (`repos/paperboatlab/paperboat/releases/latest`; with
+`GITHUB_TOKEN` when set) and renders each page as of that release:
+
+- In `pages/<app>.toml`, any table in a list (`[[feature]]`, `[[step]]`, `[[compare]]`, `[[together]]`, …) may carry
+  `since = "0.2.9"` (shown from that release on) or `until = "0.2.9"` (shown before it). To replace a text, keep
+  the old table with `until` and add the new one with `since`, at the same version.
+- In `pages/download.html`, wrap HTML in `<!-- since 0.2.9 -->…<!-- /since -->` or
+  `<!-- until 0.2.9 -->…<!-- /until -->`.
+- If the release can't be read (offline, rate-limited), the site shows what it showed before: `until` content,
+  never `since`. `PAPERBOAT_RELEASE=v0.3.0` pretends a release (`PAPERBOAT_RELEASE=` none), for a preview:
+  `PAPERBOAT_RELEASE=v0.2.9 ./site.sh`.
+- The site writes the release it was built for to `/platform-release.json`. The pages workflow's hourly run
+  compares it with paperboat's latest release and rebuilds and deploys when they differ, so new text goes live
+  within the hour of a release, with no merge. A `release` `repository_dispatch` from paperboat's release
+  workflow rebuilds at once (it needs a token with access to this repository).
+
+The packages text of P5 and P6 (the user scope and the Launcher's Packages page) is gated on `0.2.9`: the first
+release after v0.2.8.
+
 ## Preview and build
 
 `site.sh` builds the whole site into `_site/` and serves it at <http://localhost:8000/>; the pages
@@ -52,4 +74,5 @@ python3 -m unittest test_build.py      # the end-to-end build needs: pip install
 
 - Changes to the hub/builder land on `dev` (verified on PRs and pushes without publishing).
 - Releasing the docs site happens on the `release` branch (merge `dev` into `release`), nightly,
-  manually via `workflow_dispatch`, or on `docs` / `release` `repository_dispatch` events.
+  manually via `workflow_dispatch`, or on `docs` / `release` `repository_dispatch` events; and within the hour
+  of a paperboat release (the hourly release check above). Scheduled runs build the default branch, `dev`.
