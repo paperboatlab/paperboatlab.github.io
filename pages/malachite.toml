@@ -1,6 +1,7 @@
 # Malachite's page at /malachite/ (pages/app.html). Facts from malachite at v0.1.10: README, docs/ (notes, cells, hubs,
 # history, getting_started), client/editor/ (rules.ts, equation.ts, BlockEditor.tsx, grid.tsx, snippet.ts, embed.ts,
-# handles.tsx), client/ (App.tsx: Seal, Edit source; Views.tsx; Diagram.tsx; FlowCard.tsx; Embeds.tsx; Media.tsx).
+# handles.tsx), client/ (App.tsx: Seal, Edit source; Views.tsx; Diagram.tsx; FlowCard.tsx; Embeds.tsx; Media.tsx);
+# docs/notes.rst at main (Tabs and previews, malachite#212).
 # [[together]] and [connect] from those, articula v0.1.1 docs/export.rst, julix v0.1.7 docs/workbench.rst, simplicial
 # v0.1.5 docs/user_manual.rst, and paperboat v0.2.6 apps.toml (opens) and docs/user/launcher.rst.
 label = "Malachite"
@@ -51,6 +52,11 @@ shot = "hub"
 title = "Go back to an earlier version"
 text = "A version of the hub is kept a few seconds after its files change. History lists them, newest first; Restore brings back one file, a folder or the whole hub, and keeps the current one too."
 shot = "history"
+
+[[feature]]
+since = "malachite 0.1.11"   # preview tabs (malachite#212), on main after v0.1.10
+title = "Look at a note without keeping it"
+text = "A note or file you only look at opens in one preview tab, its name in italic: a click in Files, a search result, a followed link, a backlink, a node of the graph, a row in Views. The next one takes its place, so following links leaves one tab, not one per note. Typing in it, running its cells, a double click, Pin or Keep open (also in Ctrl K) keeps it. Up to twelve kept tabs stay open; the preview doesn't count. Settings › Editor › Preview tabs turns it off."
 
 [[feature]]
 title = "Diagrams and tables"

@@ -61,40 +61,75 @@ def parse_semver(tag: str) -> tuple[int, int, int, int, tuple] | None:
     return (major, minor, patch, 0, parts)
 
 
-PLATFORM_RELEASE_API = "https://api.github.com/repos/paperboatlab/paperboat/releases/latest"
-GATE_RE = re.compile(r"<!-- (since|until) (v?[0-9][0-9A-Za-z.-]*) -->(.*?)<!-- /\1 -->", re.S)
+RELEASE_API = "https://api.github.com/repos/paperboatlab/{repo}/releases/latest"
+GATE_VALUE = r"(?:[a-z][a-z0-9-]* )?v?[0-9][0-9A-Za-z.-]*"   # "0.2.9" (paperboat's) or "julix 0.1.8" (an app's own)
+GATE_RE = re.compile(rf"<!-- (since|until) ({GATE_VALUE}) -->(.*?)<!-- /\1 -->", re.S)
 
 
-def platform_release() -> str | None:
-    """The platform's newest release tag (paperboat's releases/latest), which release-gated content is shown for.
-    PAPERBOAT_RELEASE pretends one (a tag, or "" for none); GITHUB_TOKEN, when set, lifts the API's rate limit.
-    None when it can't be read: the site then shows what it showed before any gated release."""
-    if "PAPERBOAT_RELEASE" in os.environ:
-        return os.environ["PAPERBOAT_RELEASE"] or None
-    req = urllib.request.Request(PLATFORM_RELEASE_API, headers={"Accept": "application/vnd.github+json"})
+def latest_release(repo: str = "paperboat") -> str | None:
+    """A repository's newest release tag (its releases/latest), which release-gated content is shown for.
+    <REPO>_RELEASE pretends one (PAPERBOAT_RELEASE, JULIX_RELEASE: a tag, or "" for none); GITHUB_TOKEN, when set,
+    lifts the API's rate limit. None when it can't be read: the site then shows what it showed before that release."""
+    env = repo.upper().replace("-", "_") + "_RELEASE"
+    if env in os.environ:
+        return os.environ[env] or None
+    req = urllib.request.Request(RELEASE_API.format(repo=repo), headers={"Accept": "application/vnd.github+json"})
     if os.environ.get("GITHUB_TOKEN"):
         req.add_header("Authorization", f"Bearer {os.environ['GITHUB_TOKEN']}")
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
             return json.load(r)["tag_name"]
     except Exception as e:  # offline, rate-limited, no release: the content from before
-        print(f"::warning title=platform release::{e}: release-gated content shows as before any release", file=sys.stderr)
+        print(f"::warning title={repo} release::{e}: its release-gated content shows as before any release", file=sys.stderr)
         return None
 
 
-def released(item: dict, release: str | None) -> bool:
-    """Whether a page item is shown for this platform release: `since = "0.3.0"` from that release on,
-    `until = "0.3.0"` before it (the text it replaces). No release known: `until` items only."""
-    have = release and parse_semver("v" + release.removeprefix("v"))
+def platform_release() -> str | None:
+    """paperboat's newest release tag (latest_release)."""
+    return latest_release("paperboat")
+
+
+def gate_target(value) -> tuple[str, tuple]:
+    """A `since`/`until` value as (repository, version): "0.2.9" is paperboat's, "julix 0.1.8" Julix's own."""
+    repo, _, version = str(value).rpartition(" ")
+    need = parse_semver("v" + version.removeprefix("v"))
+    if not need or (repo and not re.fullmatch(r"[a-z][a-z0-9-]*", repo)):
+        raise ValueError(f"{value!r} is not a version (\"0.2.9\" or \"julix 0.1.8\")")
+    return repo or "paperboat", need
+
+
+def gated_repos() -> set[str]:
+    """Every repository whose release some page waits for (always paperboat): the releases the build reads."""
+    found = {"paperboat"}
+    def walk(v):
+        if isinstance(v, dict):
+            found.update(gate_target(v[k])[0] for k in ("since", "until") if k in v)
+            for x in v.values():
+                walk(x)
+        elif isinstance(v, list):
+            for x in v:
+                walk(x)
+    for toml in PAGES.glob("*.toml"):
+        walk(tomllib.loads(toml.read_text()))
+    found.update(gate_target(m.group(2))[0] for m in GATE_RE.finditer((PAGES / "download.html").read_text()))
+    return found
+
+
+def released(item: dict, releases) -> bool:
+    """Whether a page item is shown for these releases: `since = "0.3.0"` from paperboat's 0.3.0 on, `until = "0.3.0"`
+    before it (the text it replaces); `since = "julix 0.1.8"` from Julix's own 0.1.8 on. `releases` maps a repository
+    to its latest tag (a bare tag is paperboat's). A release not known: `until` items only."""
+    if not isinstance(releases, dict):
+        releases = {"paperboat": releases}
     def at(key: str) -> bool:
-        need = parse_semver("v" + str(item[key]).removeprefix("v"))
-        if not need:
-            raise ValueError(f"{key} = {item[key]!r} is not a version")
+        repo, need = gate_target(item[key])
+        tag = releases.get(repo)
+        have = tag and parse_semver("v" + tag.removeprefix("v"))
         return bool(have) and have >= need
     return (not item.get("since") or at("since")) and (not item.get("until") or not at("until"))
 
 
-def gate(value, release: str | None):
+def gate(value, release):
     """A page's content with the tables in its lists that this release doesn't have left out (`since`, `until`)."""
     if isinstance(value, dict):
         return {k: gate(v, release) for k, v in value.items()}
@@ -103,7 +138,7 @@ def gate(value, release: str | None):
     return value
 
 
-def gate_html(text: str, release: str | None) -> str:
+def gate_html(text: str, release) -> str:
     """`<!-- since 0.3.0 -->…<!-- /since -->` and `<!-- until 0.3.0 -->…<!-- /until -->` in a page's HTML."""
     return GATE_RE.sub(lambda m: m.group(3) if released({m.group(1): m.group(2)}, release) else "", text)
 
@@ -487,9 +522,10 @@ def works_strip(x: dict) -> str:
             f'<p>{html.escape(x["text"])}</p><a class="more" href="/malachite/#together">See how the apps connect</a></div></section>')
 
 
-def app_page(app: str, release: str | None = None) -> str:
+def app_page(app: str, release=None) -> str:
     """An app's page at /<app>/: pages/app.html filled from pages/<app>.toml (what it is, from its README
-    and manual), as of the platform's `release` (gate). Every value is text; the template holds all the markup."""
+    and manual), as of `release` (gate: paperboat's tag, or {repository: tag}). Every value is text; the template
+    holds all the markup."""
     c = gate(tomllib.loads((PAGES / f"{app}.toml").read_text()), release)
     esc = html.escape
     if c.get("screenshot"):
@@ -539,9 +575,9 @@ def app_page(app: str, release: str | None = None) -> str:
     return out
 
 
-def download_page(release: str | None = None) -> str:
+def download_page(release=None) -> str:
     """/download/: pages/download.html (the Launcher, the newest release's packages) in app.html's chrome, as
-    of the platform's `release` (gate_html)."""
+    of `release` (gate_html)."""
     chrome = (PAGES / "app.html").read_text()
     head, rest = chrome.split('<main class="wrap">', 1)
     out = head + gate_html((PAGES / "download.html").read_text(), release) + rest.split("</main>", 1)[1]
@@ -774,9 +810,10 @@ def main() -> int:
     if (static_root / "tiles").exists():
         shutil.copytree(static_root / "tiles", args.out / "_hub/tiles")
     # Each app's page at /<app>/ (the landing's cards open it; its Docs link opens /apps/<app>/), and /download/,
-    # as of the platform's newest release; platform-release.json says which, for the workflow's release check.
-    release = platform_release()
-    (args.out / "platform-release.json").write_text(json.dumps({"tag": release}) + "\n")
+    # as of the newest releases the pages wait for (paperboat's, and an app's own); platform-release.json says which,
+    # for the workflow's hourly release check: "tag" is paperboat's, "releases" every one read.
+    release = {repo: latest_release(repo) for repo in sorted(gated_repos())}
+    (args.out / "platform-release.json").write_text(json.dumps({"tag": release["paperboat"], "releases": release}) + "\n")
     for s in all_sites:
         app = s["site"].removeprefix("apps/")
         if s["kind"] != "app":

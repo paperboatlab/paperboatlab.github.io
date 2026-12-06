@@ -1,6 +1,7 @@
 # Articula's page at /articula/ (pages/app.html). Facts from articula at v0.1.1: README, docs/workbench.rst (simulate,
 # re-simulate, plots, a stopped run), docs/export.rst (export and import), src/popover/ComponentDialog.tsx (the component
-# dialog) and src/library/LibraryClass.tsx (Open, Duplicate, Extend).
+# dialog) and src/library/LibraryClass.tsx (Open, Duplicate, Extend); docs/workbench.rst at main
+# (preview tabs, articula#219).
 label = "Articula"
 line = "Acausal modelling: an OpenModelica editor with a library browser, a diagram, the model's text, a model check, and Simulate with a plot and a variables browser."
 screenshot = ""   # none: the showcased features show the app
@@ -40,6 +41,11 @@ todo = "pages/articula/3d-light.webp and -dark: the 3d stage playing back the 05
 title = "Export to the other apps"
 text = "Model › Export… (Ctrl E) writes the model as a Simplicial station (its parameters become the station's settings) or a linear station, a linear model (A, B, C and D as Julia, Python or Modelica code) for Julix, an FMU (FMI 2.0 or 3.0), the flat model, its equations, or the last run's results as CSV. Each export also shows the same articula export command for a terminal. Import brings parameters in from a .toml or .json, a .csv as a data table, or a gain designed in Julix as a block."
 todo = "pages/articula/export-light.webp and -dark: the Export dialog (Ctrl E), its kinds down the left with Station chosen, Where and In a terminal on the right"
+
+[[feature]]
+since = "articula 0.1.2"   # preview tabs (articula#219), on main after v0.1.1
+title = "Look at a model without keeping it"
+text = "A model you only look at opens in one preview tab, its name in italic: a click in Files, a file picked in Ctrl K, Open (read-only) on a library class, a stopped run's line. The next one takes its place. Editing it, running it, a double click, Pin or Keep open (also in Ctrl K) keeps it, and kept library classes stand side by side. Kept tabs stay until you close them. Settings › Editor › Preview tabs turns it off."
 
 [[feature]]
 title = "A part's parameters in one dialog"

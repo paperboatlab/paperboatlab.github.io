@@ -26,27 +26,32 @@ private repository is read: the -legacy repositories are private, and their manu
 published. `tokens.css` is generated from paperboat-ui (checked out beside this repository): run
 `python3 docs/gen_tokens.py` when its tokens change (`--check` says whether they did).
 
-## Content that waits for a platform release
+## Content that waits for a release
 
-Text about something on paperboat's main but not yet released can go in now and show by itself once paperboat
-releases it. `build.py` reads paperboat's latest release (`repos/paperboatlab/paperboat/releases/latest`; with
-`GITHUB_TOKEN` when set) and renders each page as of that release:
+Text about something on paperboat's main, or on an app's main, but not yet released can go in now and show by itself
+once it is released. `build.py` reads paperboat's latest release (`repos/paperboatlab/paperboat/releases/latest`; with
+`GITHUB_TOKEN` when set), and the latest release of each app a page names, and renders each page as of those releases:
 
 - In `pages/<app>.toml`, any table in a list (`[[feature]]`, `[[step]]`, `[[compare]]`, `[[together]]`, …) may carry
-  `since = "0.2.9"` (shown from that release on) or `until = "0.2.9"` (shown before it). To replace a text, keep
+  `since = "0.2.9"` (shown from paperboat's 0.2.9 on) or `until = "0.2.9"` (shown before it). To replace a text, keep
   the old table with `until` and add the new one with `since`, at the same version.
+- A gate names an app's own release with the app's repository first: `since = "julix 0.1.8"` shows from Julix's
+  0.1.8 on, read from `repos/paperboatlab/julix/releases/latest`.
 - In `pages/download.html`, wrap HTML in `<!-- since 0.2.9 -->…<!-- /since -->` or
-  `<!-- until 0.2.9 -->…<!-- /until -->`.
-- If the release can't be read (offline, rate-limited), the site shows what it showed before: `until` content,
-  never `since`. `PAPERBOAT_RELEASE=v0.3.0` pretends a release (`PAPERBOAT_RELEASE=` none), for a preview:
-  `PAPERBOAT_RELEASE=v0.2.9 ./site.sh`.
-- The site writes the release it was built for to `/platform-release.json`. The pages workflow's hourly run
-  compares it with paperboat's latest release and rebuilds and deploys when they differ, so new text goes live
-  within the hour of a release, with no merge. A `release` `repository_dispatch` from paperboat's release
-  workflow rebuilds at once (it needs a token with access to this repository).
+  `<!-- until 0.2.9 -->…<!-- /until -->` (or `<!-- since julix 0.1.8 -->`).
+- If a release can't be read (offline, rate-limited), the site shows what it showed before: `until` content,
+  never `since`. `PAPERBOAT_RELEASE=v0.3.0` pretends a release (`PAPERBOAT_RELEASE=` none), and `JULIX_RELEASE`,
+  `MALACHITE_RELEASE`, … an app's, for a preview: `PAPERBOAT_RELEASE=v0.2.9 JULIX_RELEASE=v0.1.8 ./site.sh`.
+- The site writes the releases it was built for to `/platform-release.json`: `tag` is paperboat's, `releases` every
+  repository's it read. The pages workflow's hourly run compares each with that repository's latest release and
+  rebuilds and deploys when one differs, so new text goes live within the hour of a release, with no merge. A gate
+  on an app no page named before goes into the stamp at the next deploy (the nightly one at the latest). A `release`
+  `repository_dispatch` from paperboat's release workflow rebuilds at once (it needs a token with access to this
+  repository).
 
 The packages text of P5 and P6 (the user scope and the Launcher's Packages page) is gated on `0.2.9`: the first
-release after v0.2.8.
+release after v0.2.8. Preview tabs (julix#120, malachite#212, articula#219) are gated on `julix 0.1.8`,
+`malachite 0.1.11` and `articula 0.1.2`: each app's first release after v0.1.7, v0.1.10 and v0.1.1.
 
 ## Preview and build
 
@@ -75,4 +80,5 @@ python3 -m unittest test_build.py      # the end-to-end build needs: pip install
 - Changes to the hub/builder land on `dev` (verified on PRs and pushes without publishing).
 - Releasing the docs site happens on the `release` branch (merge `dev` into `release`), nightly,
   manually via `workflow_dispatch`, or on `docs` / `release` `repository_dispatch` events; and within the hour
-  of a paperboat release (the hourly release check above). Scheduled runs build the default branch, `dev`.
+  of a paperboat release, or of an app release a page waits for (the hourly release check above). Scheduled runs
+  build the default branch, `dev`.
