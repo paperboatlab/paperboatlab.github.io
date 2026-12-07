@@ -1,7 +1,8 @@
 # Articula's page at /articula/ (pages/app.html). Facts from articula at v0.1.1: README, docs/workbench.rst (simulate,
 # re-simulate, plots, a stopped run), docs/export.rst (export and import), src/popover/ComponentDialog.tsx (the component
 # dialog) and src/library/LibraryClass.tsx (Open, Duplicate, Extend); docs/workbench.rst at main
-# (preview tabs, articula#219; undo, articula#222).
+# (preview tabs, articula#219; undo, articula#222; What a model needs, articula#223; Make a package from these…,
+# articula#224).
 label = "Articula"
 line = "Acausal modelling: an OpenModelica editor with a library browser, a diagram, the model's text, a model check, and Simulate with a plot and a variables browser."
 screenshot = ""   # none: the showcased features show the app
@@ -51,6 +52,16 @@ text = "A model you only look at opens in one preview tab, its name in italic: a
 since = "articula 0.1.2"   # undo history (articula#218, #220, #222), on main after v0.1.1
 title = "Undo in the text and in Files"
 text = "Each file's text keeps its own undo while another model shows, and a change made on disk comes in as one step that Ctrl Z takes back. A class or package you delete goes to the trash, with no question. In Files, Move to trash, a class rename and a class dragged to another package are steps: Ctrl Z and Ctrl Shift Z in the tree, and Edit › Undo names the step (\"Undo rename of Tank\"). The disk is checked first; when something is in the way it says why and changes nothing. ⋯ › Trash lists what went to the trash and restores it. The diagram's own undo still starts afresh with each model."
+
+[[feature]]
+since = "articula 0.1.2"   # a model's needs (articula#223), on main after v0.1.1
+title = "A model says what it needs"
+text = "When a .mo opens, the libraries its uses() annotation names are checked, and what you don't have shows in a line at the top of the bay: \"PumpStation.mo uses 2 libraries you don't have\". The model opens either way. Each library has a row with the one install known to fit: Install, Update, or Install all with several; one no index has offers Find in Packages…. The install runs in the background, then the library is loaded into the session and the model is checked again."
+
+[[feature]]
+since = "articula 0.1.2"   # Make a package from these… (articula#224), on main after v0.1.1
+title = "Make a package from your models"
+text = "Choose models in Files with Ctrl or Shift click, then Make a package from these… in their menu (Ctrl K has it too). They become one Modelica library named after the package (my-tools is MyTools); a single model is wrapped in a package.mo. In a hub it goes in the hub's packages/ and travels with the hub; otherwise in a folder you choose. The files are copied, never moved. Install it for me now loads the library into the session at once, and Save as .pbpkg… makes one file to share."
 
 [[feature]]
 title = "A part's parameters in one dialog"

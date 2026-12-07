@@ -1,7 +1,8 @@
 # Simplicial's page at /simplicial/ (pages/app.html). Facts from simplicial at v0.1.5: README, docs/user_manual.rst
 # (run and replay, run settings, sample times, the built-in blocks, Julix's variables, toolkits), flow_files.rst and
 # ARCHITECTURE.md; at v0.2.0: its release notes (QA's measured speedups), docs/stations.rst, flow_files.rst (a .pss's
-# needs) and technical_manual.rst (the station module); articula v0.1.1 docs/export.rst for the import; julix v0.1.7 docs/workbench.rst.
+# needs) and technical_manual.rst (the station module); docs/user_manual.rst at main (Make a package from these…,
+# simplicial#337, #339, #342; the Subsystems shelf, #327); articula v0.1.1 docs/export.rst for the import; julix v0.1.7 docs/workbench.rst.
 label = "Simplicial"
 line = "Visual flow, station and block-diagram simulation: a C++20 engine, stations in C++, Python or Julia, and toolkits of blocks."
 screenshot = ""   # the showcased features show the app
@@ -55,6 +56,11 @@ text = "A C++ block whose ports are all numbers derives from NumericBlock, and a
 [[feature]]
 title = "A subsystem file says what it needs"
 text = "A flow that links a subsystem file (.pss) checks the toolkits the file records. What is missing shows in a line at the top of the bay, a row per toolkit with the blocks it brings and the one install that fits: Install, Update, or Install all. Installing restarts the station to load the blocks. A toolkit no index has offers Find in Packages… instead."
+
+[[feature]]
+since = "simplicial 0.2.1"   # Make a package from these… (simplicial#337, #339, #342) and the Subsystems shelf (#327), on main after v0.2.0
+title = "Make a package from your subsystems"
+text = "Choose .pss files in Show files with Ctrl or Shift click, then Make a package from these… in their menu (the command search has it too). The dialog shows what they become (mytools/tank) and the toolkits they need, warns when a package of that name is installed from elsewhere, and Add files… brings in the folder's other files that something takes, a .jl for one. In a hub it goes in the hub's packages/ and travels with the hub; otherwise in a folder you choose. The files are copied, never moved. Installed, its subsystems are on the block library's Subsystems shelf in every folder, and Save as .pbpkg… makes one file to share."
 
 [[feature]]
 title = "Rebuild a station's module once"

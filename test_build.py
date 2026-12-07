@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Unit and integration tests for multi-version git-tracked docs building."""
 
+import html
 import json
 import subprocess
 import sys
@@ -362,6 +363,32 @@ class ReleaseGate(unittest.TestCase):
         self.assertNotIn("100 files", articula)
         self.assertNotIn("new ", articula)
         self.assertIn("starts afresh with each model", articula)                # the canvas (articula#214)
+
+    def test_needs_and_make_a_package_before_and_after_each_apps_release(self) -> None:
+        """P7 (paperboat#259): a file's needs and Make a package show from each app's next release, with only what that
+        app does: Articula's dialog has no Add files… or name-taken warning, and Julix shows no needs of its own."""
+        for app, before, after, titles in (
+                ("articula", "v0.1.1", "v0.1.2", ("A model says what it needs", "Make a package from your models")),
+                ("julix", "v0.1.7", "v0.1.8", ("Make a package from your scripts",)),
+                ("simplicial", "v0.2.0", "v0.2.1", ("Make a package from your subsystems",)),
+                ("malachite", "v0.1.10", "v0.1.11", ("A hub says what it needs", "Make a package from the hub's files",
+                                                     "New note from a template"))):
+            for title in map(html.escape, titles):
+                self.assertNotIn(title, build.app_page(app, {app: before}), app)
+                self.assertNotIn(title, build.app_page(app), app)
+                self.assertIn(f"<h3>{title}</h3>", build.app_page(app, {app: after}), app)
+        articula = build.app_page("articula", {"articula": "v0.1.2"}).split("Make a package from your models", 1)[1]
+        articula = articula.split("</p>", 1)[0]
+        self.assertNotIn("Add files", articula)
+        self.assertNotIn("elsewhere", articula)
+        self.assertNotIn("needs", build.app_page("julix", {"julix": "v0.1.8"}).split("Make a package from your scripts", 1)[1]
+                         .split("</p>", 1)[0])
+        self.assertIn("A subsystem file says what it needs", build.app_page("simplicial", {"simplicial": "v0.2.0"}))
+        self.assertIn("Blank note and From a template…", build.app_page("malachite", {"malachite": "v0.1.11"}))
+        before, after = build.download_page("v0.2.8"), build.download_page("v0.3.0")
+        self.assertNotIn("package make", before)
+        self.assertIn("<h3>Make your own</h3>", after)
+        self.assertIn("paperboat package make mytools", after)
 
     def test_packages_text_before_and_after_the_release(self) -> None:
         for app in ("articula", "julix", "malachite", "simplicial"):
