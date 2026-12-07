@@ -1,5 +1,5 @@
 <!-- /download/: the Launcher and the packages of the newest paperboat release, then installing the apps and adding
-     Paperboat packages (paperboat docs/user/launcher.rst, Packages; docs/technical/packages.rst, docs/runtime.md):
+     Paperboat packages (paperboat docs/user/launcher.rst, Packages; docs/technical/packages.rst, docs/runtime.md; the build image, paperboat#300, docs/runtime.md at main):
      a since/until wrapper, when there is one, is shown by release (build.py gate_html). build.py (download_page) puts
      this <main> in app.html's chrome. The buttons are filled in the browser from the GitHub API, so a new
      release shows without a rebuild; until then (or offline) they open the releases page. A new target is
@@ -48,7 +48,7 @@
   </section>
 
   <section aria-labelledby="then"><h2 id="then">Then install the apps</h2>
-    <p class="note">The apps install from the Release channel, the default. An app installs with its runtimes, which run in containers, so podman or docker is the only other thing the host needs.</p>
+    <p class="note">The apps install from the Release channel, the default. An app installs with its runtimes, which run in containers, so podman or docker is the only other thing the host needs.<!-- since 0.3.2 --> A C++ station's module (station.wasm) is built in a container too: paperboat module build runs Paperboat's build image, so building and packing a C++ station's module needs no CMake or compiler on the host.<!-- /since --></p>
     <h3 class="way">In the Launcher</h3>
     <div class="way-grid">
       <ol class="steps">

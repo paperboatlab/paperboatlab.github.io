@@ -2,7 +2,8 @@
 # re-simulate, plots, a stopped run), docs/export.rst (export and import), src/popover/ComponentDialog.tsx (the component
 # dialog) and src/library/LibraryClass.tsx (Open, Duplicate, Extend); docs/workbench.rst at main
 # (preview tabs, articula#219; undo, articula#222; What a model needs, articula#223; Make a package from these…,
-# articula#224).
+# articula#224); docs/export.rst at main (Building the module: paperboat module build, articula#200; each path and Start in
+# Simplicial, articula#243).
 label = "Articula"
 line = "Acausal modelling: an OpenModelica editor with a library browser, a diagram, the model's text, a model check, and Simulate with a plot and a variables browser."
 screenshot = ""   # none: the showcased features show the app
@@ -39,8 +40,15 @@ text = "A Modelica.Mechanics.MultiBody model that has been simulated also shows 
 todo = "pages/articula/3d-light.webp and -dark: the 3d stage playing back the 05 Double pendulum example"
 
 [[feature]]
+until = "articula 0.1.2"   # replaced below: the export builds the station module (articula#200)
 title = "Export to the other apps"
 text = "Model › Export… (Ctrl E) writes the model as a Simplicial station (its parameters become the station's settings) or a linear station, a linear model (A, B, C and D as Julia, Python or Modelica code) for Julix, an FMU (FMI 2.0 or 3.0), the flat model, its equations, or the last run's results as CSV. Each export also shows the same articula export command for a terminal. Import brings parameters in from a .toml or .json, a .csv as a data table, or a gain designed in Julix as a block."
+todo = "pages/articula/export-light.webp and -dark: the Export dialog (Ctrl E), its kinds down the left with Station chosen, Where and In a terminal on the right"
+
+[[feature]]
+since = "articula 0.1.2"   # the export builds the station module with paperboat module build (articula#200), on main after v0.1.1
+title = "Export to the other apps"
+text = "Model › Export… (Ctrl E) writes the model as a Simplicial station (its parameters become the station's settings) or a linear station, a linear model (A, B, C and D as Julia, Python or Modelica code) for Julix, an FMU (FMI 2.0 or 3.0), the flat model, its equations, or the last run's results as CSV. A Station or Linear station export builds the station's module (station.wasm) with paperboat module build, in Paperboat's build image, and packs it. From the equations, the path a model without events takes, that needs podman or docker, which omc uses already, and no CMake or compiler on the computer. A station on the FMU path loads the FMU's binary at run time, which a module can't do, so its module isn't built, and that path reads the FMU with cmake, so it needs CMake here; Start in Simplicial compiles the station on this computer, with CMake and a C++ compiler. When the module can't be built, the export's notes say why in Paperboat's words; Simplicial 0.2.1 or newer then refuses the station, and an older one writes the .pst without a module. Each export also shows the same articula export command for a terminal. Import brings parameters in from a .toml or .json, a .csv as a data table, or a gain designed in Julix as a block."
 todo = "pages/articula/export-light.webp and -dark: the Export dialog (Ctrl E), its kinds down the left with Station chosen, Where and In a terminal on the right"
 
 [[feature]]
