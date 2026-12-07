@@ -1,15 +1,16 @@
 # Simplicial's page at /simplicial/ (pages/app.html). Facts from simplicial at v0.1.5: README, docs/user_manual.rst
 # (run and replay, run settings, sample times, the built-in blocks, Julix's variables, toolkits), flow_files.rst and
-# ARCHITECTURE.md; articula v0.1.1 docs/export.rst for the import; julix v0.1.7 docs/workbench.rst.
+# ARCHITECTURE.md; at v0.2.0: its release notes (QA's measured speedups), docs/stations.rst, flow_files.rst (a .pss's
+# needs) and technical_manual.rst (the station module); articula v0.1.1 docs/export.rst for the import; julix v0.1.7 docs/workbench.rst.
 label = "Simplicial"
 line = "Visual flow, station and block-diagram simulation: a C++20 engine, stations in C++, Python or Julia, and toolkits of blocks."
 screenshot = ""   # the showcased features show the app
 tags = ["C++", "Python", "Julia"]
 runs = "The engine is C++20; Python and Julia stations run in Paperboat's runtimes, in containers."
 getting_started = "getting_started.html"
-note = "v0.1 runs on Linux x86_64: Ubuntu 24.04, Fedora 40 or newer."
+note = "v0.2 runs on Linux x86_64: Ubuntu 24.04, Fedora 40 or newer."
 about = ["A station is the equipment you simulate; a flow is the process you run on it. Simplicial keeps the two apart, gives you controls and plots for them without any interface to build, and runs them while you watch."]
-status = "Where it stands: v0.1.5, from the first stable line (v0.1.0), Linux x86_64 only, rebuilt on the new platform. Parts of its manual are not written yet."
+status = "Where it stands: v0.2.0, from the first stable line (v0.1.0), Linux x86_64 only, rebuilt on the new platform. Parts of its manual are not written yet."
 
 [[feature]]
 title = "Keep the equipment apart from the process"
@@ -42,6 +43,22 @@ text = "Integrator with limits and a reset, Derivative, Transfer function, Zero-
 [[feature]]
 title = "Stations in C++, Python or Julia"
 text = "paperboat new demo --python makes a station to start from: the engine runs the graph, and your file adds the domain's parts."
+
+[[feature]]
+title = "A faster engine"
+text = "Since 0.2.0, blocks and Models run on arrays of numbers, with nothing looked up by name in a step, and a run's outputs are the same bytes as 0.1.8's. Release QA timed 60 s flows against 0.1.8, the median of 9 runs on one CPU: flows of built-in blocks ran 1.44 to 1.96 times as fast, stations left on Values 1.27 to 1.38 times, and stations moved to NumericBlock and NumericModel 1.47 to 1.67 times. A station that runs an FMU gains about 5 %, since its time is spent inside the FMU, and a short run full of events about 8 %."
+
+[[feature]]
+title = "Blocks and Models on numbers"
+text = "A C++ block whose ports are all numbers derives from NumericBlock, and a Model from NumericModel. Blocks and Models on Values are deprecated: they run unchanged until 1.0, which removes them, and building one prints a deprecation warning at its line. A block with vector, table, text or handle ports keeps Values. The steps to move a station over are in the manual's Writing a station page. A station written for 0.1 builds against 0.2 unchanged; one that asks for 0.2 needs 0.2 or newer."
+
+[[feature]]
+title = "A subsystem file says what it needs"
+text = "A flow that links a subsystem file (.pss) checks the toolkits the file records. What is missing shows in a line at the top of the bay, a row per toolkit with the blocks it brings and the one install that fits: Install, Update, or Install all. Installing restarts the station to load the blocks. A toolkit no index has offers Find in Packages… instead."
+
+[[feature]]
+title = "Rebuild a station's module once"
+text = "A station's module (station.wasm) now records its own sha256 when it is built, and paperboat pack refuses a module whose bytes no longer match it. A module built before 0.2.0 has none, so pack refuses it: rebuild it once with scripts/build_station_module.sh."
 
 [[feature]]
 until = "0.2.9"   # before the packages page and the user scope (P5, P6)
