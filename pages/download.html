@@ -75,6 +75,7 @@
         <li><h3>Open Packages</h3><p>Installed lists what you have, Available what the indexes offer, with a search.</p></li>
         <li><h3>Install a package</h3><p>Press Install on its row; what it needs installs first. A notification says what changed and where the change came from, a terminal or an app included.</p></li>
         <li><h3>Keep them current</h3><p>Updates lists the newer versions, and Update all takes them. A package that comes with an app updates with the app.</p></li>
+        <li><h3>Make your own</h3><p>Make a package… makes one from your own files, each going to the app or runtime that takes it: a .jl to Julia, a .mo to Modelica. It installs for you, can live in a hub and travel with it, and saves as one .pbpkg file to share. The files are copied, never moved.</p></li>
       </ol>
       <div class="shot"><img class="lt" src="launcher-packages-light.webp" alt="The Launcher's Packages page: the index's packages, two installed, and the control toolkit's add-on and what it needs">
         <img class="dk" src="launcher-packages-dark.webp" alt="The Launcher's Packages page: the index's packages, two installed, and the control toolkit's add-on and what it needs"></div>
@@ -83,6 +84,7 @@
     <ol class="steps">
       <li><h3>Install a package</h3><pre>paperboat package install control</pre><p>The Launcher's Packages page shows it installed too.</p></li>
       <li><h3>Add one Julia, Python or Modelica package</h3><pre>paperboat package add julia ControlSystems</pre><p>For you, in every folder. An open app takes it in: Julix and Malachite with no restart, an update after a session restart; Articula loads a library into its session; Simplicial offers to restart a station whose toolkit changed.</p></li>
+      <li><h3>Make a package from your files</h3><pre>paperboat package make mytools fit.jl Tank.mo</pre><p>Each file goes to what takes it, as the apps and runtimes you have say. A file that needs a package says so when it opens in its app, with the install that fits.</p></li>
       <li><h3>Coming from an older Paperboat</h3><pre>paperboat package doctor --fix</pre><p>Installs for you what a folder had installed for itself, and drops the folder's record. Nothing in the folder is removed.</p></li>
     </ol>
   </section>

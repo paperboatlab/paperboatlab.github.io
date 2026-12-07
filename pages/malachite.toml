@@ -1,8 +1,8 @@
 # Malachite's page at /malachite/ (pages/app.html). Facts from malachite at v0.1.10: README, docs/ (notes, cells, hubs,
 # history, getting_started), client/editor/ (rules.ts, equation.ts, BlockEditor.tsx, grid.tsx, snippet.ts, embed.ts,
 # handles.tsx), client/ (App.tsx: Seal, Edit source; Views.tsx; Diagram.tsx; FlowCard.tsx; Embeds.tsx; Media.tsx);
-# docs/notes.rst at main (Tabs and previews, malachite#212; Undo and redo,
-# malachite#219).
+# docs/notes.rst at main (Tabs and previews, malachite#212; Undo and redo, malachite#219; New note from a template,
+# malachite#223, #224); docs/hubs.rst at main (a hub's packages and Make a package, malachite#214 to #222).
 # [[together]] and [connect] from those, articula v0.1.1 docs/export.rst, julix v0.1.7 docs/workbench.rst, simplicial
 # v0.1.5 docs/user_manual.rst, and paperboat v0.2.6 apps.toml (opens) and docs/user/launcher.rst.
 label = "Malachite"
@@ -63,6 +63,21 @@ text = "A note or file you only look at opens in one preview tab, its name in it
 since = "malachite 0.1.11"   # undo history (malachite#208, #209, #219), on main after v0.1.10
 title = "Undo in notes and in Files"
 text = "Each note and file keeps its own undo while you look at others, and a change made on disk (git, another app) comes in as one step that Ctrl Z takes back. In Files, a rename, a move (a drag included), Move to trash and a new note, file or folder are steps too: Ctrl Z and Ctrl Shift Z in the tree, and Edit › Undo names the step (\"Undo move of fit.jl\"). Undo checks the disk first; when something is in the way it says why and changes nothing. Move to trash no longer asks: the trash, from its key at the head of Files, lists what went there and restores it. A drag of a folder of over 100 files still asks first."
+
+[[feature]]
+since = "malachite 0.1.11"   # a hub's packages (malachite#214, #217, #218, #221), on main after v0.1.10
+title = "A hub says what it needs"
+text = "A hub lists the packages it relies on in its settings: from an index, or kept in the hub's own packages/ folder. When it opens, a hub you trust installs its own packages for you; any other hub asks first, naming who made it, and opens either way. What still isn't met shows in a line at the top, a row per package with its install, and Install all. Settings › Hub › Packages shows what the hub wants and what you have, adds a package you have to the hub, takes one off without uninstalling it, and has Trust this hub. Removing a hub from your list offers to remove what only it brought."
+
+[[feature]]
+since = "malachite 0.1.11"   # Make a package (malachite#222), on main after v0.1.10
+title = "Make a package from the hub's files"
+text = "Make a package… in the Note menu, Settings › Hub › Packages or Ctrl K, or Make a package from these… in the menu of a file, a folder or a tab, makes one from the hub's files: notes become Malachite templates, .pss files Simplicial subsystems, .jl files a Julia package. A file nothing takes is greyed, and the dialog warns when a package of that name is installed already. It goes in the hub's packages/ and its settings, so everyone who opens the hub is offered it, or in a folder you pick, and is installed for you. The files are copied, never moved. Save as .pbpkg… makes one file to share."
+
+[[feature]]
+since = "malachite 0.1.11"   # New note from a template (malachite#220, #223) and its split key (#224), on main after v0.1.10
+title = "New note from a template"
+text = "New note still makes a blank note; its caret (▾) has Blank note and From a template…, as do the Note menu and Ctrl K. The templates are notes that packages brought, the same in every hub, listed by package with a look at how each starts. The new note goes where New note puts it, with the template's properties and body, its own id, time and author, and the template's first heading as its title. With no templates installed, the item is greyed and says that Make a package from these… makes some."
 
 [[feature]]
 title = "Diagrams and tables"

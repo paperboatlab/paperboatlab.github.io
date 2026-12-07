@@ -1,6 +1,7 @@
 # Julix's page at /julix/ (pages/app.html). Facts from julix at v0.1.7: README, docs/workbench.rst, the v0.1.0 release
 # notes, client/Debug.tsx and Code.tsx (the debugger), client/App.tsx (figures: orbit, Export…), server/session.ts
-# (clear, clc); docs/workbench.rst at main (preview tabs, julix#120; undo history, julix#123); simplicial v0.1.5
+# (clear, clc); docs/workbench.rst at main (preview tabs, julix#120; undo history, julix#123; Make a package from
+# these…, julix#125); simplicial v0.1.5
 # docs/user_manual.rst (From Julix); articula v0.1.1 docs/export.rst (linear models).
 label = "Julix"
 line = "A Julia workbench: scripts, a console, the session's variables and the figures your code draws, in one window."
@@ -45,6 +46,11 @@ text = "A script you only look at opens in one preview tab, its name in italic: 
 since = "julix 0.1.8"   # undo history (julix#121, #123), on main after v0.1.7
 title = "Undo in scripts and in Files"
 text = "Each script keeps its own undo while another one shows, and a change made on disk comes in as one step that Ctrl Z takes back. In Files, a rename, a move (a drag included), a new script or folder, Duplicate and Move to trash are steps too: Ctrl Z and Ctrl Shift Z in the tree, and Edit › Undo names the step (\"Undo rename of fit.jl\"). The disk is checked before an undo or redo; when something is in the way it says why and changes nothing. Move to trash no longer asks, and ⋯ › Trash lists what went there to restore it. A drag of a folder of over 100 files still asks first."
+
+[[feature]]
+since = "julix 0.1.8"   # Make a package from these… (julix#125), on main after v0.1.7
+title = "Make a package from your scripts"
+text = "Choose .jl files in Files with Ctrl or Shift click, then Make a package from these… in their menu (Ctrl K has it too). They become a Julia package named after yours (my-tools is MyTools) that includes your files and exports their top-level functions. The dialog warns when a package of that name is installed from elsewhere, and Add files… brings in the folder's other files that something takes, a .pss subsystem for one. In a hub it goes in the hub's packages/ and travels with the hub; otherwise in a folder you choose. The files are copied, never moved. Installed for you, using MyTools works in every folder, and Save as .pbpkg… makes one file to share."
 
 [[feature]]
 title = "3D figures"
