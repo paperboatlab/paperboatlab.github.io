@@ -1,5 +1,5 @@
 <!-- /download/: the Launcher and the packages of the newest paperboat release, then installing the apps and adding
-     Paperboat packages (paperboat docs/user/launcher.rst, Packages; docs/technical/packages.rst, docs/runtime.md; the build image, paperboat#300, docs/runtime.md at main):
+     Paperboat packages (paperboat docs/user/launcher.rst, Packages; docs/technical/packages.rst, docs/runtime.md; the build image, paperboat#300, in v0.4.0; running a station on the host's CMake until paperboat#301):
      a since/until wrapper, when there is one, is shown by release (build.py gate_html). build.py (download_page) puts
      this <main> in app.html's chrome. The buttons are filled in the browser from the GitHub API, so a new
      release shows without a rebuild; until then (or offline) they open the releases page. A new target is
@@ -42,13 +42,17 @@
       <div class="dl"><h3>Linux<small>x86_64 · Fedora, RHEL (.rpm)</small></h3>
         <div class="acts"><a class="k pri" href="https://github.com/paperboatlab/paperboat/releases">Launcher</a>
           <a class="k qui" href="https://github.com/paperboatlab/paperboat/releases">CLI</a></div></div>
-      <div class="dl"><h3>macOS<small>Apple silicon (.pkg)</small></h3>
-        <div class="acts"><a class="k pri" href="https://github.com/paperboatlab/paperboat/releases">CLI</a></div></div>
+      <div class="dl"><h3>Linux<small>x86_64 · Ubuntu, Debian (.deb)</small></h3>
+        <div class="acts"><a class="k pri" href="https://github.com/paperboatlab/paperboat/releases">Launcher</a>
+          <a class="k qui" href="https://github.com/paperboatlab/paperboat/releases">CLI</a></div></div>
+      <div class="dl"><h3>macOS<small>Apple silicon (.pkg, .dmg)</small></h3>
+        <div class="acts"><a class="k pri" href="https://github.com/paperboatlab/paperboat/releases">Launcher</a>
+          <a class="k qui" href="https://github.com/paperboatlab/paperboat/releases">CLI</a></div></div>
     </div>
   </section>
 
   <section aria-labelledby="then"><h2 id="then">Then install the apps</h2>
-    <p class="note">The apps install from the Release channel, the default. An app installs with its runtimes, which run in containers, so the host needs podman or docker. For now, running a C++ station, in Simplicial or with Start in Simplicial in Articula, also needs CMake and a C++ compiler on the host, where the station is compiled.<!-- since 0.3.2 --> A C++ station's module (station.wasm) is built in a container too: paperboat module build runs Paperboat's build image, so building and packing a C++ station's module needs no CMake or compiler on the host.<!-- /since --></p>
+    <p class="note">The apps install from the Release channel, the default. An app installs with its runtimes, which run in containers, so the host needs podman or docker. A C++ station's module (station.wasm) is built in a container too: since Paperboat 0.4.0, paperboat module build runs Paperboat's build image, pinned by digest, so building and packing a C++ station's module needs no CMake or compiler on the host, and the same sources give the same module on every machine. On macOS, podman runs the same Linux image in its machine. For now, running a C++ station, in Simplicial or with Start in Simplicial in Articula, still needs CMake and a C++ compiler on the host, where the station is compiled.</p>
     <h3 class="way">In the Launcher</h3>
     <div class="way-grid">
       <ol class="steps">
@@ -63,6 +67,7 @@
     <ol class="steps">
       <li><h3>Install an app</h3><pre>paperboat app install julix</pre><p>The Launcher's Apps page shows it installed too.</p></li>
       <li><h3>Open it</h3><pre>paperboat app open julix ~/work</pre><p>Each app's page says what it does: <a href="/simplicial/">Simplicial</a>, <a href="/articula/">Articula</a>, <a href="/julix/">Julix</a>, <a href="/malachite/">Malachite</a>.</p></li>
+      <li><h3>Build a C++ station's module</h3><pre>paperboat module build ~/flows/stations/tank</pre><p>In Paperboat's build image, pulled the first time it builds: station.wasm and station.wasm.json (the ABI, the build image, the sources' hash and the module's sha256) land in the station's build-wasm/, or --to. Without podman or docker it refuses and says to install podman.</p></li>
     </ol>
   </section>
 
@@ -84,6 +89,8 @@
       <li><h3>Install a package</h3><pre>paperboat package install control</pre><p>The Launcher's Packages page shows it installed too.</p></li>
       <li><h3>Add one Julia, Python or Modelica package</h3><pre>paperboat package add julia ControlSystems</pre><p>For you, in every folder. An open app takes it in: Julix and Malachite with no restart, an update after a session restart; Articula loads a library into its session; Simplicial offers to restart a station whose toolkit changed.</p></li>
       <li><h3>Make a package from your files</h3><pre>paperboat package make mytools fit.jl Tank.mo</pre><p>Each file goes to what takes it, as the apps and runtimes you have say. With --hub ~/notes it goes in the hub's packages/ and travels with the hub. A file that needs a package says so when it opens in its app, with the install that fits; paperboat package check ~/notes says what a hub needs, what you have, and where an install would come from.</p></li>
+      <li><h3>Check what a hub needs</h3><pre>paperboat package check ~/notes</pre><p>Each package it needs, what you have, and where an install would come from. It compares the version a package's add-on was installed at, so an installed toolkit no longer fits every range: “control ^0.4.0: you have 0.3.0, older”. A range it can't read is that row's alone: the row says unreadable and why, and the rest are checked.</p></li>
+      <li><h3>Try a change first</h3><pre>paperboat package install control --dry-run</pre><p>Says what would install, what it needs included, and writes nothing. paperboat addon add julia-package ControlSystems --dry-run runs the check against your packages and adds nothing.</p></li>
       <li><h3>One change at a time</h3><p>Commands that change packages or add-ons run one at a time: install, update and remove, an app's install, update or uninstall, doctor --fix. While one runs, another is refused, with exit 2, and says which: “paperboat package update qa-crayons is running; try again when it is done”. The Launcher's notification says the same. Run it again when that one is done. Listing and checking never wait.</p></li>
       <li><h3>Coming from an older Paperboat</h3><pre>paperboat package doctor --fix</pre><p>Installs for you what a folder had installed for itself, and drops the folder's record. Nothing in the folder is removed.</p></li>
       <li><h3>Free the space</h3><pre>paperboat runtime prune</pre><p>Removes the package volumes of deleted projects, and the station modules no run has used for 30 days. A C++ station's module is compiled for your machine once and kept, under cache/modules/ in Paperboat's folder (~/.local/share/paperboat on Linux), so the next run loads it in milliseconds.</p></li>
@@ -96,9 +103,11 @@ const TARGETS = [
   { name: "Linux", sub: "x86_64 · Fedora, RHEL (.rpm)", assets: [["Launcher", /^paperboat-launcher-.*\.x86_64\.rpm$/], ["CLI", /^paperboat-cli-.*\.x86_64\.rpm$/], ["Devel", /^paperboat-devel-.*\.rpm$/]],
     how: "sudo dnf install \\\n  ./paperboat-launcher-*.rpm \\\n  ./paperboat-cli-*.rpm \\\n  ./paperboat-devel-*.rpm",
     note: "The Launcher needs the CLI, and the CLI the devel package: install the three together." },
-  { name: "macOS", sub: "Apple silicon (.pkg)", assets: [["CLI", /^paperboat-.*-Darwin\.pkg$/]],
-    note: "The paperboat CLI and paperboatd. The Launcher for macOS comes later." },
-  { name: "Linux", sub: "Debian, Ubuntu (.deb)", assets: [["Launcher", /\.deb$/]] },
+  { name: "Linux", sub: "x86_64 · Ubuntu, Debian (.deb)", assets: [["Launcher", /^paperboat-launcher_.*_amd64\.deb$/], ["CLI", /^paperboat-cli_.*_amd64\.deb$/], ["Devel", /^paperboat-devel_.*_amd64\.deb$/]],
+    how: "sudo apt install \\\n  ./paperboat-cli_*_amd64.deb \\\n  ./paperboat-devel_*_amd64.deb \\\n  ./paperboat-launcher_*_amd64.deb",
+    note: "Ubuntu 24.04 or Debian 13, or newer. Install the three together." },
+  { name: "macOS", sub: "Apple silicon (.pkg, .dmg)", assets: [["Launcher", /^paperboat-launcher-.*-arm64\.dmg$/], ["CLI", /^paperboat-.*-Darwin\.pkg$/]],
+    note: "Open the .pkg (the paperboat CLI and paperboatd, into /usr/local), then the .dmg, and drag paperboat-launcher to Applications. They aren't notarized yet: clear the quarantine first, xattr -d com.apple.quarantine on each, or macOS says they can't be opened." },
   { name: "Windows", sub: "x86_64", assets: [["Launcher", /\.(exe|msi)$/]] },
 ];
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };

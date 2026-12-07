@@ -71,7 +71,7 @@ text = "A station's module (station.wasm) now records its own sha256 when it is 
 [[feature]]
 since = "simplicial 0.2.1"   # pack builds the module with paperboat module build (simplicial#348, paperboat#300), on main after v0.2.0
 title = "A C++ station's module, built in a container"
-text = "paperboat pack builds a C++ station's module (station.wasm) when it is missing or stale: built from other sources, changed since its build, or for an older ABI, a module from before 0.2.0 included. It runs paperboat module build, in Paperboat's build image, so packing needs podman or docker and no CMake or compiler on the computer, and the same sources give the same module on every machine. What the build says shows as it goes. Without podman or docker pack refuses and says to install podman: a C++ station's .pst always carries its module. A Python or Julia station packs as before. It needs a Paperboat newer than 0.3.1, whose module build refuses."
+text = "paperboat pack builds a C++ station's module (station.wasm) when it is missing or stale: built from other sources, changed since its build, or for an older ABI, a module from before 0.2.0 included. It runs paperboat module build, in Paperboat's build image, so packing needs podman or docker and no CMake or compiler on the computer, and the same sources give the same module on every machine. What the build says shows as it goes. Without podman or docker pack refuses and says to install podman: a C++ station's .pst always carries its module. A Python or Julia station packs as before. It needs Paperboat 0.4.0 or newer: 0.3.1's module build refuses."
 
 [[feature]]
 title = "Toolkits"

@@ -402,15 +402,40 @@ class ReleaseGate(unittest.TestCase):
         self.assertIn("launcher-packages-light.webp", page)
         self.assertIn("is running; try again when it is done", page)
         self.assertIn("paperboat runtime prune", page)
+        self.assertIn("you have 0.3.0, older", page)
+        self.assertIn("--dry-run", page)
+
+    def test_download_targets_match_each_package(self) -> None:
+        """Each button's pattern matches its own file of the release, and no other (paperboat v0.4.0's assets)."""
+        import re
+        page = build.download_page()
+        files = ["paperboat-0.4.0-Darwin.pkg", "paperboat-cli-0.4.0-1.x86_64.rpm", "paperboat-cli_0.4.0-1_amd64.deb",
+                 "paperboat-devel-0.4.0-1.x86_64.rpm", "paperboat-devel_0.4.0-1_amd64.deb",
+                 "paperboat-launcher-0.4.0-1.x86_64.rpm", "paperboat-launcher-0.4.0-arm64.dmg",
+                 "paperboat-launcher_0.4.0-1_amd64.deb", "SHA256SUMS"]
+        pats = re.findall(r'\["(Launcher|CLI|Devel)", /(.+?)/\]', page)
+        seen = []
+        for label, pat in pats:
+            hits = [f for f in files if re.search(pat, f)]
+            if not hits:
+                continue   # Windows: not packaged yet
+            self.assertEqual(len(hits), 1, (label, pat, hits))
+            kind = "launcher" if "launcher" in hits[0] else "devel" if "devel" in hits[0] else "cli"
+            self.assertEqual(kind, label.lower(), hits[0])
+            seen += hits
+        self.assertEqual(sorted(seen), sorted(files[:-1]))
 
     def test_station_module_in_the_build_image_before_and_after_each_release(self) -> None:
-        """A C++ station's module built in Paperboat's build image (paperboat#300): /download/ from paperboat 0.3.2,
-        Simplicial's pack from simplicial 0.2.1 (replacing the host rebuild), Articula's export from articula 0.1.2 on
-        its page and in Malachite's connect steps (each replacing the text before it)."""
+        """A C++ station's module built in Paperboat's build image (paperboat#300): /download/ plainly, as it is in
+        paperboat 0.4.0, with running a station still on the host's CMake (paperboat#301 is not in 0.4.0); Simplicial's
+        pack from simplicial 0.2.1 (replacing the host rebuild), Articula's export from articula 0.1.2 on its page and in
+        Malachite's connect steps (each replacing the text before it)."""
         built = "built in a container too"
-        self.assertNotIn(built, build.download_page())
-        self.assertNotIn(built, build.download_page("v0.3.1"))
-        self.assertIn(built, build.download_page("v0.3.2"))
+        for release in (None, "v0.3.1", "v0.4.0"):
+            page = build.download_page(release)
+            self.assertIn(built, page)
+            self.assertIn("paperboat module build ~/flows", page)
+            self.assertIn("still needs CMake and a C++ compiler", page)
         title = "A C++ station&#x27;s module, built in a container"
         old = "Rebuild a station&#x27;s module once"
         for page in (build.app_page("simplicial"), build.app_page("simplicial", {"simplicial": "v0.2.0"})):
