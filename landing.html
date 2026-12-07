@@ -316,8 +316,8 @@
   --tile-julix: linear-gradient(135deg, #c2a8ea, #7a5db4);
   --tile-malachite: linear-gradient(135deg, #8fdcbc, #2d8a6c);
 
-  --font-display: var(--font-sans);   /* titles, panel heads, the app's name: every UI string is the body face */
-  --font-brand: "Funnel Display", var(--font-sans);   /* only a note's headings (Malachite) and the logo; never app UI */
+  --font-display: var(--font-sans);   /* titles, panel heads: every UI string is the body face */
+  --font-brand: "Funnel Display", var(--font-sans);   /* only the logo (the app's wordmark) and Malachite's note headings; never app UI */
 
   /* ---- Roles ------------------------------------------------------------------------ */
   /* Light and dark, chosen from the research (ui-example.html, Tokens):
@@ -501,7 +501,7 @@ html,body{margin:0;font:var(--size-sm)/1.45 var(--font-sans);color:var(--text);b
 .card .ic,.card .more{position:relative;z-index:1}
 .card .ic{width:56px;height:56px;border-radius:23.9%;display:block}
 [data-fold]{cursor:pointer;-webkit-user-drag:none;user-select:none}
-.card h3{margin:var(--space-2) 0 0;font:600 22px/1.15 var(--font-sans);letter-spacing:-.01em}
+.card h3{margin:var(--space-2) 0 0;font:600 22px/1.15 var(--font-brand);letter-spacing:-.01em}
 .card p{margin:0;font:var(--size-md)/1.5 var(--font-sans);color:var(--text-muted);flex:1}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tags i{font:normal var(--size-2xs)/1 var(--font-mono);padding:5px 8px;border-radius:var(--radius-sm);background:var(--surface-sunken);color:var(--text-muted)}
