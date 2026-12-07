@@ -366,7 +366,7 @@ class ReleaseGate(unittest.TestCase):
 
     def test_needs_and_make_a_package_before_and_after_each_apps_release(self) -> None:
         """P7 (paperboat#259): a file's needs and Make a package show from each app's next release, with only what that
-        app does: Articula's dialog has no Add files… or name-taken warning, and Julix shows no needs of its own."""
+        app does: Julix shows no needs of its own. Articula's has Add files… and the name-taken warning (articula#227)."""
         for app, before, after, titles in (
                 ("articula", "v0.1.1", "v0.1.2", ("A model says what it needs", "Make a package from your models")),
                 ("julix", "v0.1.7", "v0.1.8", ("Make a package from your scripts",)),
@@ -379,8 +379,8 @@ class ReleaseGate(unittest.TestCase):
                 self.assertIn(f"<h3>{title}</h3>", build.app_page(app, {app: after}), app)
         articula = build.app_page("articula", {"articula": "v0.1.2"}).split("Make a package from your models", 1)[1]
         articula = articula.split("</p>", 1)[0]
-        self.assertNotIn("Add files", articula)
-        self.assertNotIn("elsewhere", articula)
+        self.assertIn("Add files", articula)
+        self.assertIn("installed from elsewhere", articula)
         self.assertNotIn("needs", build.app_page("julix", {"julix": "v0.1.8"}).split("Make a package from your scripts", 1)[1]
                          .split("</p>", 1)[0])
         self.assertIn("A subsystem file says what it needs", build.app_page("simplicial", {"simplicial": "v0.2.0"}))
