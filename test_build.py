@@ -385,27 +385,23 @@ class ReleaseGate(unittest.TestCase):
                          .split("</p>", 1)[0])
         self.assertIn("A subsystem file says what it needs", build.app_page("simplicial", {"simplicial": "v0.2.0"}))
         self.assertIn("Blank note and From a template…", build.app_page("malachite", {"malachite": "v0.1.11"}))
-        before, after = build.download_page("v0.2.8"), build.download_page("v0.3.0")
-        self.assertNotIn("package make", before)
-        self.assertIn("<h3>Make your own</h3>", after)
-        self.assertIn("paperboat package make mytools", after)
+        page = build.download_page()
+        self.assertIn("<h3>Make your own</h3>", page)
+        self.assertIn("paperboat package make mytools", page)
 
-    def test_packages_text_before_and_after_the_release(self) -> None:
+    def test_packages_text_needs_no_release(self) -> None:
+        """P5 to P7 are out (paperboat v0.3.1): the packages text shows with no release known, and the text it
+        replaced (a folder's --project, the until-0.2.9 Toolkits) is gone."""
         for app in ("articula", "julix", "malachite", "simplicial"):
-            before, after = build.app_page(app, "v0.2.8"), build.app_page(app, "v0.2.9")
-            self.assertEqual(before, build.app_page(app), app)                # no release known: as before
-            self.assertNotIn("Packages page", before, app)
-            self.assertIn("Packages page", after, app)
-        self.assertIn("--project ~/models", build.app_page("articula", "v0.2.8"))
-        self.assertNotIn("--project", build.app_page("articula", "v0.2.9"))
-        self.assertEqual(build.app_page("simplicial", "v0.2.9").count("<h3>Toolkits</h3>"), 1)
-        before, after = build.download_page("v0.2.8"), build.download_page("v0.3.0")
-        self.assertEqual(before, build.download_page())
-        self.assertNotIn("Then add packages", before)
-        self.assertNotIn("<!-- since", before + after)
-        self.assertIn("Then add packages", after)
-        self.assertIn("launcher-packages-light.webp", after)
-
+            self.assertIn("Packages page", build.app_page(app), app)
+        self.assertNotIn("--project", build.app_page("articula"))
+        self.assertEqual(build.app_page("simplicial").count("<h3>Toolkits</h3>"), 1)
+        page = build.download_page()
+        self.assertNotIn("<!-- since", page)
+        self.assertIn("Then add packages", page)
+        self.assertIn("launcher-packages-light.webp", page)
+        self.assertIn("is running; try again when it is done", page)
+        self.assertIn("paperboat runtime prune", page)
 
 class BlockColours(unittest.TestCase):
     def test_domain_colours_are_the_kits_tokens(self) -> None:

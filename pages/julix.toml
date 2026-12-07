@@ -73,13 +73,6 @@ with = "Plain scripts, not notebooks"
 text = "Notebook tools keep the code and its output in one document. Julix works on plain .jl files that run wherever Julia does; the outputs stay in the window. Julia itself runs in a container, so it isn't installed on the computer."
 
 [[step]]
-until = "0.2.9"   # before the packages page and the user scope (P5, P6)
-title = "Install it"
-code = "paperboat app install julix"
-text = "Installing pulls the Julia runtime too."
-
-[[step]]
-since = "0.2.9"
 title = "Install it"
 code = "paperboat app install julix"
 text = "Installing pulls the Julia runtime too. Julia packages install once, for you, in every folder: from the Launcher's Packages page or with paperboat package add julia <name>. One installed while Julix is open works with using at once; an update takes effect after a session restart."

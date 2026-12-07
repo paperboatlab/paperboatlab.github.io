@@ -1,6 +1,6 @@
-<!-- /download/: the Launcher and the packages of the newest paperboat release, then installing the apps and, from the
-     platform release after v0.2.8, adding Paperboat packages (paperboat docs/user/launcher.rst, Packages;
-     docs/technical/packages.rst): a since/until wrapper is shown by release (build.py gate_html). build.py (download_page) puts
+<!-- /download/: the Launcher and the packages of the newest paperboat release, then installing the apps and adding
+     Paperboat packages (paperboat docs/user/launcher.rst, Packages; docs/technical/packages.rst, docs/runtime.md):
+     a since/until wrapper, when there is one, is shown by release (build.py gate_html). build.py (download_page) puts
      this <main> in app.html's chrome. The buttons are filled in the browser from the GitHub API, so a new
      release shows without a rebuild; until then (or offline) they open the releases page. A new target is
      one line in TARGETS. -->
@@ -66,7 +66,6 @@
     </ol>
   </section>
 
-  <!-- since 0.2.9 -->
   <section aria-labelledby="pkgs"><h2 id="pkgs">Then add packages</h2>
     <p class="note">A Paperboat package adds to the apps: a Simplicial toolkit, a Julia or Python package, a Modelica library. It installs once, for you, and every folder and hub has it; nothing is installed per folder. Packages an app comes with install with the app, at the version it needs, and go when it goes.</p>
     <h3 class="way">In the Launcher</h3>
@@ -84,11 +83,12 @@
     <ol class="steps">
       <li><h3>Install a package</h3><pre>paperboat package install control</pre><p>The Launcher's Packages page shows it installed too.</p></li>
       <li><h3>Add one Julia, Python or Modelica package</h3><pre>paperboat package add julia ControlSystems</pre><p>For you, in every folder. An open app takes it in: Julix and Malachite with no restart, an update after a session restart; Articula loads a library into its session; Simplicial offers to restart a station whose toolkit changed.</p></li>
-      <li><h3>Make a package from your files</h3><pre>paperboat package make mytools fit.jl Tank.mo</pre><p>Each file goes to what takes it, as the apps and runtimes you have say. A file that needs a package says so when it opens in its app, with the install that fits.</p></li>
+      <li><h3>Make a package from your files</h3><pre>paperboat package make mytools fit.jl Tank.mo</pre><p>Each file goes to what takes it, as the apps and runtimes you have say. With --hub ~/notes it goes in the hub's packages/ and travels with the hub. A file that needs a package says so when it opens in its app, with the install that fits; paperboat package check ~/notes says what a hub needs, what you have, and where an install would come from.</p></li>
+      <li><h3>One change at a time</h3><p>Commands that change packages or add-ons run one at a time: install, update and remove, an app's install, update or uninstall, doctor --fix. While one runs, another is refused, with exit 2, and says which: “paperboat package update qa-crayons is running; try again when it is done”. The Launcher's notification says the same. Run it again when that one is done. Listing and checking never wait.</p></li>
       <li><h3>Coming from an older Paperboat</h3><pre>paperboat package doctor --fix</pre><p>Installs for you what a folder had installed for itself, and drops the folder's record. Nothing in the folder is removed.</p></li>
+      <li><h3>Free the space</h3><pre>paperboat runtime prune</pre><p>Removes the package volumes of deleted projects, and the station modules no run has used for 30 days. A C++ station's module is compiled for your machine once and kept, under cache/modules/ in Paperboat's folder (~/.local/share/paperboat on Linux), so the next run loads it in milliseconds.</p></li>
     </ol>
   </section>
-  <!-- /since -->
 </main>
 <script>
 // The newest release (prereleases too) and, per target, its files. Each asset: [button, file name pattern].
