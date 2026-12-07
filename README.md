@@ -62,7 +62,8 @@ A C++ station's module built in Paperboat's build image (`paperboat module build
 host needs podman or docker and no CMake or compiler, is gated three ways: `/download/` on `0.3.2`, paperboat's first
 release after v0.3.1, whose `module build` refuses; Simplicial's pack building the module (simplicial#348) on
 `simplicial 0.2.1`, replacing the rebuild with `scripts/build_station_module.sh`; Articula's export building it
-(articula#200), on Articula's page and in Malachite's connect steps, on `articula 0.1.2`.
+(articula#200, #243), on Articula's page and in Malachite's connect steps, on `articula 0.1.2`: from the equations
+only, as the FMU path's module isn't built and that path, and Start in Simplicial, still use the host's CMake.
 
 ## Preview and build
 

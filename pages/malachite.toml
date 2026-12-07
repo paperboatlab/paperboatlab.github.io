@@ -185,7 +185,7 @@ text = "Model › Export… › Station writes stations/Pendulum.pst into the hu
 [[connect.step]]
 since = "articula 0.1.2"   # the export builds the station module with paperboat module build (articula#200), on main after v0.1.1
 title = "Make it a station"
-text = "Model › Export… › Station builds the station's module in a container, with podman or docker and no compiler or CMake, and writes stations/Pendulum.pst into the hub, ready for Simplicial."
+text = "Model › Export… › Station builds the station's module in a container, from the pendulum's equations, with podman or docker and no CMake or compiler, and writes stations/Pendulum.pst into the hub, ready for Simplicial."
 
 [[connect.step]]
 title = "Work out the gain in Julix"
