@@ -59,9 +59,9 @@ title = "A model says what it needs"
 text = "When a .mo opens, the libraries its uses() annotation names are checked, and what you don't have shows in a line at the top of the bay: \"PumpStation.mo uses 2 libraries you don't have\". The model opens either way. Each library has a row with the one install known to fit: Install, Update, or Install all with several; one no index has offers Find in Packages…. The install runs in the background, then the library is loaded into the session and the model is checked again."
 
 [[feature]]
-since = "articula 0.1.2"   # Make a package from these… (articula#224), on main after v0.1.1
+since = "articula 0.1.2"   # Make a package from these… (articula#224, #227), on main after v0.1.1
 title = "Make a package from your models"
-text = "Choose models in Files with Ctrl or Shift click, then Make a package from these… in their menu (Ctrl K has it too). They become one Modelica library named after the package (my-tools is MyTools); a single model is wrapped in a package.mo. In a hub it goes in the hub's packages/ and travels with the hub; otherwise in a folder you choose. The files are copied, never moved. Install it for me now loads the library into the session at once, and Save as .pbpkg… makes one file to share."
+text = "Choose models in Files with Ctrl or Shift click, then Make a package from these… in their menu (Ctrl K has it too). They become one Modelica library named after the package (my-tools is MyTools); a single model is wrapped in a package.mo. The dialog warns when a package of that name is installed from elsewhere, and Add files… brings in the folder's other .mo files. In a hub it goes in the hub's packages/ and travels with the hub; otherwise in a folder you choose. The files are copied, never moved. Install it for me now loads the library into the session at once, and Save as .pbpkg… makes one file to share."
 
 [[feature]]
 title = "A part's parameters in one dialog"
