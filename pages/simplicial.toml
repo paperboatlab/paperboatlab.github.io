@@ -2,7 +2,8 @@
 # (run and replay, run settings, sample times, the built-in blocks, Julix's variables, toolkits), flow_files.rst and
 # ARCHITECTURE.md; at v0.2.0: its release notes (QA's measured speedups), docs/stations.rst, flow_files.rst (a .pss's
 # needs) and technical_manual.rst (the station module); docs/user_manual.rst at main (Make a package from these…,
-# simplicial#337, #339, #342; the Subsystems shelf, #327); articula v0.1.1 docs/export.rst for the import; julix v0.1.7 docs/workbench.rst.
+# simplicial#337, #339, #342; the Subsystems shelf, #327), technical_manual.rst and stations.rst at main (pack builds the
+# module, simplicial#348); articula v0.1.1 docs/export.rst for the import; julix v0.1.7 docs/workbench.rst.
 label = "Simplicial"
 line = "Visual flow, station and block-diagram simulation: a C++20 engine, stations in C++, Python or Julia, and toolkits of blocks."
 screenshot = ""   # the showcased features show the app
@@ -63,8 +64,14 @@ title = "Make a package from your subsystems"
 text = "Choose .pss files in Show files with Ctrl or Shift click, then Make a package from these… in their menu (the command search has it too). The dialog shows what they become (mytools/tank) and the toolkits they need, warns when a package of that name is installed from elsewhere, and Add files… brings in the folder's other files that something takes, a .jl for one. In a hub it goes in the hub's packages/ and travels with the hub; otherwise in a folder you choose. The files are copied, never moved. Installed, its subsystems are on the block library's Subsystems shelf in every folder, and Save as .pbpkg… makes one file to share."
 
 [[feature]]
+until = "simplicial 0.2.1"   # replaced by pack building the module (simplicial#348)
 title = "Rebuild a station's module once"
 text = "A station's module (station.wasm) now records its own sha256 when it is built, and paperboat pack refuses a module whose bytes no longer match it. A module built before 0.2.0 has none, so pack refuses it: rebuild it once with scripts/build_station_module.sh."
+
+[[feature]]
+since = "simplicial 0.2.1"   # pack builds the module with paperboat module build (simplicial#348, paperboat#300), on main after v0.2.0
+title = "A C++ station's module, built in a container"
+text = "paperboat pack builds a C++ station's module (station.wasm) when it is missing or stale: built from other sources, changed since its build, or for an older ABI, a module from before 0.2.0 included. It runs paperboat module build, in Paperboat's build image, so the computer needs podman or docker and no CMake or compiler, and the same sources give the same module on every machine. What the build says shows as it goes. Without podman or docker pack refuses and says to install podman: a C++ station's .pst always carries its module. A Python or Julia station packs as before. It needs a Paperboat newer than 0.3.1, whose module build refuses."
 
 [[feature]]
 title = "Toolkits"

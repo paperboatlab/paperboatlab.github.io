@@ -403,6 +403,30 @@ class ReleaseGate(unittest.TestCase):
         self.assertIn("is running; try again when it is done", page)
         self.assertIn("paperboat runtime prune", page)
 
+    def test_station_module_in_the_build_image_before_and_after_each_release(self) -> None:
+        """A C++ station's module built in Paperboat's build image (paperboat#300): /download/ from paperboat 0.3.2,
+        Simplicial's pack from simplicial 0.2.1 (replacing the host rebuild), Articula's export from articula 0.1.2 on
+        its page and in Malachite's connect steps (each replacing the text before it)."""
+        built = "built in a container too"
+        self.assertNotIn(built, build.download_page())
+        self.assertNotIn(built, build.download_page("v0.3.1"))
+        self.assertIn(built, build.download_page("v0.3.2"))
+        title = "A C++ station&#x27;s module, built in a container"
+        old = "Rebuild a station&#x27;s module once"
+        for page in (build.app_page("simplicial"), build.app_page("simplicial", {"simplicial": "v0.2.0"})):
+            self.assertIn(old, page)
+            self.assertNotIn(title, page)
+        page = build.app_page("simplicial", {"simplicial": "v0.2.1"})
+        self.assertIn(f"<h3>{title}</h3>", page)
+        self.assertNotIn(old, page)
+        self.assertNotIn("build_station_module.sh", page)
+        for app, title in (("articula", "Export to the other apps"), ("malachite", "Make it a station")):
+            for release in (None, "v0.1.1", "v0.1.2"):
+                page = build.app_page(app, {"articula": release})
+                self.assertEqual(page.count(title), 1, (app, release))
+                self.assertEqual("podman or docker" in page.split(title, 1)[1].split("</p>", 1)[0], release == "v0.1.2",
+                                 (app, release))
+
 class BlockColours(unittest.TestCase):
     def test_domain_colours_are_the_kits_tokens(self) -> None:
         """A block's domain ink is the kit's --dom-* token (paperboat-ui#165), which docs/_static/tokens.css sets in

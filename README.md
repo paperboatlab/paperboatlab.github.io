@@ -58,6 +58,12 @@ julix#125, malachite#214 to #222) and Malachite's New note from a template (mala
 a package from these… (simplicial#337, #339 and #342) is gated on `simplicial 0.2.1`, its first release after v0.2.0;
 a `.pss`'s needs were in 0.2.0.
 
+A C++ station's module built in Paperboat's build image (`paperboat module build`, paperboat#300 and #381), so a
+host needs podman or docker and no CMake or compiler, is gated three ways: `/download/` on `0.3.2`, paperboat's first
+release after v0.3.1, whose `module build` refuses; Simplicial's pack building the module (simplicial#348) on
+`simplicial 0.2.1`, replacing the rebuild with `scripts/build_station_module.sh`; Articula's export building it
+(articula#200), on Articula's page and in Malachite's connect steps, on `articula 0.1.2`.
+
 ## Preview and build
 
 `site.sh` builds the whole site into `_site/` and serves it at <http://localhost:8000/>; the pages
