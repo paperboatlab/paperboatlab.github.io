@@ -104,7 +104,7 @@ text = "A folder or a Malachite hub. Without one it opens on the Start page; a .
 [[step]]
 title = "Run it"
 code = "paperboat station list\npaperboat run <station>"
-text = "The list shows the examples and the stations you have; run builds one if needed, starts it and opens it in Simplicial."
+text = "The list shows the examples and the stations you have; run builds one if needed, starts it and opens it in Simplicial. For now a C++ station is compiled on this computer, so it needs CMake and a C++ compiler."
 
 [works]
 apps = ["Articula", "Julix", "Malachite"]
