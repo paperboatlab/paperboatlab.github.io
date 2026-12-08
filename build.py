@@ -9,8 +9,10 @@ site.sh runs both, with the catalog tool built in between, and serves the result
 WORK holds a Simplicial checkout (WORK/simplicial: the engine and its built-in toolkits); every other
 repository is cloned next to it from the platform's manifests (toolkits.toml, apps.toml), so this
 repository keeps no list of its own. Versions for every repository are tracked directly from git refs
-(`release` branch if present, `v*` release tags, and `dev`). Each site/version is built by docs/site/build.py (here, with its theme in docs/_static) into
-OUT/<site>/<version>/, and each site's default version (release > latest tag > dev) is also served
+(`v*` release tags, and `dev`; a `release` branch stands in for the newest tag it contains, so a docs fix made
+after a release reaches that release's pages). Each site/version is built by docs/site/build.py (here, with its
+theme in docs/_static) into OUT/<site>/<version>/, and each site's default version (the newest release, from the
+`release` branch when it holds it, > dev) is also served
 at OUT/<site>/ for backwards-compatible links and Help lookups.
 """
 
@@ -165,21 +167,14 @@ def resolve_branch_ref(repo: Path, branch: str) -> str | None:
 
 
 def discover_versions(repo: Path, *, include_prereleases: bool = False, max_tags: int = 0) -> list[dict]:
-    """Discover tracked git versions for `repo`: `release` branch (if any), `v*` tags, and `dev`."""
+    """Discover tracked git versions for `repo`: its `v*` tags, newest first, then `dev`.
+
+    A `release` branch (the newest release with the docs fixes made since: README, "Release branches") is that
+    release's version: it is named for the newest `v*` tag it contains and stands in that tag's place, so the
+    switcher lists each version once and the tag's pages carry the fixes. A `release` branch with no tag in it is
+    listed first, as "release"."""
     versions: list[dict] = []
     seen_versions: set[str] = set()
-
-    release_ref = None if DEV_ONLY else resolve_branch_ref(repo, "release")
-    if release_ref:
-        commit = git(repo, "rev-parse", "--short", release_ref)
-        versions.append({
-            "version": "release",
-            "ref": release_ref,
-            "commit": commit,
-            "channel": "release",
-            "immutable": False,
-        })
-        seen_versions.add("release")
 
     raw_tags = [] if DEV_ONLY else git(repo, "tag", "-l", "v*").splitlines()
     parsed = [(parse_semver(t), t) for t in raw_tags]
@@ -193,16 +188,35 @@ def discover_versions(repo: Path, *, include_prereleases: bool = False, max_tags
     if max_tags > 0:
         selected_tags = selected_tags[:max_tags]
 
+    release_ref = None if DEV_ONLY else resolve_branch_ref(repo, "release")
+    release_tag = None
+    if release_ref:
+        merged = [(parse_semver(t), t) for t in git(repo, "tag", "-l", "v*", "--merged", release_ref).splitlines()]
+        merged = sorted(((k, t) for k, t in merged if k is not None), reverse=True)
+        release_tag = next((t for k, t in merged if k[3] == 1), None) or (merged[0][1] if merged else None)
+        if release_tag:
+            selected_tags = sorted({*selected_tags, (parse_semver(release_tag), release_tag)}, reverse=True)
+        else:
+            versions.append({
+                "version": "release",
+                "ref": release_ref,
+                "commit": git(repo, "rev-parse", "--short", release_ref),
+                "channel": "release",
+                "immutable": False,
+            })
+            seen_versions.add("release")
+
     for _, tag in selected_tags:
         if tag in seen_versions:
             continue
-        commit = git(repo, "rev-parse", "--short", f"refs/tags/{tag}")
+        ref = release_ref if tag == release_tag else f"refs/tags/{tag}"
         versions.append({
             "version": tag,
-            "ref": f"refs/tags/{tag}",
-            "commit": commit,
+            "ref": ref,
+            "commit": git(repo, "rev-parse", "--short", ref),
             "channel": "release",
-            "immutable": True,
+            "immutable": tag != release_tag,
+            "tag": tag,
         })
         seen_versions.add(tag)
 
@@ -222,7 +236,8 @@ def discover_versions(repo: Path, *, include_prereleases: bool = False, max_tags
 
 
 def default_version(versions: list[dict]) -> dict | None:
-    """Default version for `/<site>/`: `release` branch > newest release tag > `dev`."""
+    """Default version for `/<site>/`: the newest release (the `release` branch when it holds it, else its tag) >
+    `dev`."""
     for v in versions:
         if v["channel"] == "release":
             return v
@@ -761,7 +776,7 @@ def build_design_docs(s: dict, versions: list[dict], out: Path, org_url: str, bu
     returns the number that failed."""
     app = s["site"].removeprefix("apps/")
     nexts = [v for v in versions if v.get("design") and v["channel"] == "dev"][:1]
-    tags = [v for v in versions if v.get("design") and v["ref"].startswith("refs/tags/")]
+    tags = [v for v in versions if v.get("design") and v.get("tag")]
     if not nexts and not tags:
         return 0
     root = f"docs/{app}/"
@@ -769,7 +784,7 @@ def build_design_docs(s: dict, versions: list[dict], out: Path, org_url: str, bu
     picker = ([{"version": "next", "url": f"{org_url}{root}next/"}] if nexts else []) + [
         {"version": release_name(v["version"]), "url": f"{org_url}{root}{release_name(v['version'])}/"} for v in tags] + [
         {"version": release_name(v["version"]), "url": f"{org_url}{s['site']}/{v['version']}/"}
-        for v in versions if v["ref"].startswith("refs/tags/") and not v.get("design") and v.get("src") is not None]
+        for v in versions if v.get("tag") and not v.get("design") and v.get("src") is not None]
     failed = 0
     s["docs"] = []
     for name, v in [("next", n) for n in nexts] + [(release_name(t["version"]), t) for t in tags]:
@@ -933,7 +948,7 @@ def main() -> int:
             tag = "cached" if reused else status
             print(f"{s['site']}@{v['version']:20} {tag}")
 
-        # Pick the default version to expose at `/<site>/` (release > latest tag > dev), preferring one with docs.
+        # Pick the default version to expose at `/<site>/` (the newest release > dev), preferring one with docs.
         doc_built = [v for v in built_versions if v.get("status") in ("ok", "stale")]
         doc_raw_by_ver = {v["version"]: v for v in versions}
         chosen = default_version(doc_built) or default_version(built_versions)

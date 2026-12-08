@@ -10,20 +10,20 @@ for itself, as a project site would shadow its path here.
 | `/` | the landing (`landing.html`, built by the design hub's `UI kit and design system/files/rebrand/apps/site/build.py` ([cyyth/paperboat_design_documents](https://github.com/cyyth/paperboat_design_documents)): copy its `index.html` here, never edit it here), `sites.json`, and `versions.json` |
 | `/docs/` | the docs hub (`hub.html`) |
 | `/paperboat/` | the platform's `docs/` (`paperboatlab/paperboat`): its user and technical manuals |
-| `/<site>/` | each site's default version (`release` branch > newest `v*` tag > `dev`) |
-| `/<site>/<version>/` | versioned builds tracked from git (`release`, `v*` tags, `dev`) |
+| `/<site>/` | each site's default version: the newest release (from the repository's `release` branch when it holds that release, below) > `dev` |
+| `/<site>/<version>/` | versioned builds tracked from git (`v*` tags, the `release` branch at its tag's version, `dev`) |
 | `/toolkits/<package>/` | `simplicial/engine/toolkit/src/<package>/docs/` (built-in toolkits) |
 | `/toolkits/<name>/` | `engine/toolkit/<name>/docs/` in each optional toolkit's repository |
 | `/<app>/` | each app's page, what it is: `pages/app.html` filled from `pages/<app>.toml` (and `pages/<app>/`: the tile, screenshots). `about` (what it is), `[[compare]]` (how it differs from the tools people usually use, plainly) and `status` lead the page. A `[[feature]]` with `shot = "<name>"` is shown large over `<name>-light.webp`/`-dark.webp`, a real 1440x900 window (a narrow-window shot is as narrow as it shows: Julix's `narrow` 900x900, Articula's 960x900); one with `todo = "<what to show>"` over an empty frame marked "Screenshot to come". `[[together]]` (`app`, `text`, `shot` or `todo`) adds a section before More, With the other apps: a card per app over its picture. `[connect]` (Malachite's: `svg`, a drawing in `pages/<app>/` inlined so it takes the page's tokens, `[[connect.edge]]` what travels between two apps, `[[connect.step]]` one chain walked through, `limits`, `shot` or `todo`) opens that section with the map of how the apps connect; the drawing hides on phones, where the edge list says the same. `[works]` (`apps`, `text`) is the other apps' short strip that links to it A new app is a content file, never a new template; every app in the platform's `apps.toml` needs one |
 | `/download/` | the Launcher and the newest release's packages, per target, then how to install the apps and add Paperboat packages (the Launcher's Packages page): `pages/download.html` in `pages/app.html`'s chrome; the buttons are filled in the browser from the GitHub API, so a release needs no rebuild |
 | `/apps/<name>/` | `docs/` in each app's repository: the platform's `apps.toml` (`paperboatlab/paperboat`) |
 | `/docs/<app>/next/` | an app's `main` when its `docs/` is written to the docs design (below), marked unreleased on every page |
-| `/docs/<app>/<version>/` | each release tag on the design (`v0.4.0` at `0.4.0/`, what the app's F1 opens) |
+| `/docs/<app>/<version>/` | each release tag on the design (`v0.4.0` at `0.4.0/`, what the app's F1 opens), from the `release` branch for the release it holds |
 | `/docs/<app>/` | leads to the newest release on the design; until there is one, to `/apps/<app>/`, which stays the default |
 
 `build.py` reads `toolkits.toml` and `apps.toml` from `paperboat` (the platform's registries), clones the listed
-repositories (and `paperboat` itself, for its own `docs/`), discovers tracked versions directly from git refs (`release` branch if present, SemVer
-`v*` tags, and `dev`), and builds each version with this repository's `docs/site/build.py` and its theme
+repositories (and `paperboat` itself, for its own `docs/`), discovers tracked versions directly from git refs (SemVer
+`v*` tags, a `release` branch standing in for its tag, and `dev`), and builds each version with this repository's `docs/site/build.py` and its theme
 in `docs/_static/` (producing HTML and the `help.json` bundle used by each app's Help window). No
 private repository is read: the -legacy repositories are private, and their manuals are no longer
 published. `tokens.css` is generated from paperboat-ui (checked out beside this repository): run
@@ -117,6 +117,27 @@ The station host that runs a C++ station from its module (`paperboat-station`, p
 with the optional toolkits in the build image (paperboat#392), and Simplicial v0.3.0 starts stations with it and needs
 Paperboat 0.5.0: `/download/` and Simplicial's page say so plainly. A station that needs a toolkit the image lacks, or one an
 Articula older than 0.4.0 made on its FMU path, still runs natively on the host's CMake.
+
+## Release branches: docs fixes after a release
+
+A docs fix for a released version reaches that version's pages through the repository's `release` branch. Every
+repository with docs on the site (julix, malachite, articula, simplicial, paperboat) keeps one.
+
+- **What the build does.** `build.py` names a repository's `release` branch for the newest `v*` tag it contains and
+  builds it in that tag's place: `release` from `v0.3.0` plus fixes is "v0.3.0" in the version switcher, at
+  `/<site>/v0.3.0/` (and `/docs/<app>/0.3.0/` on the docs design), listed once, never as "release". The newest
+  release is each site's default (`/<site>/`), so the default shows the fixes. A `release` branch the newest tag isn't
+  in yet (not moved at a release) stays its own tag's version, and the newest tag is the default; one with no tag in
+  it is listed first, as "release".
+- **At each release,** move `release` to the new tag, in each repository that released:
+  `git push --force origin v0.4.0:refs/heads/release`. Fixes made on `release` for the older version are then left
+  behind: they are on `main` too (next point), so the new tag has them.
+- **A docs fix for the released version** is a PR against `release`, and lands on `main` too (the same commits,
+  cherry-picked, or the same PR's change on `main`). Only docs that describe what that release does go on
+  `release`: never docs for unreleased features (they stay on `main`, at `/docs/<app>/next/` for an app on the
+  design), and never code.
+- **Going live.** The nightly run rebuilds the site; to publish at once, run the pages workflow
+  (`gh workflow run pages.yml -R paperboatlab/paperboatlab.github.io --ref dev`).
 
 ## Preview and build
 
