@@ -1,6 +1,6 @@
 """Sphinx extension: an app's docs open on its Getting started, never on a contents page.
 
-An app's site (pb_site "apps/<app>") whose docs have a getting_started page: index.html becomes a
+An app's site (pb_site "apps/<app>") whose docs have a getting-started (or getting_started) page: index.html becomes a
 redirect to it (old /apps/<app>/ links keep working), and every link to the home page (the top bar's
 lockup, the breadcrumbs, Previous on Getting started) goes to Getting started. index.rst stays the
 root doc, so its (hidden) toctree still makes the sidebar.
@@ -9,7 +9,12 @@ root doc, so its (hidden) toctree still makes the sidebar.
 import html
 from pathlib import Path
 
-START = "getting_started"
+STARTS = ("getting-started", "getting_started")   # the design's slug, and the one from before it
+
+
+def start(app) -> str | None:
+    return next((s for s in STARTS if s in app.env.found_docs), None)
+
 
 REDIRECT = """<!DOCTYPE html>
 <html lang="en">
@@ -27,12 +32,13 @@ REDIRECT = """<!DOCTYPE html>
 
 def _starts(app) -> bool:
     return (app.builder.format == "html" and app.config.pb_site.startswith("apps/")
-            and START in app.env.found_docs and app.config.root_doc != START)
+            and start(app) is not None and app.config.root_doc != start(app))
 
 
 def _page(app, pagename, templatename, ctx, doctree):
     if not _starts(app):
         return
+    START = start(app)
     ctx["root_doc"] = START   # pathto(root_doc): the lockup, the breadcrumbs, Shibuya's "Home"
     prev = ctx.get("prev")
     if pagename == START and prev and prev.get("link") == ctx["pathto"](app.config.root_doc):
@@ -42,6 +48,7 @@ def _page(app, pagename, templatename, ctx, doctree):
 def _finished(app, exc):
     if exc or not _starts(app):
         return
+    START = start(app)
     title = app.env.titles[START].astext() if START in app.env.titles else "Getting started"
     href = app.builder.get_target_uri(START)
     url = app.config.html_baseurl.rstrip("/") + "/" + href if app.config.html_baseurl else href

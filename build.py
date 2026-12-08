@@ -347,6 +347,7 @@ def sites(
                 **v,
                 "tree": tree,
                 "src": docs if (docs / "index.rst").exists() else None,
+                "design": (docs / "index.rst").exists() and on_design(docs),
             })
         out.append({
             "site": f"apps/{name}",
@@ -394,14 +395,14 @@ def theme_stamp(builder: Path) -> str:
     return h.hexdigest()[:16]
 
 
-def build_version(site: dict, ver: dict, out: Path, builder: Path, *args) -> tuple[bool, str]:
+def build_version(site: dict, ver: dict, out: Path, builder: Path, *args, env: dict | None = None) -> tuple[bool, str]:
     """Every version is built with the current builder, so the whole org site wears one theme (the
     content stays the version's own). A version the current builder cannot build falls back to its own."""
-    ok, log = build_site(site, ver, out, builder, *args)
+    ok, log = build_site(site, ver, out, builder, *args, env=env)
     own = own_builder(ver)
     if not ok and own and own.resolve() != builder.resolve():
         shutil.rmtree(out, ignore_errors=True)
-        ok, log = build_site(site, ver, out, own, *args)
+        ok, log = build_site(site, ver, out, own, *args, env=env)
     return ok, log
 
 
@@ -413,6 +414,7 @@ def build_site(
     engine: str,
     url: str,
     versions_json: str,
+    env: dict | None = None,
 ) -> tuple[bool, str]:
     cmd = [
         sys.executable, str(builder), str(ver["src"]), str(out),
@@ -425,7 +427,8 @@ def build_site(
     ]
     if ver.get("package"):
         cmd += ["--engine", engine, "--package", ver["package"], "--blocks", str(ver["blocks"])]
-    res = subprocess.run(cmd, capture_output=True, text=True)   # PB_ORG_URL: main() sets it from --org-url
+    # PB_ORG_URL, PB_DOCS_NAV, PB_PLATFORM_REF, PB_SEARCH_INDEX: main() sets them for every site; env: this build's own
+    res = subprocess.run(cmd, capture_output=True, text=True, env={**os.environ, **(env or {})})
     return res.returncode == 0, (res.stdout + res.stderr)[-4000:]
 
 
@@ -435,6 +438,121 @@ def pick_engine(version: str, default_engine: str, engines_dir: Path | None) -> 
         if cand.exists():
             return str(cand)
     return default_engine
+
+
+def on_design(docs: Path | None) -> bool:
+    """Whether a docs folder is written to the docs design (docs-design.md): it exports its help ids
+    (export/help-ids.json) and marks the sections that document them (help-id, or pb-reference's messages). Such a
+    version is published at /docs/<app>/<version>/ too, and its main at /docs/<app>/next/; one from before the design
+    is published at /apps/<app>/ only."""
+    if not docs or not (docs / "export/help-ids.json").exists():
+        return False
+    marks = re.compile(r"^\s*\.\. (help-id::|pb-reference:: *messages)", re.M)
+    return any(marks.search(f.read_text(errors="replace")) for f in docs.rglob("*.rst"))
+
+
+def release_name(version: str) -> str:
+    """A release tag as the apps name the version (/docs/<app>/0.4.0/, what F1 opens): v0.4.0 is 0.4.0."""
+    return version.removeprefix("v")
+
+
+DOCS_NAV = (("paperboat", "Paperboat"), ("malachite", "Malachite"), ("julix", "Julix"), ("articula", "Articula"),
+            ("simplicial", "Simplicial"), ("develop", "Develop"))
+
+
+def docs_nav(all_sites: list[dict], org_url: str) -> list[dict]:
+    """The docs' top bar (docs-design §2): the platform, each app and Develop, each to its docs. One with no docs
+    yet is left out, never linked to an empty page."""
+    by_key = {s["site"].removeprefix("apps/"): s for s in all_sites}
+    nav = []
+    for key, title in DOCS_NAV:
+        s = by_key.get(key)
+        chosen = default_version([v for v in s["versions"] if v.get("src") is not None]) if s else None
+        if chosen:
+            start = next((f"{p}.html" for p in ("getting-started", "getting_started") if (chosen["src"] / f"{p}.rst").exists()), "")
+            nav.append({"key": key, "title": title, "url": f"{org_url}{s['site']}/{start if s['site'].startswith('apps/') else ''}"})
+    return nav
+
+
+# What every app shares is documented once, on the platform's reference pages (pbref's pb_platform_ref): the page
+# for each kind, where the platform's docs have it (the design's reference/, or the user manual's page before it).
+PLATFORM_REF = {"keys": ("reference/shortcuts", "user/shortcuts"), "commands": ("reference/commands",),
+                "settings": ("reference/settings", "user/settings"), "messages": ("reference/messages",)}
+
+
+def platform_ref(all_sites: list[dict], org_url: str) -> dict:
+    platform = next((s for s in all_sites if s["site"] == "paperboat"), None)
+    chosen = default_version([v for v in platform["versions"] if v.get("src") is not None]) if platform else None
+    if not chosen:
+        return {}
+    out = {}
+    for kind, pages in PLATFORM_REF.items():
+        page = next((p for p in pages if (chosen["src"] / f"{p}.rst").exists()), None)
+        if page:
+            out[kind] = f"{org_url}paperboat/{page}.html"
+    return out
+
+
+def search_index(out: Path, all_sites: list[dict], org_url: str) -> dict:
+    """One index over the whole site for the docs' top bar search (docs/_static/pbsearch.js): every site's default
+    version, and each app's unreleased docs (/docs/<app>/next/), from their help.json."""
+    items = []
+    for s in all_sites:
+        bundles = [(s.get("help"), s["title"])] + [(d.get("help"), f"{s['title']} · {d['version']}")
+                                                     for d in s.get("docs", []) if d.get("version") == "next"]
+        for help_path, label in bundles:
+            if not help_path or not (out / help_path).exists():
+                continue
+            for i in json.loads((out / help_path).read_text())["items"]:
+                items.append({"title": i["title"], "page": i["page"], "url": i["url"], "summary": i["summary"], "site": label})
+    return {"items": items}
+
+
+LINK_ATTR = re.compile(r'\s(?:href|src)="([^"]*)"')
+ID_ATTR = re.compile(r'\s(?:id|name)="([^"]*)"')
+BASE_TAG = re.compile(r'<base href="([^"]*)"')
+
+
+def check_links(out: Path, org_url: str) -> list[tuple[str, str, str]]:
+    """Every link from one built page to another in the site, with its #anchor: (page, link, what is wrong).
+    Links leaving the site aren't followed."""
+    out = out.resolve()
+    ids: dict[Path, set[str]] = {}
+    def has_id(f: Path, frag: str) -> bool:
+        if f not in ids:
+            ids[f] = set(ID_ATTR.findall(f.read_text(errors="replace")))
+        return frag in ids[f]
+    broken = []
+    for page in sorted(out.rglob("*.html")):
+        text = page.read_text(errors="replace")
+        rel_page = page.relative_to(out).as_posix()
+        base_tag = BASE_TAG.search(text)
+        here = (page.parent / base_tag.group(1)).resolve() if base_tag else page.parent   # <base href> (the hub's)
+        for link in set(LINK_ATTR.findall(BASE_TAG.sub("", text))):
+            link = html.unescape(link)
+            if link.startswith(org_url):
+                path, root = link[len(org_url):], out
+            elif re.match(r"^[a-z][a-z0-9+.-]*:|^//", link) or not link or link.startswith("#") or "{{" in link:
+                continue   # another site, mailto:, javascript:, data:; this page's own anchors are Sphinx's
+            elif link.startswith("/"):
+                path, root = link[1:], out
+            else:
+                path, root = link, here
+            path, _, frag = path.partition("#")
+            path = urllib.request.url2pathname(path.split("?", 1)[0])
+            target = (root / path).resolve() if path or root != here else page
+            if target.is_dir():
+                target = target / "index.html"
+            try:
+                target.relative_to(out)
+            except ValueError:
+                broken.append((rel_page, link, "leads outside the site"))
+                continue
+            if not target.exists():
+                broken.append((rel_page, link, "no such page"))
+            elif frag and target.suffix == ".html" and not has_id(target, urllib.request.url2pathname(frag)):
+                broken.append((rel_page, link, f"no #{frag} on that page"))
+    return broken
 
 
 REBRAND_APPS = ("simplicial", "articula", "julix", "malachite")  # their own accent and tile (the rebrand)
@@ -463,7 +581,7 @@ def card(s: dict) -> str:
         meta.append(f"needs {esc(r)}")
     if s.get("port"):
         meta.append(f"port {s['port']}")
-    built_vers = [v for v in s.get("versions", []) if v.get("status") in ("ok", "stale")]
+    built_vers = [v for v in s.get("versions", []) + s.get("docs", []) if v.get("status") in ("ok", "stale")]
     vers_html = ""
     if built_vers:
         pills = "".join(
@@ -618,9 +736,69 @@ def _prev_entry(prev_sites: dict, site_name: str, version: str) -> dict | None:
     return None
 
 
+def redirect_page(href: str, title: str) -> str:
+    esc = html.escape
+    return (f'<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>{esc(title)}</title>\n'
+            f'<meta http-equiv="refresh" content="0; url={esc(href)}">\n'
+            f'<script>location.replace({json.dumps(href)} + location.hash);</script>\n</head>\n'
+            f'<body><p><a href="{esc(href)}">{esc(title)}</a></p></body>\n</html>\n')
+
+
+def start_page(folder: Path) -> str:
+    """The page an app's docs open on: Getting started (docs/site/pbstart.py), else the index."""
+    return next((p for p in ("getting-started.html", "getting_started.html") if (folder / p).exists()), "")
+
+
+def build_design_docs(s: dict, versions: list[dict], out: Path, org_url: str, builder: Path, engine: str,
+                      previous: Path | None) -> int:
+    """An app's docs written to the design, at /docs/<app>/<version>/ (each release tag on the design) and
+    /docs/<app>/next/ (its main, marked unreleased), beside today's /apps/<app>/, which stay as they are and stay the
+    default: /docs/<app>/ leads to the newest release on the design, else to /apps/<app>/. Records them in s["docs"];
+    returns the number that failed."""
+    app = s["site"].removeprefix("apps/")
+    nexts = [v for v in versions if v.get("design") and v["channel"] == "dev"][:1]
+    tags = [v for v in versions if v.get("design") and v["ref"].startswith("refs/tags/")]
+    if not nexts and not tags:
+        return 0
+    root = f"docs/{app}/"
+    current = f"{org_url}{s['site']}/{s.get('start', '')}"   # today's docs, the default (/apps/<app>/)
+    picker = ([{"version": "next", "url": f"{org_url}{root}next/"}] if nexts else []) + [
+        {"version": release_name(v["version"]), "url": f"{org_url}{root}{release_name(v['version'])}/"} for v in tags] + [
+        {"version": release_name(v["version"]), "url": f"{org_url}{s['site']}/{v['version']}/"}
+        for v in versions if v["ref"].startswith("refs/tags/") and not v.get("design") and v.get("src") is not None]
+    failed = 0
+    s["docs"] = []
+    for name, v in [("next", n) for n in nexts] + [(release_name(t["version"]), t) for t in tags]:
+        dest = out / root / name
+        env = {"PB_UNRELEASED": current} if name == "next" else {}
+        ok, log = build_version(s, {**v, "version": name}, dest, builder, engine, f"{org_url}{root}{name}/",
+                                json.dumps(picker), env=env)
+        status = "ok"
+        if not ok:
+            failed += 1
+            print(f"::error title={root}{name} docs failed::{log}", file=sys.stderr)
+            shutil.rmtree(dest, ignore_errors=True)
+            prev = previous / root / name if previous else None
+            if prev and (prev / "help.json").exists():
+                shutil.copytree(prev, dest)
+                status = "stale"
+            else:
+                status = "failed"
+        print(f"{root}{name:20} {status}")
+        s["docs"].append({"version": name, "channel": "next" if name == "next" else "release", "ref": v["ref"],
+                          "commit": v["commit"], "status": status, "url": f"{root}{name}/",
+                          **({"help": f"{root}{name}/help.json"} if (dest / "help.json").exists() else {}),
+                          **({"start": start_page(dest)} if dest.exists() else {})})
+    released = [d for d in s["docs"] if d["channel"] == "release" and d["status"] != "failed"]
+    target = f"{org_url}{released[0]['url']}{released[0].get('start', '')}" if released else current
+    (out / root).mkdir(parents=True, exist_ok=True)
+    (out / root / "index.html").write_text(redirect_page(target, f"{s['title']} docs"))
+    return failed
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--work", type=Path, required=True)
+    ap.add_argument("--work", type=Path)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--engine", help="paperboat-catalog, built with every optional toolkit")
     ap.add_argument("--engines-dir", type=Path, help="optional directory of per-version <ver>/paperboat-catalog binaries")
@@ -632,7 +810,13 @@ def main() -> int:
     ap.add_argument("--reuse-tags", action="store_true", help="reuse immutable tag builds from --previous when commit and versions match")
     ap.add_argument("--local", type=Path, help="build the repositories checked out here (their HEAD as dev), cloning the rest")
     ap.add_argument("--dev-only", action="store_true", help="build dev only: no release branch or tags")
+    ap.add_argument("--check-links", type=Path, metavar="SITE",
+                    help="check every link between the built pages of SITE (with --org-url, as it was built), then exit")
     args = ap.parse_args()
+    if args.check_links:
+        return links_report(args.check_links, args.org_url if args.org_url.endswith("/") else args.org_url + "/")
+    if not args.work:
+        ap.error("--work is needed")
     global LOCAL, DEV_ONLY
     LOCAL, DEV_ONLY = args.local and args.local.expanduser().resolve(), args.dev_only
 
@@ -648,6 +832,10 @@ def main() -> int:
         return 0
     if not (args.out and args.engine):
         ap.error("--out and --engine are needed to build")
+    # Every docs page's top bar, the platform's pages for what every app shares, and the one search's index.
+    os.environ["PB_DOCS_NAV"] = json.dumps(docs_nav(all_sites, org_url))
+    os.environ["PB_PLATFORM_REF"] = json.dumps(platform_ref(all_sites, org_url))
+    os.environ["PB_SEARCH_INDEX"] = f"{org_url}_hub/search.json"
 
     fallback_builder = DOCS / "site/build.py"
 
@@ -668,6 +856,9 @@ def main() -> int:
         switcher_items = [
             {"version": v["version"], "url": f"{org_url}{s['site']}/{v['version']}/"}
             for v in has_docs
+        ] + [  # an app's main on the docs design: its unreleased docs, at /docs/<app>/next/
+            {"version": "next", "url": f"{org_url}docs/{s['site'].removeprefix('apps/')}/next/"}
+            for v in [v for v in versions if v.get("design") and v["channel"] == "dev"][:1]
         ]
         versions_json = json.dumps(switcher_items) if switcher_items else ""
 
@@ -778,14 +969,17 @@ def main() -> int:
                 if (root_dest / "help.json").exists():
                     s["help"] = f"{s['site']}/help.json"
                     s["blocks_count"] = len(list((root_dest / "blocks").glob("**/*.html"))) - 1 if (root_dest / "blocks").exists() else 0
-                if s["site"].startswith("apps/") and (root_dest / "getting_started.html").exists():
-                    s["start"] = "getting_started.html"   # an app's docs open on its Getting started (docs/site/pbstart.py)
+                if s["site"].startswith("apps/") and start_page(root_dest):
+                    s["start"] = start_page(root_dest)   # an app's docs open on its Getting started (docs/site/pbstart.py)
             else:
                 print(f"{s['site']:32} readme")
         s["versions"] = built_versions
+        if s["kind"] == "app":
+            failed += build_design_docs(s, versions, args.out, org_url, fallback_builder,
+                                        pick_engine("dev", args.engine, args.engines_dir), args.previous)
 
     built = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d %H:%M UTC")
-    keys = ("site", "title", "kind", "description", "repo", "version", "channel", "commit", "status", "help", "builtin", "requires", "port", "blocks_count", "versions")
+    keys = ("site", "title", "kind", "description", "repo", "version", "channel", "commit", "status", "help", "builtin", "requires", "port", "blocks_count", "versions", "docs")
     serialized_sites = [{k: s[k] for k in keys if s.get(k) not in (None, "", [])} for s in all_sites]
     (args.out / "sites.json").write_text(json.dumps(serialized_sites, indent=1))
     (args.out / "versions.json").write_text(json.dumps({
@@ -811,6 +1005,7 @@ def main() -> int:
     shutil.copy(static_root / "tokens.css", args.out / "_hub/tokens.css")   # generated from paperboat-ui
     if (static_root / "tiles").exists():
         shutil.copytree(static_root / "tiles", args.out / "_hub/tiles")
+    (args.out / "_hub/search.json").write_text(json.dumps(search_index(args.out, all_sites, org_url), ensure_ascii=False))
     # Each app's page at /<app>/ (the landing's cards open it; its Docs links open /apps/<app>/getting_started.html), and /download/,
     # as of the newest releases the pages wait for (paperboat's, and an app's own); platform-release.json says which,
     # for the workflow's hourly release check: "tag" is paperboat's, "releases" every one read.
@@ -830,6 +1025,18 @@ def main() -> int:
     (args.out / ".nojekyll").touch()  # Sphinx's _static and _images folders
     print(f"{len(all_sites)} sites, {failed} failed")
     return 0
+
+
+def links_report(site: Path, org_url: str) -> int:
+    """--check-links: a broken link on a page written to the docs design (/docs/<app>/…) fails; one elsewhere (the
+    docs from before it) is a warning, so an old page never holds back the site."""
+    broken = check_links(site, org_url)
+    strict = [b for b in broken if b[0].startswith("docs/") and b[0].count("/") >= 3]
+    for page, link, why in broken:
+        level = "error" if (page, link, why) in strict else "warning"
+        print(f"::{level} title=broken link::{page}: {link}: {why}", file=sys.stderr)
+    print(f"{len(broken)} broken links, {len(strict)} on pages written to the docs design")
+    return 1 if strict else 0
 
 
 if __name__ == "__main__":

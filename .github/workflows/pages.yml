@@ -95,6 +95,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}   # build.py reads paperboat's and the gated apps' latest releases (the release gate)
           CMAKE_BUILD_PARALLEL_LEVEL: 4   # every core of the runner; site.sh defaults to 2
+      # Every link between the built pages, with its #anchor: one broken on a page written to the docs design
+      # (/docs/<app>/…) fails a PR or a push to dev and only warns on a deploy; one on a page from before it warns.
+      - name: Check the links across the site
+        env:
+          DEPLOYS: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/release' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'repository_dispatch') }}
+        run: python3 build.py --check-links _site || [ "$DEPLOYS" = true ]
       - name: Run build script unit tests
         run: python3 -m unittest test_build.py
       - name: Keep this build for the next run

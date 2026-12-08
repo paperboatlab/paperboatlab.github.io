@@ -122,3 +122,41 @@ code, pre, kbd, samp { font-family: var(--font-mono); }
 .yue .admonition.danger, .yue .admonition.error { --color-4: var(--danger); }
 .yue .admonition:before, .yue .admonition:after { content: none; }
 .yue .admonition p.admonition-title { margin-left: -1rem; padding-left: 1rem; font-family: var(--font-sans); }
+
+/* ── The docs' top bar (docs-design §2): the platform, the apps and Develop, in the logo's face; the current one marked ── */
+.pb-docs-nav ul { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.pb-docs-nav a { display: block; padding: 6px 10px; font: 500 15px/1 var(--font-brand); letter-spacing: -0.005em; }
+.pb-docs-nav a[aria-current] { color: var(--text); background: var(--pb-tint); }
+@media (max-width: 767px) {
+  .pb-docs-nav ul { flex-direction: column; gap: 0; }
+  .pb-docs-nav a { padding: 12px 8px; font-size: 17px; }
+}
+
+/* ── Unreleased: an app's main (/docs/<app>/next/), said on every page ── */
+.announcement.pb-unreleased { padding: 0; color: var(--text); background: color-mix(in srgb, var(--accent) 18%, var(--surface-panel)); border-bottom: 1px solid var(--line); }
+.pb-unreleased p { margin: 0; padding: 7px 24px; font: var(--size-sm)/1.45 var(--font-sans); color: var(--text); }
+.pb-unreleased a { color: var(--text); text-underline-offset: 3px; }
+.pb-unreleased .announcement-close { display: none; }
+
+/* ── One search over the site: the results under the top bar's box ── */
+.pb-search { position: relative; }
+.pb-search-results {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 50; width: min(440px, calc(100vw - 32px));
+  max-height: min(70vh, 560px); overflow: auto; margin: 0; padding: 6px; list-style: none;
+  background: var(--surface-panel); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-1);
+}
+.pb-search-results a { display: grid; gap: 2px; padding: 8px 10px; border-radius: var(--radius-md); color: var(--text); text-decoration: none; }
+.pb-search-results a:hover, .pb-search-results a.on { background: var(--pb-tint); }
+.pb-search-results b { font: 600 var(--size-md)/1.3 var(--font-sans); }
+.pb-search-results span { font: var(--size-2xs)/1.3 var(--font-sans); color: var(--text-muted); }
+.pb-search-results small { font: var(--size-sm)/1.4 var(--font-sans); color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-width: 767px) { .pb-search-results { left: 0; right: auto; width: 100%; } }
+
+/* ── The generated reference (pbref): tables of keys, commands, settings; one section per message ── */
+.yue table.pb-ref { width: 100%; }
+.yue table.pb-ref td p { margin: 0 0 0.35em; }
+.yue table.pb-ref td p:last-child { margin-bottom: 0; }
+.yue table.pb-ref-keys td:first-child, .yue table.pb-ref-commands td:nth-child(2) { white-space: nowrap; }
+.yue p.pb-shared { color: var(--text-muted); }
+.yue p.pb-msg-line { color: var(--text-muted); margin-top: -0.25em; }
+.yue p.pb-msg-line em { color: var(--text); }

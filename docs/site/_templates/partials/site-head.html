@@ -1,4 +1,6 @@
-{#- Shibuya's partials/site-head.html with the lockup of the landing: the tile, "Paperboat" (muted) and the site's name. -#}
+{#- Shibuya's partials/site-head.html with the lockup of the landing (the tile, "Paperboat" (muted) and the site's name),
+    and the docs' top bar (docs-design §2): the platform, each app and Develop, to their docs' start (pb_docs_nav, only
+    those that exist), the version picker and one search over the whole site. -#}
 {%- macro render_logo(src, classname) -%}
   {%- if src and src.startswith(('https://', 'http://')) -%}
     <img class="{{ classname }}" src="{{ src }}" alt="{{ project }}" height="28" loading="lazy" />
@@ -19,10 +21,13 @@
       <strong>{{ pb_lockup_name or project }}</strong>
     </a>
     <div class="sy-head-nav" id="head-nav">
-      <nav class="sy-head-links"{% if theme_nav_links_align %} data-align={{ theme_nav_links_align }}{% endif %}>
-        {%- if theme_nav_links -%}
-          {% include "components/nav-links.html" %}
-        {%- endif -%}
+      <nav class="sy-head-links pb-docs-nav" aria-label="Docs">
+        <ul>
+          {%- for link in pb_docs_nav %}
+          {#- this site's own: its start, in this version (pbstart makes root_doc Getting started) #}
+          <li class="link"><a href="{% if link.key == pb_nav_key %}{{ pathto(root_doc) }}{% else %}{{ link.url }}{% endif %}"{% if link.key == pb_nav_key %} aria-current="true"{% endif %}>{{ link.title }}</a></li>
+          {%- endfor %}
+        </ul>
       </nav>
       <div class="sy-head-extra flex items-center print:hidden">
         {%- include "components/searchbox.html" -%}
