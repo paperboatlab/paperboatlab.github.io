@@ -117,8 +117,11 @@ def dump_catalog(engine: str, package: str, work: Path) -> dict:
     descriptor.write_text(f'domain = "docs"\nimport = ["{package}"]\n')
     res = subprocess.run([engine, str(descriptor)], capture_output=True, text=True)
     if res.returncode != 0:
+        said = f"{engine}: {res.stderr.strip() or f'exit {res.returncode}'}"
+        if f'no package "{package}"' not in res.stderr:  # some other failure: the tool's own words are the reason
+            raise SystemExit(said)
         needs = TOOLKIT_NEEDS.get(package)
-        raise SystemExit(f"{engine}: {res.stderr.strip() or f'exit {res.returncode}'}\n"
+        raise SystemExit(f"{said}\n"
                          f"The catalog tool was built without the {package} toolkit, so its blocks can't be listed. "
                          + (f"It needs {needs}: install them, then build the catalog tool again (./site.sh does)."
                             if needs else "Install what the toolkit needs, then build the catalog tool again (./site.sh does)."))

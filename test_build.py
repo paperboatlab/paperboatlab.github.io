@@ -244,6 +244,22 @@ class CatalogWithoutAToolkit(unittest.TestCase):
             self.assertIn("libopencv-dev", res.stderr)
             self.assertIn("opencv-devel", res.stderr)
 
+    def test_another_failure_of_the_catalog_tool_is_told_as_it_is(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            engine = t / "paperboat-catalog"
+            engine.write_text('#!/bin/sh\necho "$1: parse error at line 1" >&2\nexit 1\n')
+            engine.chmod(0o755)
+            (t / "docs").mkdir()
+            (t / "docs" / "index.rst").write_text("opencv\n======\n")
+            res = subprocess.run([sys.executable, "docs/site/build.py", str(t / "docs"), str(t / "out"), "--name", "toolkits/opencv",
+                                  "--engine", str(engine), "--package", "opencv"], capture_output=True, text=True,
+                                 cwd=Path(__file__).resolve().parent)
+            self.assertNotEqual(res.returncode, 0)
+            self.assertNotIn("Traceback", res.stderr)
+            self.assertIn("parse error at line 1", res.stderr)
+            self.assertNotIn("built without", res.stderr)
+
 
 class OpensOnGettingStarted(unittest.TestCase):
     def test_an_apps_docs_open_on_getting_started(self) -> None:
