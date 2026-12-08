@@ -459,6 +459,13 @@ class DocsDesign(unittest.TestCase):
                 res = build_docs(files, out)
                 if expect is None:
                     self.assertEqual(res.returncode, 0, res.stderr)
+                    page = (out / "getting-started.html").read_text()
+                    self.assertRegex(page, r'<img alt="The figure" class="only-light" src="_images/demo-start-window-light.webp"')
+                    self.assertRegex(page, r'<img alt="The figure" class="only-dark" src="_images/demo-start-window-dark.webp"')
+                    # the theme shows the mode's one only: Shibuya's mode on <html>, else the system's
+                    css = (out / "_static/brand.css").read_text()
+                    self.assertIn("html.light .only-dark, html.dark .only-light { display: none !important; }", css)
+                    self.assertIn("@media (prefers-color-scheme: dark) { html:not(.light):not(.dark) .only-light", css)
                 else:
                     self.assertNotEqual(res.returncode, 0, case)
                     self.assertIn(expect, res.stderr, case)

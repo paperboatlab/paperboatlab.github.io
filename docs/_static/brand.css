@@ -160,3 +160,10 @@ code, pre, kbd, samp { font-family: var(--font-mono); }
 .yue p.pb-shared { color: var(--text-muted); }
 .yue p.pb-msg-line { color: var(--text-muted); margin-top: -0.25em; }
 .yue p.pb-msg-line em { color: var(--text); }
+
+/* ── Screenshots in light and dark (pbcheck: :class: only-light and only-dark): the mode's one only. Shibuya marks the
+   mode on <html> (.light / .dark, auto resolved from prefers-color-scheme); without its script, the system's. Its own
+   light-only / dark-only keep working. ── */
+html.light .only-dark, html.dark .only-light { display: none !important; }
+@media (prefers-color-scheme: light) { html:not(.light):not(.dark) .only-dark { display: none !important; } }
+@media (prefers-color-scheme: dark) { html:not(.light):not(.dark) .only-light { display: none !important; } }
