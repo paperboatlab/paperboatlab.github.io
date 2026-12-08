@@ -104,10 +104,25 @@ def write_blocks(src: Path, catalog: dict, blocks_dir: Path | None) -> None:
     (out / "index.rst").write_text(index)
 
 
+# What an optional toolkit needs installed to be compiled into the catalog tool: site.sh builds it with every optional
+# toolkit, and one whose dependencies it doesn't find is left out silently (its CMake returns), so its site fails here.
+TOOLKIT_NEEDS = {
+    "opencv": "OpenCV's development files (core, imgproc, imgcodecs): opencv-devel on Fedora, libopencv-dev on Debian "
+              "and Ubuntu, opencv on Homebrew",
+}
+
+
 def dump_catalog(engine: str, package: str, work: Path) -> dict:
     descriptor = work / "descriptor.toml"
     descriptor.write_text(f'domain = "docs"\nimport = ["{package}"]\n')
-    return json.loads(subprocess.run([engine, str(descriptor)], check=True, capture_output=True, text=True).stdout)
+    res = subprocess.run([engine, str(descriptor)], capture_output=True, text=True)
+    if res.returncode != 0:
+        needs = TOOLKIT_NEEDS.get(package)
+        raise SystemExit(f"{engine}: {res.stderr.strip() or f'exit {res.returncode}'}\n"
+                         f"The catalog tool was built without the {package} toolkit, so its blocks can't be listed. "
+                         + (f"It needs {needs}: install them, then build the catalog tool again (./site.sh does)."
+                            if needs else "Install what the toolkit needs, then build the catalog tool again (./site.sh does)."))
+    return json.loads(res.stdout)
 
 
 def main() -> int:

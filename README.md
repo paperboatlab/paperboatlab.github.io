@@ -80,7 +80,12 @@ workflow runs the same script with `--no-serve`, so what you review is what depl
 ```
 
 It needs git, CMake, Ninja and a C++20 compiler (for Simplicial's catalog tool), and installs Sphinx
-and Shibuya into `.venv/` if Python lacks them. `--local` builds committed work only; repositories
+and Shibuya into `.venv/` if Python lacks them. The catalog tool has an optional toolkit's blocks only when that
+toolkit's dependencies are installed, as CI installs them: the opencv toolkit's site needs OpenCV's development files
+(`opencv-devel` on Fedora, `libopencv-dev` on Debian and Ubuntu, `opencv` on Homebrew). Without them every other site
+builds, `site.sh` says so after configuring, and that site fails with the same reason. Ipopt's
+(`coin-or-Ipopt-devel`, `coinor-libipopt-dev`) are optional: without them the optimization toolkit's NLP block is
+still listed. `--local` builds committed work only; repositories
 not checked out there are cloned. Other options go to `build.py`.
 
 Run the unit tests:

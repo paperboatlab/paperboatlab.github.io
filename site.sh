@@ -34,8 +34,16 @@ $python build.py --work work --fetch "${opts[@]}"
 rm -rf work/catalog-src
 cp -a work/.trees/simplicial/dev work/catalog-src
 for d in work/.trees/toolkit-*/dev/engine/toolkit/*; do cp -a "$d" work/catalog-src/engine/toolkit/; done
+# The opencv toolkit compiles in only when OpenCV's development files are found (its CMake's PAPERBOAT_WITH_OPENCV), and
+# the cache would keep a first OFF after they are installed: ask again on every run, and say so when they are missing,
+# before the build, as its site fails without them (CI installs libopencv-dev).
 cmake -S work/catalog-src/engine -B work/build -G Ninja -DCMAKE_BUILD_TYPE=Release \
-  -DPAPERBOAT_BUILD_TESTS=OFF -DPAPERBOAT_WITH_SUNDIALS=OFF
+  -DPAPERBOAT_BUILD_TESTS=OFF -DPAPERBOAT_WITH_SUNDIALS=OFF -UPAPERBOAT_WITH_OPENCV
+if grep -q '^PAPERBOAT_WITH_OPENCV:BOOL=OFF' work/build/CMakeCache.txt; then
+  echo "site.sh: OpenCV's development files (core, imgproc, imgcodecs) aren't installed, so the opencv toolkit's site will" \
+    "fail; the other sites build. Install them (opencv-devel on Fedora, libopencv-dev on Debian and Ubuntu, opencv on" \
+    "Homebrew) and run site.sh again." >&2
+fi
 # Two jobs by default, so a local build leaves the machine usable; CI sets its own.
 cmake --build work/build --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-2}"
 
