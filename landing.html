@@ -15,7 +15,7 @@
      The org site, https://paperboatlab.org (repo paperboatlab.github.io): this page is its / (copied there
      as landing.html; build.py writes it to /index.html), the docs hub at /docs/, each manual at
      /apps/<app>/, /paperboat/, /toolkits/<name>/. Links inside the site are root-relative. Download goes
-     to /download/. Fonts are inlined (Funnel Display 600, the lockup only, from paperboat-ui's @fontsource;
+     to /download/. Fonts are inlined (Funnel Display 600, the logos only: the lockup, the banner name, the app names; from paperboat-ui's @fontsource;
      Schibsted Grotesk and IBM Plex Mono from its src/fonts): no requests for fonts.
      Top bar  over the banner, transparent; sticky, and once the page scrolls it takes a frosted panel
             and a hairline. The umbrella lockup (home), Apps, Download, Docs, then GitHub and the theme
@@ -473,7 +473,7 @@ html,body{margin:0;font:var(--size-sm)/1.45 var(--font-sans);color:var(--text);b
 /* the empty tile (render.jl: TILE_HALF .46, TILE_R .22 → radius 23.9%); the paper is drawn on it */
 .tile{flex:none;width:clamp(104px,10.5vw,160px);aspect-ratio:1;border-radius:23.9%;background:var(--tile-paperboat);box-shadow:var(--shadow-2),inset 0 1px 0 rgb(255 255 255/.14)}
 .words{display:flex;flex-direction:column;gap:var(--space-3)}
-.words h1{margin:0;font:600 clamp(44px,5.4vw,80px)/1 var(--font-sans);letter-spacing:-.02em;color:var(--text)}
+.words h1{margin:0;font:600 clamp(44px,5.4vw,80px)/1 var(--font-brand);letter-spacing:-.02em;color:var(--text)}
 .copy p{margin:0;max-width:34ch;text-wrap:balance;font:400 clamp(16px,1.4vw,20px)/1.4 var(--font-sans);color:var(--text-muted)}
 
 /* the apps */
@@ -513,7 +513,7 @@ html,body{margin:0;font:var(--size-sm)/1.45 var(--font-sans);color:var(--text);b
 /* planned: wide, the mark bigger, dashed (not built yet) */
 .plan{display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,3vw,40px);align-items:center;padding:clamp(24px,3vw,40px);background:var(--surface-panel);border:1px dashed var(--line-strong);border-radius:var(--radius-xl)}
 .plan .ic{width:clamp(96px,10vw,144px);height:auto;aspect-ratio:1;border-radius:23.9%}
-.plan h3{display:flex;align-items:center;gap:var(--space-3);margin:0;font:600 30px/1.1 var(--font-sans);letter-spacing:-.01em}
+.plan h3{display:flex;align-items:center;gap:var(--space-3);margin:0;font:600 30px/1.1 var(--font-brand);letter-spacing:-.01em}
 .plan .lede{margin:var(--space-2) 0 var(--space-4);max-width:62ch;font:var(--size-md)/1.5 var(--font-sans);color:var(--text-muted)}
 .plan ul{margin:0 0 var(--space-5);padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2) var(--space-5)}
 .plan li{font:var(--size-md)/1.45 var(--font-sans);display:flex;gap:10px}
