@@ -65,12 +65,13 @@ A C++ station's module built in Paperboat's build image (`paperboat module build
 host needs podman or docker and no CMake or compiler, is in paperboat v0.4.0: `/download/` says so plainly, and its
 gate (`0.3.2`) is gone. Simplicial's pack building the module (simplicial#348) is in its v0.3.0 and shows plainly; the
 text about rebuilding with `scripts/build_station_module.sh` and its `simplicial 0.2.1` gates are gone. Articula's export building it (articula#200, #243), on
-Articula's page and in Malachite's connect steps, is in Articula v0.2.0 and shows plainly: from the equations only, as
-an FMU-path station is refused (articula#244), and Start in Simplicial still uses the host's CMake.
+Articula's page and in Malachite's connect steps, is in Articula v0.2.0 and shows plainly. Articula v0.4.0 has no FMU path (articula#291) and converts an
+old FMU-path `.pst` with `articula export --from-pst` (articula#295), released with its text, so it went in plainly. Simplicial
+refusing an FMU-path `.pst` in check, pack and start is on Simplicial's main, not released: no page says it yet.
 The station host that runs a C++ station from its module (`paperboat-station`, paperboat#301, W4) is in paperboat v0.5.0,
 with the optional toolkits in the build image (paperboat#392), and Simplicial v0.3.0 starts stations with it and needs
-Paperboat 0.5.0: `/download/` and Simplicial's page say so plainly. A station that needs a toolkit the image lacks, or one
-on Articula's FMU path, still runs natively on the host's CMake.
+Paperboat 0.5.0: `/download/` and Simplicial's page say so plainly. A station that needs a toolkit the image lacks, or one an
+Articula older than 0.4.0 made on its FMU path, still runs natively on the host's CMake.
 
 ## Preview and build
 

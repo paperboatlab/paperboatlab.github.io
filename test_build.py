@@ -449,11 +449,31 @@ class ReleaseGate(unittest.TestCase):
         #285) over its own shot, and no articula gate left."""
         page = build.app_page("articula")
         self.assertIn("Focus mode (Ctrl Shift F", page)
-        self.assertIn("v0.3.0", page)
         self.assertIn("The model keeps at least 420 px", page)
         self.assertIn("The Variables sheet is in the fit", page)
         self.assertIn("narrow-light.webp", page)
         self.assertNotIn("articula", build.gated_repos())
+
+    def test_articula_040(self) -> None:
+        """Articula 0.4.0: no FMU path (articula#291), export --from-pst keeping the old package and never writing over
+        one it kept (articula#295), the bar's icons only (articula#288); every page that named the FMU path says an
+        older Articula made it. Simplicial refusing an FMU .pst is not released: no page says it does."""
+        page = build.app_page("articula")
+        self.assertIn("v0.4.0", page)
+        self.assertNotIn("v0.3.0", page)
+        export = page.split("Export to the other apps", 1)[1].split("</p>", 1)[0]
+        self.assertIn("there is no FMU path", export)
+        self.assertIn("articula export --from-pst", export)
+        for kept in ("Ends.old.pst", "Ends.old-2.pst", "--out writes"):
+            self.assertIn(kept, export)
+        self.assertNotIn("goes to an FMU", export)
+        self.assertIn("icons only", page)
+        self.assertNotIn("articula", build.gated_repos())
+        self.assertNotIn("runs as an FMU", build.app_page("simplicial"))
+        for page in (build.download_page(), build.app_page("simplicial")):
+            self.assertNotIn("one on Articula&#x27;s FMU path", page)
+            self.assertNotIn("one on Articula's FMU path", page)
+            self.assertNotIn("Simplicial refuses", page)
 
     def test_malachite_021(self) -> None:
         """Malachite 0.2.1: focus mode on Ctrl Shift F, the run keys, and no malachite gate left."""
@@ -521,8 +541,7 @@ class ReleaseGate(unittest.TestCase):
     def test_station_module_in_the_build_image(self) -> None:
         """A C++ station's module built in Paperboat's build image (paperboat#300, v0.4.0) and run in its station host
         (paperboat#301, v0.5.0, which Simplicial 0.3.0 needs): /download/ and Simplicial's pack say so plainly, with no
-        host rebuild left. Articula's export builds it in its 0.2.0, on its page and in Malachite's connect steps, and
-        refuses an FMU-path station (articula#244)."""
+        host rebuild left. Articula's export builds it in its 0.2.0, on its page and in Malachite's connect steps."""
         page = build.download_page()
         self.assertIn("built in a container too", page)
         self.assertIn("paperboat module build ~/flows", page)
@@ -542,7 +561,6 @@ class ReleaseGate(unittest.TestCase):
             self.assertIn("podman or docker", page.split(title, 1)[1].split("</p>", 1)[0], app)
         export = build.app_page("articula").split("Export to the other apps", 1)[1].split("</p>", 1)[0]
         self.assertIn("writes no .pst", export)
-        self.assertIn("refuses it as a station", export)
         self.assertNotIn("without a module", export)
 
     def test_paperboat_050_and_simplicial_030(self) -> None:
