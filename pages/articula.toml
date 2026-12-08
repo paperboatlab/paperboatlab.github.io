@@ -1,17 +1,18 @@
-# Articula's page at /articula/ (pages/app.html). Facts from articula at v0.2.0: README, docs/getting_started.rst,
-# docs/workbench.rst (focus mode, simulate, re-simulate, plots, a stopped run, preview tabs, undo, a model's needs, Make a
+# Articula's page at /articula/ (pages/app.html). Facts from articula at v0.3.0: README, docs/getting_started.rst,
+# the v0.3.0 release notes, docs/workbench.rst (a narrow window with the Variables sheet in the fit, articula#284 and
+# #285; focus mode, simulate, re-simulate, plots, a stopped run, preview tabs, undo, a model's needs, Make a
 # package from these…), docs/export.rst (export and import, the equations path, the station module and the FMU path
 # refused, articula#200, #244, #255), src/popover/ComponentDialog.tsx (the component dialog) and
 # src/library/LibraryClass.tsx (Open, Duplicate, Extend).
 label = "Articula"
 line = "Acausal modelling: an OpenModelica editor with a library browser, a diagram, the model's text, a model check, and Simulate with a plot and a variables browser."
 screenshot = ""   # none: the showcased features show the app
-note = "v0.2 runs on Linux x86_64."
+note = "v0.3 runs on Linux x86_64."
 tags = ["Modelica", "OpenModelica"]
 runs = "OpenModelica's omc runs as Paperboat's omc runtime, in a container: nothing to install on the host but Paperboat and the app."
 getting_started = "getting_started.html"
 about = ["You build a physical model from parts, as you would draw its schematic, and simulate it. Modelica connects parts by equations, so you wire a motor to a load without choosing which way each signal flows; OpenModelica's compiler, omc, works out the rest."]
-status = "Where it stands: v0.2.0, from the first stable line (v0.1.0), Linux x86_64 only, rebuilt on the new platform from Squero Studio OM."
+status = "Where it stands: v0.3.0, from the first stable line (v0.1.0), Linux x86_64 only, rebuilt on the new platform from Squero Studio OM."
 
 [[feature]]
 title = "Find parts in the library"
@@ -27,6 +28,11 @@ shot = "diagram"
 title = "Simulate and plot"
 text = "Simulate (Ctrl R) runs the model; its stop time, solver and the rest of its setup sit in the run notch, and can be kept in the model. Tick variables in the browser to plot them over time, or two against each other as x–y, in as many plot tabs as you need. The last six runs stay as chips under the plot to show side by side, and CSV saves what a plot shows."
 shot = "simulate"
+
+[[feature]]
+title = "A narrow window"
+text = "The model keeps at least 420 px. In a window too narrow for every open card, Files and Simulate fold to their slim bars, Simulate kept longest. The Variables sheet is in the fit: it lies over a docked Simulate, takes its own room once Simulate folds, and never covers the model or a slim bar. A folded card opened again takes its place if it fits, or else lies over the model without squeezing it, and a click in the model or Esc folds it again. A wider window brings back the layout you had."
+shot = "narrow"
 
 [[feature]]
 title = "Change a parameter, run again"
