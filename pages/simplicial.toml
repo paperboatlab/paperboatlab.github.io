@@ -6,7 +6,8 @@
 # module, simplicial#348); articula v0.1.1 docs/export.rst for the import; julix v0.1.7 docs/workbench.rst; at v0.3.0:
 # its release notes, docs/stations.rst (stations from their module or natively, toolkit stations, pack, ABI 2, the
 # minimum Paperboat) and user_manual.rst (Make a package from these…, the Subsystems shelf, narrow windows, focus mode,
-# a failed run's reason), with paperboat v0.5.0's paperboat-station and module toolkits.
+# a failed run's reason), with paperboat v0.5.0's paperboat-station and module toolkits; articula v0.4.0
+# docs/export.rst (no FMU path, export --from-pst, articula#291, #295).
 label = "Simplicial"
 line = "Visual flow, station and block-diagram simulation: a C++20 engine, stations in C++, Python or Julia, and toolkits of blocks."
 screenshot = ""   # the showcased features show the app
@@ -67,7 +68,7 @@ text = "Choose .pss files in Show files with Ctrl or Shift click, then Make a pa
 
 [[feature]]
 title = "C++ stations run from their module"
-text = "paperboat run and open start a C++ station in Paperboat's station host, paperboat-station, from its WebAssembly module (station.wasm): nothing is compiled on the computer, and every number is computed the same way on every machine. A current module starts as it is, with no podman or docker, and so does a .pst, which carries its module; a missing or stale one is built once first, with paperboat module build. Because the runs now come from the module, the last bits of a C++ station's samples can differ from 0.2.0's, once. A station that can't have a module yet starts natively, built with CMake and a C++ compiler as before, and says why: the run notch shows a native chip with the reason, in full under ⋯. That is a station that needs a toolkit the build image lacks, or one on Articula's FMU path, whose FMU is native code. When a run fails, the run notch says why, such as a station that ran out of memory or the block that failed it."
+text = "paperboat run and open start a C++ station in Paperboat's station host, paperboat-station, from its WebAssembly module (station.wasm): nothing is compiled on the computer, and every number is computed the same way on every machine. A current module starts as it is, with no podman or docker, and so does a .pst, which carries its module; a missing or stale one is built once first, with paperboat module build. Because the runs now come from the module, the last bits of a C++ station's samples can differ from 0.2.0's, once. A station that can't have a module yet starts natively, built with CMake and a C++ compiler as before, and says why: the run notch shows a native chip with the reason, in full under ⋯. That is a station that needs a toolkit the build image lacks, or one an Articula older than 0.4.0 made on its FMU path, whose FMU is native code (articula export --from-pst makes that one over on the equations path). When a run fails, the run notch says why, such as a station that ran out of memory or the block that failed it."
 
 [[feature]]
 title = "Toolkit stations"
@@ -87,7 +88,7 @@ text = "Optional packages of blocks: control, optimisation, OpenCV and mesh oper
 
 [[feature]]
 title = "Bring in a model from Articula"
-text = "Build the physical model in Articula, in Modelica, then press Start in Simplicial, or Export station… to keep the .pst in your folder or hub. You get a station: the model's parameters are properties of its object on the Station page, its inputs and outputs are a block on the Flow, and a model with MultiBody bodies and joints moves in the 3D view as it runs. A model without events runs as equations; one with events runs as an FMU. Linear station exports it linearised at an operating point, as one state-space block that needs no FMU."
+text = "Build the physical model in Articula, in Modelica, then press Start in Simplicial, or Export station… to keep the .pst in your folder or hub. You get a station: the model's parameters are properties of its object on the Station page, its inputs and outputs are a block on the Flow, and a model with MultiBody bodies and joints moves in the 3D view as it runs. The station runs the model's equations, events included: Articula 0.4.0 has no FMU path, and a model the equations path can't take yet isn't a station yet, with the reason said. Linear station exports it linearised at an operating point, as one state-space block."
 todo = "pages/simplicial/articula-light.webp and -dark: Simplicial on a station exported from Articula: the model's object and its parameters on the Station page, its block on the Flow"
 
 [[feature]]
