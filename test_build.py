@@ -53,12 +53,38 @@ class BuildVersioningTests(unittest.TestCase):
             self.assertEqual([v["version"] for v in vers], ["v0.2.0", "v0.1.0", "dev"])
             self.assertEqual(build.default_version(vers)["version"], "v0.2.0")
 
-            git(repo, "checkout", "-q", "-b", "release")
-            (repo / "docs/index.rst").write_text("App\n===\n\nRelease branch.\n")
-            git(repo, "commit", "-am", "release branch")
-            vers_with_rel = build.discover_versions(repo)
-            self.assertEqual([v["version"] for v in vers_with_rel], ["release", "v0.2.0", "v0.1.0", "dev"])
-            self.assertEqual(build.default_version(vers_with_rel)["version"], "release")
+            # A release branch from v0.2.0 with a docs fix: it is v0.2.0, once, in the tag's place, and the default
+            git(repo, "checkout", "-q", "-b", "release", "v0.2.0")
+            (repo / "docs/index.rst").write_text("App\n===\n\nRelease 0.2, fixed.\n")
+            git(repo, "commit", "-qam", "docs fix")
+            vers = build.discover_versions(repo)
+            self.assertEqual([v["version"] for v in vers], ["v0.2.0", "v0.1.0", "dev"])
+            self.assertEqual(vers[0]["ref"], "refs/heads/release")
+            self.assertEqual(vers[0]["commit"], git(repo, "rev-parse", "--short", "release"))
+            self.assertFalse(vers[0]["immutable"])
+            self.assertEqual(vers[0]["tag"], "v0.2.0")
+            self.assertEqual(build.default_version(vers)["ref"], "refs/heads/release")
+
+            # A newer tag the branch hasn't been moved to yet: the newest tag is the default; the branch stays v0.2.0's
+            git(repo, "checkout", "-q", "dev")
+            git(repo, "commit", "-q", "--allow-empty", "-m", "v0.3.0")
+            git(repo, "tag", "v0.3.0")
+            vers = build.discover_versions(repo)
+            self.assertEqual([(v["version"], v["ref"]) for v in vers],
+                             [("v0.3.0", "refs/tags/v0.3.0"), ("v0.2.0", "refs/heads/release"),
+                              ("v0.1.0", "refs/tags/v0.1.0"), ("dev", "refs/heads/dev")])
+            self.assertEqual(build.default_version(vers)["version"], "v0.3.0")
+            # cut by --max-tags, it is still listed, in its place
+            self.assertEqual([v["version"] for v in build.discover_versions(repo, max_tags=1)], ["v0.3.0", "v0.2.0", "dev"])
+
+            # A release branch with no tag in it is listed first, as "release"
+            git(repo, "checkout", "-q", "--orphan", "release2")
+            git(repo, "commit", "-qm", "untagged")
+            git(repo, "branch", "-q", "-D", "release")
+            git(repo, "branch", "-q", "-m", "release")
+            vers = build.discover_versions(repo)
+            self.assertEqual([v["version"] for v in vers], ["release", "v0.3.0", "v0.2.0", "v0.1.0", "dev"])
+            self.assertEqual(build.default_version(vers)["version"], "release")
 
     def test_local_checkout_builds_its_head_as_dev(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -117,10 +143,13 @@ class BuildVersioningTests(unittest.TestCase):
             out = tmp / "out"
             prev = tmp / "prev"
 
-            # Create a local app repo with v0.1.0, release branch, and dev branch.
+            # Create a local app repo with v0.1.0, v0.2.0, a release branch from v0.2.0, and dev.
             app_remote = tmp / "remotes/demo-app"
             init_repo(app_remote, {"docs/index.rst": "Demo\n====\n\nVersion 0.1.0.\n"}, branch="dev")
             git(app_remote, "tag", "v0.1.0")
+            (app_remote / "docs/index.rst").write_text("Demo\n====\n\nVersion 0.2.0.\n")
+            git(app_remote, "commit", "-qam", "v0.2.0")
+            git(app_remote, "tag", "v0.2.0")
             git(app_remote, "checkout", "-q", "-b", "release")
             (app_remote / "docs/index.rst").write_text("Demo\n====\n\nRelease channel.\n")
             git(app_remote, "commit", "-am", "release channel")
@@ -156,7 +185,8 @@ class BuildVersioningTests(unittest.TestCase):
 
             # Verify default site, versioned sites, Shibuya switcher, sites.json, and versions.json.
             self.assertTrue((out / "apps/demo-app/index.html").exists())
-            self.assertTrue((out / "apps/demo-app/release/index.html").exists())
+            self.assertFalse((out / "apps/demo-app/release").exists())   # the release branch is v0.2.0
+            self.assertIn("Release channel.", (out / "apps/demo-app/v0.2.0/index.html").read_text())
             self.assertTrue((out / "apps/demo-app/v0.1.0/index.html").exists())
             self.assertTrue((out / "apps/demo-app/dev/index.html").exists())
 
@@ -171,10 +201,10 @@ class BuildVersioningTests(unittest.TestCase):
 
             sites_json = json.loads((out / "sites.json").read_text())
             demo_entry = next(s for s in sites_json if s["site"] == "apps/demo-app")
-            self.assertEqual(demo_entry["version"], "release")
+            self.assertEqual(demo_entry["version"], "v0.2.0")
             self.assertEqual(demo_entry["channel"], "release")
             self.assertEqual(demo_entry["help"], "apps/demo-app/help.json")
-            self.assertEqual([v["version"] for v in demo_entry["versions"]], ["release", "v0.1.0", "dev"])
+            self.assertEqual([v["version"] for v in demo_entry["versions"]], ["v0.2.0", "v0.1.0", "dev"])
             # Every version is built with the current builder, and records its theme for the tag cache.
             self.assertEqual({v["theme"] for v in demo_entry["versions"]}, {build.theme_stamp(build.DOCS / "site/build.py")})
 
@@ -644,6 +674,33 @@ class DesignDocsPaths(unittest.TestCase):
             self.assertTrue((out / "docs/demo/0.4.0/help/demo.panel.figure.html").exists())
             self.assertIn(f"url={build.SITE_ORG_URL}docs/demo/0.4.0/getting-started.html", (out / "docs/demo/index.html").read_text())
             self.assertEqual(build.release_name("v0.4.0"), "0.4.0")
+
+            # A docs fix after the release, on a release branch from v0.4.0: /docs/demo/0.4.0/ and /apps/demo/ show it,
+            # and each picker lists 0.4.0 once
+            git(remote, "checkout", "-q", "-b", "release", "v0.4.0")
+            page = remote / "docs/getting-started.rst"
+            page.write_text(page.read_text() + "\nFixed after the release.\n")
+            git(remote, "commit", "-qam", "docs fix")
+            git(remote, "checkout", "-q", "main")
+            try:
+                sys.argv = ["build.py", "--work", str(work), "--out", str(out), "--engine", "unused", "--fetch"]
+                build.main()
+                sys.argv = ["build.py", "--work", str(work), "--out", str(out), "--engine", "unused"]
+                self.assertEqual(build.main(), 0)
+            finally:
+                sys.argv = old_argv
+                __import__("os").environ.clear(); __import__("os").environ.update(old_env)
+            self.assertIn("Fixed after the release.", (out / "docs/demo/0.4.0/getting-started.html").read_text())
+            self.assertIn("Fixed after the release.", (out / "apps/demo/v0.4.0/getting-started.html").read_text())
+            self.assertIn("Fixed after the release.", (out / "apps/demo/getting-started.html").read_text())
+            self.assertFalse((out / "apps/demo/release").exists())
+            entry = next(s for s in json.loads((out / "sites.json").read_text()) if s["site"] == "apps/demo")
+            self.assertEqual(entry["version"], "v0.4.0")
+            self.assertEqual([v["version"] for v in entry["versions"]], ["v0.4.0", "v0.3.0", "dev"])
+            self.assertEqual([d["version"] for d in entry["docs"]], ["next", "0.4.0"])
+            picker = (out / "docs/demo/0.4.0/getting-started.html").read_text()
+            self.assertEqual(picker.count(f'href="{build.SITE_ORG_URL}docs/demo/0.4.0/"'), 1)
+            self.assertNotIn("/release/", picker)
 
 
 
