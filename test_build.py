@@ -335,7 +335,7 @@ class ReleaseGate(unittest.TestCase):
         text = "A<!-- since julix 0.1.8 -->new<!-- /since --><!-- until julix 0.1.8 -->old<!-- /until -->Z"
         self.assertEqual(build.gate_html(text, {"julix": "v0.1.7"}), "AoldZ")
         self.assertEqual(build.gate_html(text, {"julix": "v0.1.8"}), "AnewZ")
-        self.assertTrue({"paperboat", "simplicial"} <= build.gated_repos())
+        self.assertIn("paperboat", build.gated_repos())   # no app gate is left since simplicial 0.3.0
 
     def test_an_apps_release_read_and_its_fallback(self) -> None:
         from unittest import mock
@@ -391,19 +391,14 @@ class ReleaseGate(unittest.TestCase):
         for title in ("A hub says what it needs", "Make a package from the hub's files", "New note from a template"):
             self.assertIn(f"<h3>{html.escape(title)}</h3>", build.app_page("malachite"))
         self.assertIn("<h3>Make a package from your scripts</h3>", build.app_page("julix"))
-        for app, before, after, titles in (
-                ("simplicial", "v0.2.0", "v0.2.1", ("Make a package from your subsystems",)),):
-            for title in map(html.escape, titles):
-                self.assertNotIn(title, build.app_page(app, {app: before}), app)
-                self.assertNotIn(title, build.app_page(app), app)
-                self.assertIn(f"<h3>{title}</h3>", build.app_page(app, {app: after}), app)
+        self.assertIn("<h3>Make a package from your subsystems</h3>", build.app_page("simplicial"))   # simplicial 0.3.0
         articula = build.app_page("articula").split("Make a package from your models", 1)[1]
         articula = articula.split("</p>", 1)[0]
         self.assertIn("Add files", articula)
         self.assertIn("installed from elsewhere", articula)
         self.assertNotIn("needs", build.app_page("julix").split("Make a package from your scripts", 1)[1]
                          .split("</p>", 1)[0])
-        self.assertIn("A subsystem file says what it needs", build.app_page("simplicial", {"simplicial": "v0.2.0"}))
+        self.assertIn("A subsystem file says what it needs", build.app_page("simplicial"))
         self.assertIn("Blank note and From a template…", build.app_page("malachite"))
         page = build.download_page()
         self.assertIn("<h3>Make your own</h3>", page)
@@ -468,26 +463,24 @@ class ReleaseGate(unittest.TestCase):
             seen += hits
         self.assertEqual(sorted(seen), sorted(files[:-1]))
 
-    def test_station_module_in_the_build_image_before_and_after_each_release(self) -> None:
-        """A C++ station's module built in Paperboat's build image (paperboat#300): /download/ plainly, as it is in
-        paperboat 0.4.0, with running a station still on the host's CMake (paperboat#301 is not in 0.4.0); Simplicial's
-        pack from simplicial 0.2.1 (replacing the host rebuild). Articula's export builds it in its 0.2.0, on its page and in
-        Malachite's connect steps, and refuses an FMU-path station (articula#244)."""
-        built = "built in a container too"
-        for release in (None, "v0.3.1", "v0.4.0"):
-            page = build.download_page(release)
-            self.assertIn(built, page)
-            self.assertIn("paperboat module build ~/flows", page)
-            self.assertIn("still needs CMake and a C++ compiler", page)
-        title = "A C++ station&#x27;s module, built in a container"
-        old = "Rebuild a station&#x27;s module once"
-        for page in (build.app_page("simplicial"), build.app_page("simplicial", {"simplicial": "v0.2.0"})):
-            self.assertIn(old, page)
-            self.assertNotIn(title, page)
-        page = build.app_page("simplicial", {"simplicial": "v0.2.1"})
-        self.assertIn(f"<h3>{title}</h3>", page)
-        self.assertNotIn(old, page)
+    def test_station_module_in_the_build_image(self) -> None:
+        """A C++ station's module built in Paperboat's build image (paperboat#300, v0.4.0) and run in its station host
+        (paperboat#301, v0.5.0, which Simplicial 0.3.0 needs): /download/ and Simplicial's pack say so plainly, with no
+        host rebuild left. Articula's export builds it in its 0.2.0, on its page and in Malachite's connect steps, and
+        refuses an FMU-path station (articula#244)."""
+        page = build.download_page()
+        self.assertIn("built in a container too", page)
+        self.assertIn("paperboat module build ~/flows", page)
+        self.assertIn("paperboat module toolkits ~/flows", page)
+        self.assertIn("paperboat-station", page)
+        self.assertNotIn("still needs CMake and a C++ compiler", page)
+        page = build.app_page("simplicial")
+        for title in ("A C++ station&#x27;s module, built in a container", "C++ stations run from their module",
+                      "Toolkit stations", "Narrow windows and focus mode"):
+            self.assertIn(f"<h3>{title}</h3>", page)
+        self.assertNotIn("Rebuild a station&#x27;s module once", page)
         self.assertNotIn("build_station_module.sh", page)
+        self.assertNotIn("For now a C++ station is compiled", page)
         for app, title in (("articula", "Export to the other apps"), ("malachite", "Make it a station")):
             page = build.app_page(app)
             self.assertEqual(page.count(title), 1, app)
@@ -496,6 +489,21 @@ class ReleaseGate(unittest.TestCase):
         self.assertIn("writes no .pst", export)
         self.assertIn("refuses it as a station", export)
         self.assertNotIn("without a module", export)
+
+    def test_paperboat_050_and_simplicial_030(self) -> None:
+        """Paperboat 0.5.0 and Simplicial 0.3.0: the minimum Paperboat, an upgrade restarting an idle daemon, package
+        add at a tag (runtime first), and no simplicial gate left."""
+        page = build.app_page("simplicial")
+        self.assertIn("v0.3.0", page)
+        self.assertIn("needs Paperboat 0.5.0 or newer", page)
+        self.assertIn("station ABI 2", page)
+        self.assertIn("Ctrl Shift F", page)
+        self.assertNotIn("simplicial", build.gated_repos())
+        page = build.download_page()
+        self.assertIn("paperboat package add julia https://github.com/paperboatlab/JulixPlot.jl@v0.2.0", page)
+        self.assertNotIn("package install julixplot", page)
+        self.assertIn("restarts on its own once nothing runs in it", page)
+        self.assertIn("paperboat update --install", page)
 
 class BlockColours(unittest.TestCase):
     def test_domain_colours_are_the_kits_tokens(self) -> None:

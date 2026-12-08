@@ -3,16 +3,19 @@
 # ARCHITECTURE.md; at v0.2.0: its release notes (QA's measured speedups), docs/stations.rst, flow_files.rst (a .pss's
 # needs) and technical_manual.rst (the station module); docs/user_manual.rst at main (Make a package from these…,
 # simplicial#337, #339, #342; the Subsystems shelf, #327), technical_manual.rst and stations.rst at main (pack builds the
-# module, simplicial#348); articula v0.1.1 docs/export.rst for the import; julix v0.1.7 docs/workbench.rst.
+# module, simplicial#348); articula v0.1.1 docs/export.rst for the import; julix v0.1.7 docs/workbench.rst; at v0.3.0:
+# its release notes, docs/stations.rst (stations from their module or natively, toolkit stations, pack, ABI 2, the
+# minimum Paperboat) and user_manual.rst (Make a package from these…, the Subsystems shelf, narrow windows, focus mode,
+# a failed run's reason), with paperboat v0.5.0's paperboat-station and module toolkits.
 label = "Simplicial"
 line = "Visual flow, station and block-diagram simulation: a C++20 engine, stations in C++, Python or Julia, and toolkits of blocks."
 screenshot = ""   # the showcased features show the app
 tags = ["C++", "Python", "Julia"]
-runs = "The engine is C++20; Python and Julia stations run in Paperboat's runtimes, in containers."
+runs = "The engine is C++20; C++ stations run as WebAssembly modules in Paperboat's station host, and Python and Julia stations in Paperboat's runtimes, in containers."
 getting_started = "getting_started.html"
-note = "v0.2 runs on Linux x86_64: Ubuntu 24.04, Fedora 40 or newer."
+note = "v0.3 runs on Linux x86_64: Ubuntu 24.04, Fedora 40 or newer. It needs Paperboat 0.5.0 or newer."
 about = ["A station is the equipment you simulate; a flow is the process you run on it. Simplicial keeps the two apart, gives you controls and plots for them without any interface to build, and runs them while you watch."]
-status = "Where it stands: v0.2.0, from the first stable line (v0.1.0), Linux x86_64 only, rebuilt on the new platform. Parts of its manual are not written yet."
+status = "Where it stands: v0.3.0, from the first stable line (v0.1.0), Linux x86_64 only, rebuilt on the new platform. Parts of its manual are not written yet."
 
 [[feature]]
 title = "Keep the equipment apart from the process"
@@ -59,19 +62,24 @@ title = "A subsystem file says what it needs"
 text = "A flow that links a subsystem file (.pss) checks the toolkits the file records. What is missing shows in a line at the top of the bay, a row per toolkit with the blocks it brings and the one install that fits: Install, Update, or Install all. Installing restarts the station to load the blocks. A toolkit no index has offers Find in Packages… instead."
 
 [[feature]]
-since = "simplicial 0.2.1"   # Make a package from these… (simplicial#337, #339, #342) and the Subsystems shelf (#327), on main after v0.2.0
 title = "Make a package from your subsystems"
 text = "Choose .pss files in Show files with Ctrl or Shift click, then Make a package from these… in their menu (the command search has it too). The dialog shows what they become (mytools/tank) and the toolkits they need, warns when a package of that name is installed from elsewhere, and Add files… brings in the folder's other files that something takes, a .jl for one. In a hub it goes in the hub's packages/ and travels with the hub; otherwise in a folder you choose. The files are copied, never moved. Installed, its subsystems are on the block library's Subsystems shelf in every folder, and Save as .pbpkg… makes one file to share."
 
 [[feature]]
-until = "simplicial 0.2.1"   # replaced by pack building the module (simplicial#348)
-title = "Rebuild a station's module once"
-text = "A station's module (station.wasm) now records its own sha256 when it is built, and paperboat pack refuses a module whose bytes no longer match it. A module built before 0.2.0 has none, so pack refuses it: rebuild it once with scripts/build_station_module.sh."
+title = "C++ stations run from their module"
+text = "paperboat run and open start a C++ station in Paperboat's station host, paperboat-station, from its WebAssembly module (station.wasm): nothing is compiled on the computer, and every number is computed the same way on every machine. A current module starts as it is, with no podman or docker, and so does a .pst, which carries its module; a missing or stale one is built once first, with paperboat module build. Because the runs now come from the module, the last bits of a C++ station's samples can differ from 0.2.0's, once. A station that can't have a module yet starts natively, built with CMake and a C++ compiler as before, and says why: the run notch shows a native chip with the reason, in full under ⋯. That is a station that needs a toolkit the build image lacks, or one on Articula's FMU path, whose FMU is native code. When a run fails, the run notch says why, such as a station that ran out of memory or the block that failed it."
 
 [[feature]]
-since = "simplicial 0.2.1"   # pack builds the module with paperboat module build (simplicial#348, paperboat#300), on main after v0.2.0
+title = "Toolkit stations"
+text = "A C++ station that uses the control, optimization or opencv toolkit gets it linked into its module from Paperboat's build image, with the toolkits it needs (control brings optimization), and starts from its module like any other: nothing needs installing for it. paperboat module toolkits <station> lists the toolkits its module links and those the image lacks. A station names its toolkits in station.toml, in toolkit_requirements.toml or by its descriptor's imports, all three read the same way. check and pack take the toolkits from the build image too, so neither needs them installed unless the station runs natively."
+
+[[feature]]
 title = "A C++ station's module, built in a container"
-text = "paperboat pack builds a C++ station's module (station.wasm) when it is missing or stale: built from other sources, changed since its build, or for an older ABI, a module from before 0.2.0 included. It runs paperboat module build, in Paperboat's build image, so packing needs podman or docker and no CMake or compiler on the computer, and the same sources give the same module on every machine. What the build says shows as it goes. Without podman or docker pack refuses and says to install podman: a C++ station's .pst always carries its module. A Python or Julia station packs as before. It needs Paperboat 0.4.0 or newer: 0.3.1's module build refuses."
+text = "paperboat pack builds a C++ station's module (station.wasm) when it is missing or stale: built from other sources, changed since its build, or for an older ABI. It runs paperboat module build, in Paperboat's build image, so packing needs podman or docker and no CMake or compiler on the computer, and the same sources give the same module on every machine. What the build says shows as it goes. Without podman or docker pack refuses and says to install podman. pack takes only modules built for station ABI 2, and builds an older one again. A station that runs natively packs with no module, and pack says why. A Python or Julia station packs as before."
+
+[[feature]]
+title = "Narrow windows and focus mode"
+text = "In a narrow window the pages keep at least 360 px: the Variables card, or Lookout's Station and Flow drawers, fold to their slim bars rather than squeeze them, and one opened again lies over the pages; a click in the pages or Esc folds it again. Below 860 px the page rail moves under the pages. Focus mode (Ctrl Shift F, or View › Focus mode) collapses every drawer of every view mode, and the same key brings them back as they were."
 
 [[feature]]
 title = "Toolkits"
@@ -104,7 +112,7 @@ text = "A folder or a Malachite hub. Without one it opens on the Start page; a .
 [[step]]
 title = "Run it"
 code = "paperboat station list\npaperboat run <station>"
-text = "The list shows the examples and the stations you have; run builds one if needed, starts it and opens it in Simplicial. For now a C++ station is compiled on this computer, so it needs CMake and a C++ compiler."
+text = "The list shows the examples and the stations you have; run starts one and opens it in Simplicial. A C++ station runs from its module in Paperboat's station host; when the module is missing or stale it is built first, in Paperboat's build image, which needs podman or docker."
 
 [works]
 apps = ["Articula", "Julix", "Malachite"]
