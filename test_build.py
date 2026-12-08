@@ -12,6 +12,7 @@ from pathlib import Path
 
 import build
 
+SPHINX = unittest.skipUnless(subprocess.run([sys.executable, "-c", "import sphinx, shibuya"]).returncode == 0, "needs sphinx and shibuya")
 
 
 def git(repo: Path, *args: str) -> str:
@@ -108,7 +109,7 @@ class BuildVersioningTests(unittest.TestCase):
             self.assertEqual([v["version"] for v in vers], ["v0.1.0-alpha.2", "dev"])
             self.assertEqual(build.default_version(vers)["version"], "v0.1.0-alpha.2")
 
-    @unittest.skipUnless(subprocess.run([sys.executable, "-c", "import sphinx, shibuya"]).returncode == 0, "needs sphinx and shibuya")
+    @SPHINX
     def test_end_to_end_multi_version_build_and_cache_reuse(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_str:
             tmp = Path(tmp_str)
@@ -261,6 +262,7 @@ class CatalogWithoutAToolkit(unittest.TestCase):
             self.assertNotIn("built without", res.stderr)
 
 
+@SPHINX
 class OpensOnGettingStarted(unittest.TestCase):
     def test_an_apps_docs_open_on_getting_started(self) -> None:
         """An app's index.html is a redirect to its Getting started, and the lockup and Previous never lead back
@@ -283,6 +285,366 @@ class OpensOnGettingStarted(unittest.TestCase):
                     self.assertNotIn("navigation-prev", start)
                     self.assertIn('href="getting_started.html"', (out / "more.html").read_text())   # the lockup
                     self.assertIn("more.html", start)   # the sidebar, from the hidden toctree
+
+# ── The docs design: pb-reference, help-id, the checks, /docs/<app>/ (docs/site/pbref.py, pbcheck.py; build.py) ──
+
+def export(app: str = "demo") -> dict[str, str]:
+    """A small export (paperboat-ui docs/export.md): one own entry and one shared entry of each kind."""
+    head = lambda kind: {"schema": f"paperboat-{kind}/1", "app": app, "version": "0.4.0"}
+    files = {
+        "keys": {**head("keys"), "keys": [
+            {"keys": "F5", "mac": "F5", "command": "kernel.run", "label": "Run the script", "menu": "Kernel", "where": "window"},
+            {"keys": "Ctrl S", "mac": "⌘ S", "command": "file.save", "label": "Save", "menu": "File", "where": "window", "from": "kit"}]},
+        "commands": {**head("commands"), "commands": [
+            {"id": "kernel.run", "label": "Run the script", "menu": ["Kernel"], "keys": ["F5", "Ctrl Shift Enter"], "when": "a script is open"},
+            {"id": "file.save", "label": "Save", "menu": ["File"], "keys": ["Ctrl S"], "from": "kit"}]},
+        "settings": {**head("settings"), "settings": [
+            {"key": "demo.wrap", "type": "boolean", "default": True, "app": app, "page": "Demo", "section": "Editor", "label": "Wrap lines", "applies": "now"},
+            {"key": "theme", "type": "string", "default": "system", "values": ["light", "dark", "system"], "app": "all", "page": "General", "section": "Theme", "label": "Theme"}]},
+        "messages": {**head("messages"), "messages": [
+            {"id": f"{app}.msg.save-failed", "level": "error", "from": "page", "title": "Couldn't save {name}",
+             "detail": "{error}", "params": {"name": "the file's name", "error": "why"}, "meaning": "Nothing was written.", "fix": "Save again."},
+            {"id": f"{app}.msg.started", "level": "info", "from": "page", "title": "Starting", "meaning": "It starts.", "fix": "Wait."},
+            {"id": f"{app}.msg.preparing", "level": "info", "from": "page", "title": "Starting", "meaning": "It prepares.", "fix": "Wait."},
+            {"id": "kit.msg.copied", "level": "done", "from": "kit", "title": "{what} copied", "meaning": "Copied.", "fix": "Nothing."}]},
+        "help-ids": {**head("help-ids"), "ids": [
+            {"id": f"{app}.panel.figure", "kind": "panel", "title": "Figure"},
+            {"id": f"{app}.msg.save-failed", "kind": "message", "title": "Couldn't save {name}"},
+            {"id": f"{app}.msg.started", "kind": "message", "title": "Starting"},
+            {"id": f"{app}.msg.preparing", "kind": "message", "title": "Starting"},
+            {"id": "kit.msg.copied", "kind": "message", "title": "{what} copied"}]},
+    }
+    return {f"export/{k}.json": json.dumps(v) for k, v in files.items()}
+
+
+def design_docs(app: str = "demo", interface: str = "") -> dict[str, str]:
+    """An app's docs written to the design: Getting started, the Interface reference with a help id, the generated
+    reference pages."""
+    pages = {"shortcuts": "keys", "commands": "commands", "settings": "settings", "messages": "messages"}
+    files = {
+        "index.rst": "Demo\n====\n\n.. toctree::\n   :hidden:\n\n   getting-started\n   reference/interface\n"
+                     + "".join(f"   reference/{p}\n" for p in pages),
+        "getting-started.rst": "Getting started\n===============\n\nPress :kbd:`F5`. See :doc:`reference/interface`.\n",
+        "reference/interface.rst": interface or "Interface\n=========\n\nThe window.\n\nFigure\n------\n\n.. help-id:: "
+                                   f"{app}.panel.figure\n\nThe figure.\n",
+        **{f"reference/{p}.rst": f"{p.title()}\n{'=' * len(p)}\n\n.. pb-reference:: {k}\n" for p, k in pages.items()},
+        **export(app),
+    }
+    return files
+
+
+def build_docs(files: dict[str, str], out: Path, *args: str, name: str = "apps/demo") -> subprocess.CompletedProcess:
+    src = out.parent / (out.name + "-src")
+    for rel, content in files.items():
+        (src / rel).parent.mkdir(parents=True, exist_ok=True)
+        (src / rel).write_text(content)
+    return subprocess.run([sys.executable, str(build.DOCS / "site/build.py"), str(src), str(out), "--name", name,
+                           "--title", "Demo", *args], capture_output=True, text=True)
+
+
+@SPHINX
+class DocsDesign(unittest.TestCase):
+    def test_pb_reference_renders_the_apps_own_entries_and_names_the_shared(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            res = build_docs(design_docs(), out)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            keys = (out / "reference/shortcuts.html").read_text()
+            self.assertIn("<strong>Kernel › Run the script</strong>", keys)
+            self.assertIn('<kbd class="kbd docutils literal notranslate">F5</kbd>', keys)
+            self.assertNotIn("<strong>File › Save</strong>", keys)          # the kit's: on the platform's page
+            self.assertIn("The keys every Paperboat app shares", keys)
+            self.assertIn("On a Mac, Ctrl is Cmd", keys)
+            commands = (out / "reference/commands.html").read_text()
+            self.assertIn("a script is open", commands)
+            self.assertIn(">Enter</kbd>", commands)                          # its second key
+            settings = (out / "reference/settings.html").read_text()
+            self.assertIn("demo.wrap", settings)
+            self.assertNotIn("<code class=\"docutils literal notranslate\"><span class=\"pre\">theme</span>", settings)
+            messages = (out / "reference/messages.html").read_text()
+            # one section per message, its title as the app shows it, with its help id's anchor
+            self.assertRegex(messages, r'<section id="couldn-t-save-name"[^>]*>|id="demo-msg-save-failed"')
+            self.assertIn("Couldn’t save {name}", messages)
+            self.assertIn("<strong>What to do:</strong> Save again.", messages)
+            self.assertEqual(messages.count("<h2>Starting"), 2)                # the same title twice is two sections
+            self.assertNotIn("{what} copied</h2>", messages)                 # the kit's
+            self.assertIn("{what} copied", messages)                         # …named in the shared line
+
+    def test_the_shared_line_links_the_platforms_page_when_there_is_one(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            import os
+            env_before = os.environ.get("PB_PLATFORM_REF")
+            os.environ["PB_PLATFORM_REF"] = json.dumps({"keys": "https://example.org/paperboat/reference/shortcuts.html"})
+            try:
+                res = build_docs(design_docs(), out)
+            finally:
+                os.environ.pop("PB_PLATFORM_REF") if env_before is None else os.environ.update(PB_PLATFORM_REF=env_before)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertIn('href="https://example.org/paperboat/reference/shortcuts.html"', (out / "reference/shortcuts.html").read_text())
+            self.assertNotIn("example.org", (out / "reference/commands.html").read_text())   # no page: no link
+
+    def test_help_ids_lead_to_their_sections(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            res = build_docs(design_docs(), out)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            figure = (out / "help/demo.panel.figure.html").read_text()
+            self.assertIn('url=../reference/interface.html#demo-panel-figure', figure)
+            self.assertIn('id="demo-panel-figure"', (out / "reference/interface.html").read_text())
+            self.assertIn("#demo-msg-save-failed", (out / "help/demo.msg.save-failed.html").read_text())
+            self.assertIn('id="demo-msg-preparing"', (out / "reference/messages.html").read_text())
+            # a kit message has no section here: allowed, said, and led to the Messages page meanwhile
+            self.assertIn("kit.msg.* help ids have no section", res.stderr)
+            self.assertIn("url=../reference/messages.html\"", (out / "help/kit.msg.copied.html").read_text())
+            help_json = json.loads((out / "help.json").read_text())
+            self.assertTrue(help_json["help_ids"]["demo.panel.figure"].endswith("reference/interface.html#demo-panel-figure"))
+
+    def test_an_id_without_a_section_fails_the_build(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            for loose in ((), ("--loose",)):   # with or without warnings as errors: the app's CI fails too
+                out = Path(tmp) / f"out{len(loose)}"
+                res = build_docs(design_docs(interface="Interface\n=========\n\nThe window, with one id.\n\nFiles\n-----\n\n"
+                                             ".. help-id:: demo.msg.started\n\nNot the figure.\n\nAgain\n-----\n\n.. help-id:: demo.msg.started\n\nTwice.\n"), out, *loose)
+                self.assertNotEqual(res.returncode, 0)
+                self.assertIn("help id demo.panel.figure (panel: Figure) has no section", res.stderr)
+
+    def test_an_unknown_id_or_one_out_of_place_fails_the_build(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            res = build_docs(design_docs(interface="Interface\n=========\n\nFigure\n------\n\n.. help-id:: demo.panel.figure\n\n"
+                                         "Plots\n-----\n\n.. help-id:: demo.panel.plots\n\nNo such panel.\n"), Path(tmp) / "a")
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("help-id demo.panel.plots is not in export/help-ids.json", res.stderr)
+            res = build_docs(design_docs(interface="Interface\n=========\n\nFigure\n------\n\nText first.\n\n"
+                                         ".. help-id:: demo.panel.figure\n"), Path(tmp) / "b")
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("help-id goes right after a section's title", res.stderr)
+
+    def test_docs_from_before_the_design_build_as_before(self) -> None:
+        """An export without a help-id anywhere: the old docs of an app that already exports (Julix's main before
+        its rewrite) build, without the checks."""
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            res = build_docs({"index.rst": "Demo\n====\n\nPress Ctrl+K ▸ Run.\n", **export()}, out)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertFalse((out / "help").exists())
+            self.assertFalse(build.on_design(Path(tmp) / "out-src"))
+            self.assertTrue(build.on_design(Path(tmp) / "out-src") is False)
+
+    def test_the_notation_is_linted(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            files = design_docs()
+            files["getting-started.rst"] = "Getting started\n===============\n\nPress :kbd:`Ctrl+K`, then **View ▸ Focus mode**.\n"
+            res = build_docs(files, Path(tmp) / "out")
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("getting-started.rst:4: a key written with +", res.stderr)
+            self.assertIn("getting-started.rst:4: a menu path with ▸", res.stderr)
+
+    def test_screenshots_are_present_in_pairs_and_shown(self) -> None:
+        shot = lambda name, cls: f".. image:: /_static/shots/{name}\n   :class: {cls}\n   :alt: The figure\n\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            for case, (shown, present, expect) in {
+                "pair": (("demo-start-window-light.webp", "demo-start-window-dark.webp"), ("demo-start-window-light.webp", "demo-start-window-dark.webp"), None),
+                "no dark": (("demo-start-window-light.webp",), ("demo-start-window-light.webp", "demo-start-window-dark.webp"), "shown without demo-start-window-dark.webp"),
+                "orphan": (("demo-start-window-light.webp", "demo-start-window-dark.webp"), ("demo-start-window-light.webp", "demo-start-window-dark.webp", "demo-start-old-light.webp"), "demo-start-old-light.webp is shown on no page"),
+                "missing": (("demo-start-window-light.webp", "demo-start-window-dark.webp"), ("demo-start-window-light.webp",), "demo-start-window-dark.webp"),
+            }.items():
+                files = design_docs()
+                files["getting-started.rst"] += "\n" + "".join(shot(n, "only-dark" if "dark" in n else "only-light") for n in shown)
+                out = Path(tmp) / case.replace(" ", "-")
+                src = out.parent / (out.name + "-src") / "_static/shots"
+                src.mkdir(parents=True)
+                for n in present:
+                    (src / n).write_bytes(b"RIFF\x00\x00\x00\x00WEBP")
+                res = build_docs(files, out)
+                if expect is None:
+                    self.assertEqual(res.returncode, 0, res.stderr)
+                    page = (out / "getting-started.html").read_text()
+                    self.assertRegex(page, r'<img alt="The figure" class="only-light" src="_images/demo-start-window-light.webp"')
+                    self.assertRegex(page, r'<img alt="The figure" class="only-dark" src="_images/demo-start-window-dark.webp"')
+                    # the theme shows the mode's one only: Shibuya's mode on <html>, else the system's
+                    css = (out / "_static/brand.css").read_text()
+                    self.assertIn("html.light .only-dark, html.dark .only-light { display: none !important; }", css)
+                    self.assertIn("@media (prefers-color-scheme: dark) { html:not(.light):not(.dark) .only-light", css)
+                else:
+                    self.assertNotEqual(res.returncode, 0, case)
+                    self.assertIn(expect, res.stderr, case)
+
+    def test_an_unreleased_build_says_so_on_every_page(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            res = build_docs(design_docs(), out, "--version", "next", "--unreleased", "https://example.org/apps/demo/")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            for page in ("getting-started.html", "reference/messages.html"):
+                text = (out / page).read_text()
+                self.assertIn("<b>Unreleased.</b>", text)
+                self.assertIn('href="https://example.org/apps/demo/"', text)
+            self.assertIn("url=getting-started.html", (out / "index.html").read_text())   # the design's slug opens it
+            res = build_docs(design_docs(), Path(tmp) / "released", "--version", "0.4.0")
+            self.assertNotIn("Unreleased.", (Path(tmp) / "released/getting-started.html").read_text())
+
+    def test_the_top_bar_names_the_docs_that_exist(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            import os
+            os.environ["PB_DOCS_NAV"] = json.dumps([{"key": "paperboat", "title": "Paperboat", "url": "https://example.org/paperboat/"},
+                                                    {"key": "demo", "title": "Demo", "url": "https://example.org/apps/demo/"}])
+            try:
+                res = build_docs(design_docs(), out)
+            finally:
+                os.environ.pop("PB_DOCS_NAV")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            text = (out / "reference/interface.html").read_text()
+            self.assertIn('<nav class="sy-head-links pb-docs-nav" aria-label="Docs">', text)
+            self.assertIn('href="https://example.org/paperboat/">Paperboat</a>', text)
+            src = Path(tmp) / "out-src"
+            sites = [{"site": "paperboat", "title": "Paperboat", "versions": [{"src": src, "channel": "dev"}]},
+                     {"site": "apps/julix", "title": "Julix", "versions": [{"src": src, "channel": "dev"}]},
+                     {"site": "apps/malachite", "title": "Malachite", "versions": [{"src": None, "channel": "dev"}]}]
+            nav = build.docs_nav(sites, "https://example.org/")
+            self.assertEqual([n["title"] for n in nav], ["Paperboat", "Julix"])   # no docs, no Develop: left out
+            self.assertEqual(nav[1]["url"], "https://example.org/apps/julix/getting-started.html")
+
+    def test_pb_links_between_sections(self) -> None:
+        """:pb: links to /docs/<section>/<version>/; a target this build hasn't is listed, and never fails it (-W)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            files = design_docs("julix")
+            files["getting-started.rst"] = ("Getting started\n===============\n\nSee :pb:`the trash <paperboat/reference/interface#trash>`, "
+                                            ":pb:`julix/reference/interface#julix-panel-figure`, :pb:`the figure <julix/reference/interface#figure>`, "
+                                            ":pb:`julix/reference/interface#nowhere` and :pb:`julix/guides/missing`.\n")
+            for version, folder in (("next", "next"), ("v0.4.0", "0.4.0"), ("dev", "next")):
+                out = Path(tmp) / version
+                res = build_docs(files, out, "--version", version, name="apps/julix")
+                self.assertEqual(res.returncode, 0, res.stderr)
+                text = (out / "getting-started.html").read_text()
+                self.assertIn(f'href="https://paperboatlab.org/docs/paperboat/{folder}/reference/interface.html#trash">the trash</a>', text)
+            self.assertIn('href="reference/interface.html#julix-panel-figure"', text)   # this section's: relative
+            self.assertIn('href="reference/interface.html#figure">the figure</a>', text)
+            self.assertIn("3 :pb: link(s) to targets not in this build", res.stderr)
+            self.assertIn("paperboat/reference/interface#trash (another section's: not in this build)", res.stderr)
+            self.assertIn("julix/reference/interface#nowhere (no #nowhere on that page)", res.stderr)
+            self.assertIn("julix/guides/missing (no such page)", res.stderr)
+            self.assertNotIn("#figure (no", res.stderr)
+            # with no text of its own: the target's titles when the build has it, the path in words otherwise
+            files["getting-started.rst"] = ("Getting started\n===============\n\n:pb:`julix/reference/interface#figure`, "
+                                            ":pb:`julix/reference/interface`, :pb:`julix/reference/interface#interface`, "
+                                            ":pb:`paperboat/reference/interface#the-bar`, :pb:`malachite/guides/keep-a-hub-in-the-cloud`, "
+                                            ":pb:`julix/guides/run-a-script#the-console`.\n")
+            res = build_docs(files, Path(tmp) / "auto", name="apps/julix")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            text = (Path(tmp) / "auto/getting-started.html").read_text()
+            self.assertIn('href="reference/interface.html#figure">Interface, Figure</a>', text)
+            self.assertIn('href="reference/interface.html">Interface</a>', text)
+            self.assertIn('href="reference/interface.html#interface">Interface</a>', text)
+            self.assertIn('reference/interface.html#the-bar">Paperboat: Interface, The bar</a>', text)
+            self.assertIn('keep-a-hub-in-the-cloud.html">Malachite: Keep a hub in the cloud</a>', text)
+            self.assertIn('run-a-script.html#the-console">Julix: Run a script, The console</a>', text)
+            self.assertNotIn(">julix/", text)
+            self.assertNotIn(">paperboat/", text)
+            files["getting-started.rst"] = "Getting started\n===============\n\n:pb:`nowhere/page`\n"
+            self.assertNotEqual(build_docs(files, Path(tmp) / "bad", name="apps/julix").returncode, 0)   # not a section: an error
+
+
+class LinkCheck(unittest.TestCase):
+    def test_links_and_anchors_between_pages(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            pages = {
+                "index.html": '<a href="docs/demo/next/a.html#here">a</a> <a href="https://other.example/x">out</a>',
+                "docs/index.html": '<base href="../"><a href="docs/demo/next/a.html">a</a>',
+                "docs/demo/next/a.html": '<h2 id="here">Here</h2><a href="b.html#gone">b</a> <a href="/">home</a>'
+                                         ' <a href="https://paperboatlab.org/docs/demo/next/missing.html">x</a>',
+                "docs/demo/next/b.html": '<p>B</p><a href="a.html#here">a</a> <a href="../../../apps/demo/">old</a>',
+                "apps/demo/index.html": '<a href="nope.html">nope</a>',
+            }
+            for rel, text in pages.items():
+                (site / rel).parent.mkdir(parents=True, exist_ok=True)
+                (site / rel).write_text(text)
+            broken = {(p, l, why) for p, l, why in build.check_links(site, "https://paperboatlab.org/")}
+            self.assertEqual(broken, {
+                ("docs/demo/next/a.html", "b.html#gone", "no #gone on that page"),
+                ("docs/demo/next/a.html", "https://paperboatlab.org/docs/demo/next/missing.html", "no such page"),
+                ("apps/demo/index.html", "nope.html", "no such page"),
+            })
+            # a :pb: link to a page still to be written only warns
+            (site / "docs/demo/next/c.html").write_text('<a class="pb-xref reference external" href="https://paperboatlab.org/docs/paperboat/next/x.html">x</a>')
+            self.assertIn(("docs/demo/next/c.html", "https://paperboatlab.org/docs/paperboat/next/x.html", "no such page" + build.XREF_NOTE),
+                          build.check_links(site, "https://paperboatlab.org/"))
+            # a broken link on a design page fails; one on a page from before the design only warns
+            self.assertEqual(build.links_report(site, "https://paperboatlab.org/"), 1)
+            (site / "docs/demo/next/a.html").write_text('<h2 id="here">Here</h2>')
+            self.assertEqual(build.links_report(site, "https://paperboatlab.org/"), 0)
+
+
+@SPHINX
+class DesignDocsPaths(unittest.TestCase):
+    def test_next_and_releases_on_the_design_beside_todays_docs(self) -> None:
+        """An app whose main is on the design gets /docs/<app>/next/ (unreleased), and a release tag on the design
+        /docs/<app>/<version>/; its /apps/<app>/ pages stay, and stay the default until a release is on the design."""
+        with tempfile.TemporaryDirectory() as tmp_str:
+            tmp = Path(tmp_str)
+            work, out = tmp / "work", tmp / "out"
+            remote = tmp / "remotes/demo"
+            init_repo(remote, {"docs/index.rst": "Demo\n====\n\n.. toctree::\n   :hidden:\n\n   getting_started\n",
+                               "docs/getting_started.rst": "Getting started\n===============\n\nOld.\n"}, branch="main")
+            git(remote, "tag", "v0.3.0")
+            git(remote, "rm", "-q", "-r", "docs")
+            for rel, content in design_docs("demo").items():
+                (remote / "docs" / rel).parent.mkdir(parents=True, exist_ok=True)
+                (remote / "docs" / rel).write_text(content)
+            git(remote, "add", ".")
+            git(remote, "commit", "-q", "-m", "docs on the design")
+            init_repo(work / "simplicial", {"toolkits.toml": ""}, branch="dev")
+            init_repo(work / "platform", {"apps.toml": f'[[apps]]\nname = "demo"\nrepo = "{remote}"\n',
+                                          "docs/index.rst": "Paperboat\n=========\n\nThe platform.\n",
+                                          "docs/user/shortcuts.rst": ":orphan:\n\nShortcuts\n=========\n\nEvery app's.\n"}, branch="main")
+            import shutil
+            old_argv, old_env = sys.argv, dict(__import__("os").environ)
+            try:
+                sys.argv = ["build.py", "--work", str(work), "--out", str(out), "--engine", "unused"]
+                self.assertEqual(build.main(), 0)
+            finally:
+                sys.argv = old_argv
+                __import__("os").environ.clear(); __import__("os").environ.update(old_env)
+            # today's docs: the release, the default
+            self.assertIn("Old.", (out / "apps/demo/getting_started.html").read_text())
+            # main, on the design: /docs/demo/next/, unreleased, linking today's docs; its help ids there
+            nxt = (out / "docs/demo/next/getting-started.html").read_text()
+            self.assertIn("<b>Unreleased.</b>", nxt)
+            self.assertIn(f'href="{build.SITE_ORG_URL}apps/demo/getting_started.html"', nxt)
+            self.assertTrue((out / "docs/demo/next/help/demo.panel.figure.html").exists())
+            self.assertIn('"version": "next"', (out / "docs/demo/next/help.json").read_text()[:400])
+            # the shared keys link the platform's Shortcuts page (its user manual's, before the design's reference)
+            self.assertIn(f'href="{build.SITE_ORG_URL}paperboat/user/shortcuts.html"', (out / "docs/demo/next/reference/shortcuts.html").read_text())
+            # /docs/demo/ leads to today's docs until a release is on the design
+            self.assertIn(f"url={build.SITE_ORG_URL}apps/demo/getting_started.html", (out / "docs/demo/index.html").read_text())
+            # the v0.3.0 tag is from before the design: /apps/demo/v0.3.0/ only
+            self.assertTrue((out / "apps/demo/v0.3.0/index.html").exists())
+            self.assertFalse((out / "docs/demo/0.3.0").exists())
+            # both pickers offer next
+            self.assertIn(f'href="{build.SITE_ORG_URL}docs/demo/next/"', (out / "apps/demo/getting_started.html").read_text())
+            self.assertIn(f'href="{build.SITE_ORG_URL}apps/demo/v0.3.0/"', nxt)
+            entry = next(s for s in json.loads((out / "sites.json").read_text()) if s["site"] == "apps/demo")
+            self.assertEqual([(d["version"], d["status"]) for d in entry["docs"]], [("next", "ok")])
+            search = json.loads((out / "_hub/search.json").read_text())
+            self.assertTrue(any(i["site"] == "demo · next" and i["title"] == "Figure" for i in search["items"]))
+            self.assertEqual(build.links_report(out, build.SITE_ORG_URL), 0)
+
+            # A release on the design: /docs/demo/0.4.0/, and /docs/demo/ leads to it
+            git(remote, "tag", "v0.4.0")
+            try:
+                sys.argv = ["build.py", "--work", str(work), "--out", str(out), "--engine", "unused", "--fetch"]
+                build.main()
+                sys.argv = ["build.py", "--work", str(work), "--out", str(out), "--engine", "unused"]
+                self.assertEqual(build.main(), 0)
+            finally:
+                sys.argv = old_argv
+                __import__("os").environ.clear(); __import__("os").environ.update(old_env)
+            self.assertNotIn("Unreleased.", (out / "docs/demo/0.4.0/getting-started.html").read_text())
+            self.assertTrue((out / "docs/demo/0.4.0/help/demo.panel.figure.html").exists())
+            self.assertIn(f"url={build.SITE_ORG_URL}docs/demo/0.4.0/getting-started.html", (out / "docs/demo/index.html").read_text())
+            self.assertEqual(build.release_name("v0.4.0"), "0.4.0")
+
 
 
 class AppPages(unittest.TestCase):

@@ -1,0 +1,9 @@
+{#- One search over the whole site (pbsearch.js, over the search index build.py writes from every site's help.json); this
+    site's own search page when the index can't be read (a site built alone). -#}
+{%- if pathto('search') != '#' -%}
+<form class="searchbox pb-search flex items-center" action="{{ pathto('search') }}" method="get" role="search" data-index="{{ pb_search_index }}">
+  <input type="search" name="q" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" aria-controls="pb-search-results" />
+  <kbd>/</kbd>
+  <ul class="pb-search-results" id="pb-search-results" hidden></ul>
+</form>
+{%- endif -%}

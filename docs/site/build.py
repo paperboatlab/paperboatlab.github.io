@@ -3,13 +3,20 @@
 
     python3 docs/site/build.py SRC OUT [--name N] [--title T] [--url U] [--repo U]
                                [--catalog FILE | --engine paperboat-catalog [--package P]]
-                               [--blocks DIR] [--loose]
+                               [--blocks DIR] [--unreleased URL] [--loose]
 
 SRC is the site's docs folder (the engine's docs/api, a toolkit's <toolkit>/docs, a program's
 docs). With a catalog (a JSON file, or --engine to dump one for --package), a page per block is
 generated into blocks/: its ports and params from the catalog, its prose from
 <blocks dir>/<type>/doc.rst (the block's own folder), else SRC/blocks/<type>.rst. The generated
 pages exist only in the build. Warnings are errors unless --loose.
+
+An app's docs written to the docs design (export/ beside them, `.. help-id::`, `.. pb-reference::`: pbref.py) are
+checked as they build: every help id has its section, the notation, the screenshots (pbcheck.py); help/<id>.html
+leads to each id's section. --unreleased marks every page as the app's main, linking URL (its released docs; "-" for
+none). An app's CI can build its docs alone the same way:
+
+    python3 docs/site/build.py <app>/docs out --name apps/<app> --title <App> --version next --unreleased -
 """
 
 import argparse
@@ -142,6 +149,7 @@ def main() -> int:
     ap.add_argument("--engine", help="a paperboat-catalog binary, to dump the catalog of --package")
     ap.add_argument("--package")
     ap.add_argument("--blocks", type=Path, help="the toolkit folder, holding <block>/doc.rst")
+    ap.add_argument("--unreleased", metavar="URL", help="every page says it is unreleased, and links URL ('-': no link)")
     ap.add_argument("--loose", action="store_true", help="warnings are not errors")
     args = ap.parse_args()
 
@@ -162,6 +170,8 @@ def main() -> int:
             env["PB_VERSIONS_JSON"] = vj.read_text() if vj.exists() else args.versions_json
         if args.url:
             env["PB_SITE_URL"] = args.url
+        if args.unreleased:
+            env["PB_UNRELEASED"] = args.unreleased
         if args.repo:
             env["PB_REPO_URL"] = args.repo
         conf = [] if (src / "conf.py").exists() else ["-c", str(HERE)]

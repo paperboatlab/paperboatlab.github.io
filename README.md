@@ -17,6 +17,9 @@ for itself, as a project site would shadow its path here.
 | `/<app>/` | each app's page, what it is: `pages/app.html` filled from `pages/<app>.toml` (and `pages/<app>/`: the tile, screenshots). `about` (what it is), `[[compare]]` (how it differs from the tools people usually use, plainly) and `status` lead the page. A `[[feature]]` with `shot = "<name>"` is shown large over `<name>-light.webp`/`-dark.webp`, a real 1440x900 window (a narrow-window shot is as narrow as it shows: Julix's `narrow` 900x900, Articula's 960x900); one with `todo = "<what to show>"` over an empty frame marked "Screenshot to come". `[[together]]` (`app`, `text`, `shot` or `todo`) adds a section before More, With the other apps: a card per app over its picture. `[connect]` (Malachite's: `svg`, a drawing in `pages/<app>/` inlined so it takes the page's tokens, `[[connect.edge]]` what travels between two apps, `[[connect.step]]` one chain walked through, `limits`, `shot` or `todo`) opens that section with the map of how the apps connect; the drawing hides on phones, where the edge list says the same. `[works]` (`apps`, `text`) is the other apps' short strip that links to it A new app is a content file, never a new template; every app in the platform's `apps.toml` needs one |
 | `/download/` | the Launcher and the newest release's packages, per target, then how to install the apps and add Paperboat packages (the Launcher's Packages page): `pages/download.html` in `pages/app.html`'s chrome; the buttons are filled in the browser from the GitHub API, so a release needs no rebuild |
 | `/apps/<name>/` | `docs/` in each app's repository: the platform's `apps.toml` (`paperboatlab/paperboat`) |
+| `/docs/<app>/next/` | an app's `main` when its `docs/` is written to the docs design (below), marked unreleased on every page |
+| `/docs/<app>/<version>/` | each release tag on the design (`v0.4.0` at `0.4.0/`, what the app's F1 opens) |
+| `/docs/<app>/` | leads to the newest release on the design; until there is one, to `/apps/<app>/`, which stays the default |
 
 `build.py` reads `toolkits.toml` and `apps.toml` from `paperboat` (the platform's registries), clones the listed
 repositories (and `paperboat` itself, for its own `docs/`), discovers tracked versions directly from git refs (`release` branch if present, SemVer
@@ -25,6 +28,48 @@ in `docs/_static/` (producing HTML and the `help.json` bundle used by each app's
 private repository is read: the -legacy repositories are private, and their manuals are no longer
 published. `tokens.css` is generated from paperboat-ui (checked out beside this repository): run
 `python3 docs/gen_tokens.py` when its tokens change (`--check` says whether they did).
+
+## Docs written to the design
+
+The docs design (one skeleton per app: Getting started, Tutorials, Guides, Concepts, Reference, With other apps, Release
+notes) is built by the same `docs/site/` with three Sphinx extensions:
+
+- `.. pb-reference:: keys|commands|settings|messages` (`pbref.py`) renders a reference from the app's committed
+  `docs/export/<kind>.json` (paperboat-ui's `docs/export.md`): a table of the app's own keys, Ctrl K commands or
+  settings, or one section per message, its title as the app shows it as the heading, then what it means and what to
+  do. What every app shares (`"from": "kit"`, a setting's `"app": "all"`) is the platform's: the page says so in a
+  line, linking the platform's page when its docs have one (`reference/<page>.rst`, or the user manual's `shortcuts`
+  and `settings` meanwhile).
+- `.. help-id:: <id>` right after a section's title says that section documents the help id (pb-reference gives each
+  message its own). The build writes `help/<id>.html`, a redirect to the section, which the app's F1 and Learn more
+  open, and adds `help_ids` to `help.json`. It fails, with `-W` or without, when an id in `export/help-ids.json` has
+  no section or a section names one that isn't there; a `kit.msg.*` id is the platform's, allowed missing with a
+  warning, and its redirect goes to the platform's Messages page (this site's until there is one).
+- `pbcheck.py`: no key written with `+` (`Ctrl+K`: keys are `:kbd:` with spaces), no `▸` in a menu path (`›`), and
+  every screenshot in `_static/shots/` shown, light and dark both (`<app>-<page>-<what>-light.webp` and `-dark.webp`,
+  `:class: only-light` and `only-dark`), and present.
+
+- `` :pb:`the trash <paperboat/reference/interface#trash>` `` (`pbxref.py`) links another section of the docs
+  (`paperboat`, `malachite`, `julix`, `articula`, `simplicial`, `develop`): `/docs/<section>/<version>/<page>.html#<anchor>`,
+  the version being built (`v0.4.0` is `0.4.0`), else `next`; into the section being built, relatively. With no text of its own it reads as the target's titles (`Interface, The bar`) when the build has it, else as
+  its path in words (`Paperboat: Interface, The bar`). A target the
+  build doesn't have (a page or anchor of its own section, or any other section's page) still links, and is listed at
+  the end of the build as a warning that never fails it, even with `-W`; `--check-links` lists such links as warnings.
+
+Docs are on the design when they have `export/help-ids.json` and mark a section with `help-id` (or render the
+messages); others build as before, without the checks. Those versions are published at `/docs/<app>/…` as well
+(`/docs/<app>/next/` from `main`, with the Unreleased banner linking today's docs), and `/apps/<app>/` stays as it is.
+An app's CI can run the same build on its own docs, which fails on the same problems:
+
+```sh
+python3 docs/site/build.py docs out --name apps/julix --title Julix --version next --unreleased -
+```
+
+Every docs page has the docs' top bar: Paperboat, Malachite, Julix, Articula, Simplicial and Develop, each to its docs
+(one with none is left out), the version picker, and one search over the whole site (`docs/_static/pbsearch.js`,
+over `/_hub/search.json`, which `build.py` writes from every site's `help.json`). After a build,
+`python3 build.py --check-links _site` checks every link between the built pages and its `#anchor`: one broken on a
+page on the design fails (the pages workflow: on a PR or a push to dev; a deploy only warns), one elsewhere warns.
 
 ## Content that waits for a release
 

@@ -1,0 +1,11 @@
+{#- A build of an app's main (/docs/<app>/next/): every page says it is unreleased, and where the released docs are.
+    Shibuya's announcement (its height keeps the top bar under it); it can't be closed. -#}
+{%- if pb_unreleased -%}
+<div class="announcement pb-unreleased" role="note">
+  <div class="announcement-inner">
+    <p><b>Unreleased.</b> These docs follow {{ pb_lockup_name }}'s main branch, ahead of its next release.
+    {%- if pb_unreleased != "-" %} <a href="{{ pb_unreleased }}">The released {{ pb_lockup_name }}'s docs</a>{% endif %}</p>
+  </div>
+  <button class="announcement-close" hidden aria-hidden="true" tabindex="-1"></button>
+</div>
+{%- endif -%}
