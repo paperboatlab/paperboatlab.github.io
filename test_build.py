@@ -180,8 +180,8 @@ class BuildVersioningTests(unittest.TestCase):
             self.assertTrue((out / "apps/julix/index.html").exists())
             self.assertEqual(next(s for s in sites_json if s["site"] == "apps/julix")["kind"], "app")
             self.assertIn("paperboat app open", (out / "docs/index.html").read_text())
-            # A registered app with a page gets it at /<app>/, linking its manual.
-            self.assertIn('href="/apps/julix/"', (out / "julix/index.html").read_text())
+            # A registered app with a page gets it at /<app>/, linking its manual's Getting started.
+            self.assertIn('href="/apps/julix/getting_started.html"', (out / "julix/index.html").read_text())
             self.assertTrue((out / "julix/tile.png").exists())
             self.assertIn("An engineering environment", (out / "index.html").read_text())
 
@@ -221,6 +221,30 @@ class BuildVersioningTests(unittest.TestCase):
             self.assertFalse((out / "apps/demo-app/v0.1.0/.cached-marker").exists())
 
 
+class OpensOnGettingStarted(unittest.TestCase):
+    def test_an_apps_docs_open_on_getting_started(self) -> None:
+        """An app's index.html is a redirect to its Getting started, and the lockup and Previous never lead back
+        to the index; any other site keeps its index."""
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "docs"
+            src.mkdir()
+            (src / "index.rst").write_text("Demo\n====\n\n.. toctree::\n   :hidden:\n\n   getting_started\n   more\n")
+            (src / "getting_started.rst").write_text("Getting started\n===============\n\nFirst.\n")
+            (src / "more.rst").write_text("More\n====\n\nSecond.\n")
+            for name, redirects in (("apps/demo", True), ("toolkits/demo", False)):
+                out = Path(tmp) / name
+                rc = subprocess.run([sys.executable, str(build.DOCS / "site/build.py"), str(src), str(out), "--name", name],
+                                    capture_output=True, text=True)
+                self.assertEqual(rc.returncode, 0, rc.stderr)
+                index = (out / "index.html").read_text()
+                self.assertEqual('<meta http-equiv="refresh" content="0; url=getting_started.html">' in index, redirects, name)
+                if redirects:
+                    start = (out / "getting_started.html").read_text()
+                    self.assertNotIn("navigation-prev", start)
+                    self.assertIn('href="getting_started.html"', (out / "more.html").read_text())   # the lockup
+                    self.assertIn("more.html", start)   # the sidebar, from the hidden toctree
+
+
 class AppPages(unittest.TestCase):
     def test_every_page_renders_and_links_its_manual(self) -> None:
         for content in sorted(build.PAGES.glob("*.toml")):
@@ -228,7 +252,8 @@ class AppPages(unittest.TestCase):
             page = build.app_page(app)
             self.assertNotIn("{{", page, app)
             self.assertIn(f'data-app="{app}"', page)
-            self.assertIn(f'href="/apps/{app}/"', page)
+            self.assertIn(f'href="/apps/{app}/getting_started.html"', page)
+            self.assertNotIn(f'href="/apps/{app}/"', page, app)   # the Docs links open Getting started, not a contents page
             self.assertTrue((build.PAGES / app / "tile.png").exists(), app)
             c = tomllib.loads(content.read_text())
             for f in c["feature"] + c.get("together", []) + [c.get("connect", {})]:   # each shot has its pictures

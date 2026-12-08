@@ -51,7 +51,9 @@ html.light, html.dark {
 }
 
 body { font-family: var(--font-sans); }
-h1, h2, h3, .yue h1, .yue h2, .yue h3 { font-family: var(--font-sans); font-weight: 600; letter-spacing: -0.01em; }
+h1, h2, h3 { font-family: var(--font-sans); font-weight: 600; letter-spacing: -0.01em; }
+/* A page's title and its headings: Funnel Display, the logo's face; the sidebar, the page's contents and the rest stay Schibsted Grotesk */
+.yue h1, .yue h2, .yue h3, .yue h4 { font-family: var(--font-brand); font-weight: 600; letter-spacing: -0.01em; }
 .yue h1 { letter-spacing: -0.02em; }
 code, pre, kbd, samp { font-family: var(--font-mono); }
 
