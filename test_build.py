@@ -404,11 +404,15 @@ class ReleaseGate(unittest.TestCase):
         self.assertIn("<h3>Make your own</h3>", page)
         self.assertIn("paperboat package make mytools", page)
 
-    def test_articula_020(self) -> None:
-        """Articula 0.2.0: focus mode on Ctrl Shift F, and no articula gate left."""
+    def test_articula_030(self) -> None:
+        """Articula 0.3.0: focus mode on Ctrl Shift F, a narrow window with the Variables sheet in the fit (articula#284,
+        #285) over its own shot, and no articula gate left."""
         page = build.app_page("articula")
         self.assertIn("Focus mode (Ctrl Shift F", page)
-        self.assertIn("v0.2.0", page)
+        self.assertIn("v0.3.0", page)
+        self.assertIn("The model keeps at least 420 px", page)
+        self.assertIn("The Variables sheet is in the fit", page)
+        self.assertIn("narrow-light.webp", page)
         self.assertNotIn("articula", build.gated_repos())
 
     def test_malachite_021(self) -> None:
@@ -419,12 +423,23 @@ class ReleaseGate(unittest.TestCase):
         self.assertIn("v0.2.1", page)
         self.assertNotIn("malachite", build.gated_repos())
 
-    def test_julix_020(self) -> None:
-        """Julix 0.2.0: focus mode on Ctrl Shift F, Ctrl Shift Enter runs the script, and no julix gate left."""
+    def test_julix_030(self) -> None:
+        """Julix 0.3.0: focus mode on Ctrl Shift F, Ctrl Shift Enter runs the script; scripts write into the opened
+        folder, examples read-only (julix#158); the Figure panel's Save as SVG or PNG (julix#162), which replaced Export…;
+        a narrow window (julix#164, #165); JulixPlot added from its repository at v0.2.0 with the runtime named
+        (paperboat#432), never by name from the index (paperboat-index#5), and no julix gate left."""
         page = build.app_page("julix")
         self.assertIn("Focus mode (Ctrl Shift F", page)
         self.assertIn("F5 or Ctrl Shift Enter runs the whole script", page)
-        self.assertIn("v0.2.0", page)
+        self.assertIn("v0.3.0", page)
+        self.assertIn("An example opened in place stays read-only", page)
+        self.assertIn("Save key, at the right of its header", page)
+        self.assertNotIn("Export…", page)
+        self.assertIn("The script keeps at least 320 px", page)
+        self.assertIn("paperboat package add julia https://github.com/paperboatlab/JulixPlot.jl@v0.2.0", page)
+        self.assertNotIn("package install julixplot", page)
+        for shot in ("save", "narrow"):
+            self.assertIn(f"{shot}-light.webp", page)
         self.assertNotIn("julix", build.gated_repos())
 
     def test_packages_text_needs_no_release(self) -> None:
