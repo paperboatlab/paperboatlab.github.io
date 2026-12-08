@@ -221,6 +221,46 @@ class BuildVersioningTests(unittest.TestCase):
             self.assertFalse((out / "apps/demo-app/v0.1.0/.cached-marker").exists())
 
 
+class CatalogWithoutAToolkit(unittest.TestCase):
+    """A catalog tool built without an optional toolkit (site.sh on a computer without its dependencies: the opencv
+    toolkit compiles in only with OpenCV's development files) fails that toolkit's site: say why, not a traceback."""
+
+    def test_a_toolkit_the_catalog_tool_lacks_is_named_with_what_it_needs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            engine = t / "paperboat-catalog"
+            engine.write_text('#!/bin/sh\necho "$1: import: no package \\"opencv\\" (known: base, board, control)" >&2\nexit 1\n')
+            engine.chmod(0o755)
+            (t / "docs").mkdir()
+            (t / "docs" / "index.rst").write_text("opencv\n======\n")
+            res = subprocess.run([sys.executable, "docs/site/build.py", str(t / "docs"), str(t / "out"), "--name", "toolkits/opencv",
+                                  "--engine", str(engine), "--package", "opencv"], capture_output=True, text=True,
+                                 cwd=Path(__file__).resolve().parent)
+            self.assertNotEqual(res.returncode, 0)
+            self.assertNotIn("Traceback", res.stderr)
+            self.assertIn('no package "opencv"', res.stderr)
+            self.assertIn("built without the opencv toolkit", res.stderr)
+            self.assertIn("OpenCV", res.stderr)
+            self.assertIn("libopencv-dev", res.stderr)
+            self.assertIn("opencv-devel", res.stderr)
+
+    def test_another_failure_of_the_catalog_tool_is_told_as_it_is(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            engine = t / "paperboat-catalog"
+            engine.write_text('#!/bin/sh\necho "$1: parse error at line 1" >&2\nexit 1\n')
+            engine.chmod(0o755)
+            (t / "docs").mkdir()
+            (t / "docs" / "index.rst").write_text("opencv\n======\n")
+            res = subprocess.run([sys.executable, "docs/site/build.py", str(t / "docs"), str(t / "out"), "--name", "toolkits/opencv",
+                                  "--engine", str(engine), "--package", "opencv"], capture_output=True, text=True,
+                                 cwd=Path(__file__).resolve().parent)
+            self.assertNotEqual(res.returncode, 0)
+            self.assertNotIn("Traceback", res.stderr)
+            self.assertIn("parse error at line 1", res.stderr)
+            self.assertNotIn("built without", res.stderr)
+
+
 class OpensOnGettingStarted(unittest.TestCase):
     def test_an_apps_docs_open_on_getting_started(self) -> None:
         """An app's index.html is a redirect to its Getting started, and the lockup and Previous never lead back
