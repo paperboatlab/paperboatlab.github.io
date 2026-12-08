@@ -1,18 +1,17 @@
-# Articula's page at /articula/ (pages/app.html). Facts from articula at v0.1.1: README, docs/workbench.rst (simulate,
-# re-simulate, plots, a stopped run), docs/export.rst (export and import), src/popover/ComponentDialog.tsx (the component
-# dialog) and src/library/LibraryClass.tsx (Open, Duplicate, Extend); docs/workbench.rst at main
-# (preview tabs, articula#219; undo, articula#222; What a model needs, articula#223; Make a package from these…,
-# articula#224); docs/export.rst at main (Building the module: paperboat module build, articula#200; each path and Start in
-# Simplicial, articula#243).
+# Articula's page at /articula/ (pages/app.html). Facts from articula at v0.2.0: README, docs/getting_started.rst,
+# docs/workbench.rst (focus mode, simulate, re-simulate, plots, a stopped run, preview tabs, undo, a model's needs, Make a
+# package from these…), docs/export.rst (export and import, the equations path, the station module and the FMU path
+# refused, articula#200, #244, #255), src/popover/ComponentDialog.tsx (the component dialog) and
+# src/library/LibraryClass.tsx (Open, Duplicate, Extend).
 label = "Articula"
 line = "Acausal modelling: an OpenModelica editor with a library browser, a diagram, the model's text, a model check, and Simulate with a plot and a variables browser."
 screenshot = ""   # none: the showcased features show the app
-note = "v0.1 runs on Linux x86_64."
+note = "v0.2 runs on Linux x86_64."
 tags = ["Modelica", "OpenModelica"]
 runs = "OpenModelica's omc runs as Paperboat's omc runtime, in a container: nothing to install on the host but Paperboat and the app."
 getting_started = "getting_started.html"
 about = ["You build a physical model from parts, as you would draw its schematic, and simulate it. Modelica connects parts by equations, so you wire a motor to a load without choosing which way each signal flows; OpenModelica's compiler, omc, works out the rest."]
-status = "Where it stands: v0.1.1, from the first stable line (v0.1.0), Linux x86_64 only, rebuilt on the new platform from Squero Studio OM."
+status = "Where it stands: v0.2.0, from the first stable line (v0.1.0), Linux x86_64 only, rebuilt on the new platform from Squero Studio OM."
 
 [[feature]]
 title = "Find parts in the library"
@@ -21,7 +20,7 @@ shot = "library"
 
 [[feature]]
 title = "Wire a diagram, check the model"
-text = "Connect the parts' ports on the canvas, or edit the .mo as text. Every edit goes through omc, so the file stays standard Modelica that OpenModelica reads, and the bar under the diagram counts equations and unknowns as you go. Check (Model › Check) lists omc's messages in the Console."
+text = "Connect the parts' ports on the canvas, or edit the .mo as text. Every edit goes through omc, so the file stays standard Modelica that OpenModelica reads, and the bar under the diagram counts equations and unknowns as you go. Check (Model › Check) lists omc's messages in the Console. Focus mode (Ctrl Shift F, or View › Focus mode) folds both side cards and the Variables sheet away so the model has the window; the same key brings them back as they were."
 shot = "diagram"
 
 [[feature]]
@@ -40,34 +39,23 @@ text = "A Modelica.Mechanics.MultiBody model that has been simulated also shows 
 todo = "pages/articula/3d-light.webp and -dark: the 3d stage playing back the 05 Double pendulum example"
 
 [[feature]]
-until = "articula 0.1.2"   # replaced below: the export builds the station module (articula#200)
 title = "Export to the other apps"
-text = "Model › Export… (Ctrl E) writes the model as a Simplicial station (its parameters become the station's settings) or a linear station, a linear model (A, B, C and D as Julia, Python or Modelica code) for Julix, an FMU (FMI 2.0 or 3.0), the flat model, its equations, or the last run's results as CSV. Each export also shows the same articula export command for a terminal. Import brings parameters in from a .toml or .json, a .csv as a data table, or a gain designed in Julix as a block."
+text = "Model › Export… (Ctrl E) writes the model as a Simplicial station (its parameters become the station's settings) or a linear station, a linear model (A, B, C and D as Julia, Python or Modelica code) for Julix, an FMU (FMI 2.0 or 3.0), the flat model, its equations, or the last run's results as CSV. The equations path, which a station is built on, takes torn sets, linear and nonlinear, initial equations, relations and when-clauses as events, external C functions and the MSL's tables. A Station or Linear station export builds the station's module (station.wasm) with paperboat module build, in Paperboat's build image, and packs it: that needs podman or docker, which omc uses already, and no CMake or compiler on the computer. When the module can't be built, the export fails, says why in Paperboat's words, and writes no .pst. A model the equations path can't take yet goes to an FMU, which is native code a module can't load, so the export refuses it as a station and says why; Start in Simplicial still runs it on this computer, with CMake and a C++ compiler. Each export also shows the same articula export command for a terminal. Import brings parameters in from a .toml or .json, a .csv as a data table, or a gain designed in Julix as a block."
 todo = "pages/articula/export-light.webp and -dark: the Export dialog (Ctrl E), its kinds down the left with Station chosen, Where and In a terminal on the right"
 
 [[feature]]
-since = "articula 0.1.2"   # the export builds the station module with paperboat module build (articula#200), on main after v0.1.1
-title = "Export to the other apps"
-text = "Model › Export… (Ctrl E) writes the model as a Simplicial station (its parameters become the station's settings) or a linear station, a linear model (A, B, C and D as Julia, Python or Modelica code) for Julix, an FMU (FMI 2.0 or 3.0), the flat model, its equations, or the last run's results as CSV. A Station or Linear station export builds the station's module (station.wasm) with paperboat module build, in Paperboat's build image, and packs it. From the equations, the path a model without events takes, that needs podman or docker, which omc uses already, and no CMake or compiler on the computer. A station on the FMU path loads the FMU's binary at run time, which a module can't do, so its module isn't built, and that path reads the FMU with cmake, so it needs CMake here; Start in Simplicial compiles the station on this computer, with CMake and a C++ compiler. When the module can't be built, the export's notes say why in Paperboat's words; Simplicial 0.2.1 or newer then refuses the station, and an older one writes the .pst without a module. Each export also shows the same articula export command for a terminal. Import brings parameters in from a .toml or .json, a .csv as a data table, or a gain designed in Julix as a block."
-todo = "pages/articula/export-light.webp and -dark: the Export dialog (Ctrl E), its kinds down the left with Station chosen, Where and In a terminal on the right"
-
-[[feature]]
-since = "articula 0.1.2"   # preview tabs (articula#219), on main after v0.1.1
 title = "Look at a model without keeping it"
 text = "A model you only look at opens in one preview tab, its name in italic: a click in Files, a file picked in Ctrl K, Open (read-only) on a library class, a stopped run's line. The next one takes its place. Editing it, running it, a double click, Pin or Keep open (also in Ctrl K) keeps it, and kept library classes stand side by side. Kept tabs stay until you close them. Settings › Editor › Preview tabs turns it off."
 
 [[feature]]
-since = "articula 0.1.2"   # undo history (articula#218, #220, #222), on main after v0.1.1
 title = "Undo in the text and in Files"
 text = "Each file's text keeps its own undo while another model shows, and a change made on disk comes in as one step that Ctrl Z takes back. A class or package you delete goes to the trash, with no question. In Files, Move to trash, a class rename and a class dragged to another package are steps: Ctrl Z and Ctrl Shift Z in the tree, and Edit › Undo names the step (\"Undo rename of Tank\"). The disk is checked first; when something is in the way it says why and changes nothing. ⋯ › Trash lists what went to the trash and restores it. The diagram's own undo still starts afresh with each model."
 
 [[feature]]
-since = "articula 0.1.2"   # a model's needs (articula#223), on main after v0.1.1
 title = "A model says what it needs"
 text = "When a .mo opens, the libraries its uses() annotation names are checked, and what you don't have shows in a line at the top of the bay: \"PumpStation.mo uses 2 libraries you don't have\". The model opens either way. Each library has a row with the one install known to fit: Install, Update, or Install all with several; one no index has offers Find in Packages…. The install runs in the background, then the library is loaded into the session and the model is checked again."
 
 [[feature]]
-since = "articula 0.1.2"   # Make a package from these… (articula#224, #227), on main after v0.1.1
 title = "Make a package from your models"
 text = "Choose models in Files with Ctrl or Shift click, then Make a package from these… in their menu (Ctrl K has it too). They become one Modelica library named after the package (my-tools is MyTools); a single model is wrapped in a package.mo. The dialog warns when a package of that name is installed from elsewhere, and Add files… brings in the folder's other .mo files. In a hub it goes in the hub's packages/ and travels with the hub; otherwise in a folder you choose. The files are copied, never moved. Install it for me now loads the library into the session at once, and Save as .pbpkg… makes one file to share."
 
