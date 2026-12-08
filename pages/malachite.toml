@@ -1,8 +1,8 @@
-# Malachite's page at /malachite/ (pages/app.html). Facts from malachite at v0.1.10: README, docs/ (notes, cells, hubs,
-# history, getting_started), client/editor/ (rules.ts, equation.ts, BlockEditor.tsx, grid.tsx, snippet.ts, embed.ts,
-# handles.tsx), client/ (App.tsx: Seal, Edit source; Views.tsx; Diagram.tsx; FlowCard.tsx; Embeds.tsx; Media.tsx);
-# docs/notes.rst at main (Tabs and previews, malachite#212; Undo and redo, malachite#219; New note from a template,
-# malachite#223, #224); docs/hubs.rst at main (a hub's packages and Make a package, malachite#214 to #222).
+# Malachite's page at /malachite/ (pages/app.html). Facts from malachite at v0.2.1: README, docs/ (notes: Tabs and
+# previews, Undo and redo, New note from a template; cells: the run keys; hubs: a hub's packages and Make a package;
+# history; getting_started: focus mode), client/editor/ (rules.ts, equation.ts, BlockEditor.tsx, grid.tsx, snippet.ts,
+# embed.ts, handles.tsx), client/ (App.tsx: Seal, Edit source, focus mode, Run all cells; Views.tsx; Diagram.tsx;
+# FlowCard.tsx; Embeds.tsx; Media.tsx; MakePackage.tsx; HubPackagesSettings.tsx).
 # [[together]] and [connect] from those, articula v0.1.1 docs/export.rst, julix v0.1.7 docs/workbench.rst, simplicial
 # v0.1.5 docs/user_manual.rst, and paperboat v0.2.6 apps.toml (opens) and docs/user/launcher.rst.
 label = "Malachite"
@@ -12,7 +12,7 @@ tags = ["Markdown", "Julia", "Python"]
 runs = "Cells run in Paperboat's Julia and Python runtimes, in containers: nothing to install on the host but Paperboat and the app."
 getting_started = "getting_started.html"
 about = ["Malachite keeps a piece of research in one folder, a hub: the notes, the data, the scripts and models, and the results and plots, linked to each other so the trail from a question to its answer is easy to follow later. On its own it is also a plain Markdown notes app."]
-status = "Where it stands: v0.1.10, from the first stable line (v0.1.0), and the first app on the new platform. Parts of its manual are not written yet."
+status = "Where it stands: v0.2.1, from the first stable line (v0.1.0), and the first app on the new platform. Parts of its manual are not written yet."
 
 [[feature]]
 title = "Link your files together"
@@ -21,7 +21,7 @@ shot = "notes"
 
 [[feature]]
 title = "Write in blocks"
-text = "The note you read is the note you edit. Type / for a block: a heading, a list, a to-do, a quote, a table, a code cell, an equation, a diagram, or a note or file to embed. # , - , [] and > at the start of a line do the same, and [[ picks a file to link. A block's handle drags it, and its menu duplicates it, moves it or turns it into another kind. The file stays plain Markdown: Ctrl K › Edit source shows it."
+text = "The note you read is the note you edit. Type / for a block: a heading, a list, a to-do, a quote, a table, a code cell, an equation, a diagram, or a note or file to embed. # , - , [] and > at the start of a line do the same, and [[ picks a file to link. A block's handle drags it, and its menu duplicates it, moves it or turns it into another kind. The file stays plain Markdown: Ctrl K › Edit source shows it. Focus mode (Ctrl Shift F, or View › Focus mode) folds the files and the links away so the note has the window; the same key brings them back as they were."
 shot = "blocks"
 
 [[feature]]
@@ -55,27 +55,22 @@ text = "A version of the hub is kept a few seconds after its files change. Histo
 shot = "history"
 
 [[feature]]
-since = "malachite 0.1.11"   # preview tabs (malachite#212), on main after v0.1.10
 title = "Look at a note without keeping it"
 text = "A note or file you only look at opens in one preview tab, its name in italic: a click in Files, a search result, a followed link, a backlink, a node of the graph, a row in Views. The next one takes its place, so following links leaves one tab, not one per note. Typing in it, running its cells, a double click, Pin or Keep open (also in Ctrl K) keeps it. Up to twelve kept tabs stay open; the preview doesn't count. Settings › Editor › Preview tabs turns it off."
 
 [[feature]]
-since = "malachite 0.1.11"   # undo history (malachite#208, #209, #219), on main after v0.1.10
 title = "Undo in notes and in Files"
 text = "Each note and file keeps its own undo while you look at others, and a change made on disk (git, another app) comes in as one step that Ctrl Z takes back. In Files, a rename, a move (a drag included), Move to trash and a new note, file or folder are steps too: Ctrl Z and Ctrl Shift Z in the tree, and Edit › Undo names the step (\"Undo move of fit.jl\"). Undo checks the disk first; when something is in the way it says why and changes nothing. Move to trash no longer asks: the trash, from its key at the head of Files, lists what went there and restores it. A drag of a folder of over 100 files still asks first."
 
 [[feature]]
-since = "malachite 0.1.11"   # a hub's packages (malachite#214, #217, #218, #221), on main after v0.1.10
 title = "A hub says what it needs"
 text = "A hub lists the packages it relies on in its settings: from an index, or kept in the hub's own packages/ folder. When it opens, a hub you trust installs its own packages for you; any other hub asks first, naming who made it, and opens either way. What still isn't met shows in a line at the top, a row per package with its install, and Install all. Settings › Hub › Packages shows what the hub wants and what you have, adds a package you have to the hub, takes one off without uninstalling it, and has Trust this hub. Removing a hub from your list offers to remove what only it brought."
 
 [[feature]]
-since = "malachite 0.1.11"   # Make a package (malachite#222), on main after v0.1.10
 title = "Make a package from the hub's files"
 text = "Make a package… in the Note menu, Settings › Hub › Packages or Ctrl K, or Make a package from these… in the menu of a file, a folder or a tab, makes one from the hub's files: notes become Malachite templates, .pss files Simplicial subsystems, .jl files a Julia package. A file nothing takes is greyed, and the dialog warns when a package of that name is installed already. It goes in the hub's packages/ and its settings, so everyone who opens the hub is offered it, or in a folder you pick, and is installed for you. The files are copied, never moved. Save as .pbpkg… makes one file to share."
 
 [[feature]]
-since = "malachite 0.1.11"   # New note from a template (malachite#220, #223) and its split key (#224), on main after v0.1.10
 title = "New note from a template"
 text = "New note still makes a blank note; its caret (▾) has Blank note and From a template…, as do the Note menu and Ctrl K. The templates are notes that packages brought, the same in every hub, listed by package with a look at how each starts. The new note goes where New note puts it, with the template's properties and body, its own id, time and author, and the template's first heading as its title. With no templates installed, the item is greyed and says that Make a package from these… makes some."
 
@@ -93,7 +88,7 @@ text = "Seal freezes a note's text and records its hash, so a result stays as it
 
 [[feature]]
 title = "One session per language"
-text = "Julia and Python cells run in Paperboat's runtimes, one session per language that every note in the hub shares."
+text = "Julia and Python cells run in Paperboat's runtimes, one session per language that every note in the hub shares. Ctrl Enter runs the cell the cursor is in; Ctrl Shift Enter (Note › Run all cells) runs every cell of the note, from the top."
 
 [[feature]]
 title = "Cloud hubs"

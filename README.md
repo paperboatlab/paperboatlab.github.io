@@ -51,11 +51,11 @@ once it is released. `build.py` reads paperboat's latest release (`repos/paperbo
 
 The packages text of P5 to P7 (the user scope, the Launcher's Packages page, Make a package…) waited on `0.2.9`, and
 shows plainly since paperboat's v0.3.1 (v0.3.0 was never published); its gates and the text it replaced are gone.
-Preview tabs (julix#120, malachite#212) and undo history (julix#121, malachite#208 and #209) are gated on
-`julix 0.1.8` and `malachite 0.1.11`: each app's first release after v0.1.7 and v0.1.10. So are P7's file needs and
-Make a package from these… (julix#125, malachite#214 to #222) and Malachite's New note from a template (malachite#223
-and #224). Articula's (articula#218 to #227) are in its v0.2.0 and show plainly; its gates (`articula 0.1.2`) and the
-text they replaced are gone. Simplicial's Make a package from these… (simplicial#337, #339 and #342) is gated on
+Preview tabs (julix#120) and undo history (julix#121) are gated on `julix 0.1.8`, Julix's first release after v0.1.7.
+So is P7's Make a package from these… (julix#125). Articula's (articula#218 to #227) are in its v0.2.0, and
+Malachite's (malachite#208 to #224: preview tabs, undo, a hub's needs, Make a package, New note from a template) in its
+v0.2.1 (its v0.2.0 tag published nothing); both show plainly, and their gates (`articula 0.1.2`, `malachite 0.1.11`)
+and the text they replaced are gone. Simplicial's Make a package from these… (simplicial#337, #339 and #342) is gated on
 `simplicial 0.2.1`, its first release after v0.2.0;
 a `.pss`'s needs were in 0.2.0.
 
