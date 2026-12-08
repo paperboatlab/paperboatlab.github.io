@@ -525,6 +525,22 @@ class DocsDesign(unittest.TestCase):
             self.assertIn("julix/reference/interface#nowhere (no #nowhere on that page)", res.stderr)
             self.assertIn("julix/guides/missing (no such page)", res.stderr)
             self.assertNotIn("#figure (no", res.stderr)
+            # with no text of its own: the target's titles when the build has it, the path in words otherwise
+            files["getting-started.rst"] = ("Getting started\n===============\n\n:pb:`julix/reference/interface#figure`, "
+                                            ":pb:`julix/reference/interface`, :pb:`julix/reference/interface#interface`, "
+                                            ":pb:`paperboat/reference/interface#the-bar`, :pb:`malachite/guides/keep-a-hub-in-the-cloud`, "
+                                            ":pb:`julix/guides/run-a-script#the-console`.\n")
+            res = build_docs(files, Path(tmp) / "auto", name="apps/julix")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            text = (Path(tmp) / "auto/getting-started.html").read_text()
+            self.assertIn('href="reference/interface.html#figure">Interface, Figure</a>', text)
+            self.assertIn('href="reference/interface.html">Interface</a>', text)
+            self.assertIn('href="reference/interface.html#interface">Interface</a>', text)
+            self.assertIn('reference/interface.html#the-bar">Paperboat: Interface, The bar</a>', text)
+            self.assertIn('keep-a-hub-in-the-cloud.html">Malachite: Keep a hub in the cloud</a>', text)
+            self.assertIn('run-a-script.html#the-console">Julix: Run a script, The console</a>', text)
+            self.assertNotIn(">julix/", text)
+            self.assertNotIn(">paperboat/", text)
             files["getting-started.rst"] = "Getting started\n===============\n\n:pb:`nowhere/page`\n"
             self.assertNotEqual(build_docs(files, Path(tmp) / "bad", name="apps/julix").returncode, 0)   # not a section: an error
 

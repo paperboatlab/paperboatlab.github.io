@@ -51,7 +51,8 @@ notes) is built by the same `docs/site/` with three Sphinx extensions:
 
 - `` :pb:`the trash <paperboat/reference/interface#trash>` `` (`pbxref.py`) links another section of the docs
   (`paperboat`, `malachite`, `julix`, `articula`, `simplicial`, `develop`): `/docs/<section>/<version>/<page>.html#<anchor>`,
-  the version being built (`v0.4.0` is `0.4.0`), else `next`; into the section being built, relatively. A target the
+  the version being built (`v0.4.0` is `0.4.0`), else `next`; into the section being built, relatively. With no text of its own it reads as the target's titles (`Interface, The bar`) when the build has it, else as
+  its path in words (`Paperboat: Interface, The bar`). A target the
   build doesn't have (a page or anchor of its own section, or any other section's page) still links, and is listed at
   the end of the build as a warning that never fails it, even with `-W`; `--check-links` lists such links as warnings.
 
