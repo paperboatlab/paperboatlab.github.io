@@ -32,7 +32,7 @@ author = "Paperboat"
 release = os.environ.get("PB_VERSION", "")
 version = release
 
-extensions = ["helpjson"]  # help.json, the apps' Help bundle
+extensions = ["helpjson", "pbstart"]  # help.json, the apps' Help bundle; an app's docs open on Getting started
 pb_site = SITE
 exclude_patterns = ["_build"]
 templates_path = [str(HERE / "_templates")]

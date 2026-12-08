@@ -444,7 +444,7 @@ def card(s: dict) -> str:
     esc = html.escape
     app = s["site"].removeprefix("apps/")
     app = app if s["site"].startswith("apps/") and app in REBRAND_APPS else ""
-    href = f"{s['site']}/" if s.get("status") in ("ok", "stale") else s["repo"]
+    href = f"{s['site']}/{s.get('start', '')}" if s.get("status") in ("ok", "stale") else s["repo"]
     status = {
         "ok": "",
         "stale": '<span class="warn">build failed · last good shown</span>',
@@ -778,6 +778,8 @@ def main() -> int:
                 if (root_dest / "help.json").exists():
                     s["help"] = f"{s['site']}/help.json"
                     s["blocks_count"] = len(list((root_dest / "blocks").glob("**/*.html"))) - 1 if (root_dest / "blocks").exists() else 0
+                if s["site"].startswith("apps/") and (root_dest / "getting_started.html").exists():
+                    s["start"] = "getting_started.html"   # an app's docs open on its Getting started (docs/site/pbstart.py)
             else:
                 print(f"{s['site']:32} readme")
         s["versions"] = built_versions
@@ -809,7 +811,7 @@ def main() -> int:
     shutil.copy(static_root / "tokens.css", args.out / "_hub/tokens.css")   # generated from paperboat-ui
     if (static_root / "tiles").exists():
         shutil.copytree(static_root / "tiles", args.out / "_hub/tiles")
-    # Each app's page at /<app>/ (the landing's cards open it; its Docs link opens /apps/<app>/), and /download/,
+    # Each app's page at /<app>/ (the landing's cards open it; its Docs links open /apps/<app>/getting_started.html), and /download/,
     # as of the newest releases the pages wait for (paperboat's, and an app's own); platform-release.json says which,
     # for the workflow's hourly release check: "tag" is paperboat's, "releases" every one read.
     release = {repo: latest_release(repo) for repo in sorted(gated_repos())}
