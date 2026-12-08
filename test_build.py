@@ -310,7 +310,7 @@ class ReleaseGate(unittest.TestCase):
         text = "A<!-- since julix 0.1.8 -->new<!-- /since --><!-- until julix 0.1.8 -->old<!-- /until -->Z"
         self.assertEqual(build.gate_html(text, {"julix": "v0.1.7"}), "AoldZ")
         self.assertEqual(build.gate_html(text, {"julix": "v0.1.8"}), "AnewZ")
-        self.assertTrue({"paperboat", "julix"} <= build.gated_repos())
+        self.assertTrue({"paperboat", "simplicial"} <= build.gated_repos())
 
     def test_an_apps_release_read_and_its_fallback(self) -> None:
         from unittest import mock
@@ -325,34 +325,28 @@ class ReleaseGate(unittest.TestCase):
             self.assertIsNone(build.latest_release("malachite"))
         self.assertEqual(seen, ["https://api.github.com/repos/paperboatlab/malachite/releases/latest"])
 
-    def test_preview_tabs_before_and_after_each_apps_release(self) -> None:
-        """Preview tabs (julix#120) show from Julix's first release after v0.1.7; until then, and when the release can't
-        be read, the page is as today. Articula's (articula#219) are in its 0.2.0, Malachite's (malachite#212) in its 0.2.1."""
-        for app, before, after in (("julix", "v0.1.7", "v0.1.8"),):
-            old = build.app_page(app, {"paperboat": "v0.2.8", app: before})
-            self.assertEqual(old, build.app_page(app, "v0.2.8"), app)
-            self.assertEqual(build.app_page(app), build.app_page(app, {app: None}), app)
-            self.assertNotIn("preview tab", old, app)
-            new = build.app_page(app, {"paperboat": "v0.2.8", app: after})
-            self.assertIn("one preview tab", new, app)
-            self.assertIn("Settings › Editor › Preview tabs", new, app)
-            self.assertNotIn("one preview tab", build.app_page(app, {"paperboat": "v0.2.8", "malachite": "v9.9.9"}), app)
-        self.assertIn("a debug stop", build.app_page("julix", {"julix": "v0.1.8"}))
+    def test_preview_tabs_in_each_apps_release(self) -> None:
+        """Preview tabs are in Julix's 0.2.0 (julix#120), Malachite's 0.2.1 (malachite#212) and Articula's 0.2.0
+        (articula#219): each page shows them with no release known, with only what that app does."""
+        for app in ("julix", "malachite"):
+            page = build.app_page(app)
+            self.assertIn("one preview tab", page, app)
+            self.assertIn("Settings › Editor › Preview tabs", page, app)
+            self.assertEqual(page, build.app_page(app, {app: None}), app)
+        self.assertIn("a debug stop", build.app_page("julix"))
         self.assertIn("a node of the graph", build.app_page("malachite"))
         articula = build.app_page("articula")
         self.assertIn("one preview tab", articula)
         self.assertNotIn("backlink", articula)
         self.assertNotIn("twelve", articula)                                    # Articula sets no cap
 
-    def test_undo_history_before_and_after_each_apps_release(self) -> None:
-        """Undo history (julix#121) shows from Julix's next release, with only what it does. Malachite's
-        (malachite#208/#209) is in its 0.2.1; Articula's (articula#218/#220) in its 0.2.0: its Files undo has no new or
-        Duplicate steps and no 100-file question."""
-        for app, before, after, title in (("julix", "v0.1.7", "v0.1.8", "Undo in scripts and in Files"),):
-            self.assertNotIn(title, build.app_page(app, {app: before}), app)
-            self.assertNotIn(title, build.app_page(app), app)
-            self.assertIn(f"<h3>{title}</h3>", build.app_page(app, {app: after}), app)
-        julix = build.app_page("julix", {"julix": "v0.1.8"})
+    def test_undo_history_in_each_apps_release(self) -> None:
+        """Undo history is in Julix's 0.2.0 (julix#121), Malachite's 0.2.1 (malachite#208/#209) and Articula's 0.2.0
+        (articula#218/#220), each with only what it does: Articula's Files undo has no new or Duplicate steps and no
+        100-file question."""
+        for app, title in (("julix", "Undo in scripts and in Files"), ("malachite", "Undo in notes and in Files")):
+            self.assertIn(f"<h3>{title}</h3>", build.app_page(app), app)
+        julix = build.app_page("julix")
         self.assertIn("Duplicate and Move to trash are steps", julix)
         malachite = build.app_page("malachite")
         self.assertIn("its key at the head of Files", malachite)
@@ -365,15 +359,15 @@ class ReleaseGate(unittest.TestCase):
 
     def test_needs_and_make_a_package_before_and_after_each_apps_release(self) -> None:
         """P7 (paperboat#259): a file's needs and Make a package show from each app's next release, with only what that
-        app does: Julix shows no needs of its own. Articula's are in its 0.2.0, with Add files… and the name-taken warning
-        (articula#227)."""
+        app does: Julix shows no needs of its own. Articula's and Julix's are in their 0.2.0, with Add files… and the
+        name-taken warning (articula#227, julix#129)."""
         for title in ("A model says what it needs", "Make a package from your models"):
             self.assertIn(f"<h3>{title}</h3>", build.app_page("articula"))
         for title in ("A hub says what it needs", "Make a package from the hub's files", "New note from a template"):
             self.assertIn(f"<h3>{html.escape(title)}</h3>", build.app_page("malachite"))
+        self.assertIn("<h3>Make a package from your scripts</h3>", build.app_page("julix"))
         for app, before, after, titles in (
-                ("julix", "v0.1.7", "v0.1.8", ("Make a package from your scripts",)),
-                ("simplicial", "v0.2.0", "v0.2.1", ("Make a package from your subsystems",))):
+                ("simplicial", "v0.2.0", "v0.2.1", ("Make a package from your subsystems",)),):
             for title in map(html.escape, titles):
                 self.assertNotIn(title, build.app_page(app, {app: before}), app)
                 self.assertNotIn(title, build.app_page(app), app)
@@ -382,7 +376,7 @@ class ReleaseGate(unittest.TestCase):
         articula = articula.split("</p>", 1)[0]
         self.assertIn("Add files", articula)
         self.assertIn("installed from elsewhere", articula)
-        self.assertNotIn("needs", build.app_page("julix", {"julix": "v0.1.8"}).split("Make a package from your scripts", 1)[1]
+        self.assertNotIn("needs", build.app_page("julix").split("Make a package from your scripts", 1)[1]
                          .split("</p>", 1)[0])
         self.assertIn("A subsystem file says what it needs", build.app_page("simplicial", {"simplicial": "v0.2.0"}))
         self.assertIn("Blank note and From a template…", build.app_page("malachite"))
@@ -404,6 +398,14 @@ class ReleaseGate(unittest.TestCase):
         self.assertIn("Ctrl Shift Enter (Note › Run all cells)", page)
         self.assertIn("v0.2.1", page)
         self.assertNotIn("malachite", build.gated_repos())
+
+    def test_julix_020(self) -> None:
+        """Julix 0.2.0: focus mode on Ctrl Shift F, Ctrl Shift Enter runs the script, and no julix gate left."""
+        page = build.app_page("julix")
+        self.assertIn("Focus mode (Ctrl Shift F", page)
+        self.assertIn("F5 or Ctrl Shift Enter runs the whole script", page)
+        self.assertIn("v0.2.0", page)
+        self.assertNotIn("julix", build.gated_repos())
 
     def test_packages_text_needs_no_release(self) -> None:
         """P5 to P7 are out (paperboat v0.3.1): the packages text shows with no release known, and the text it
