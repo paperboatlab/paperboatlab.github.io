@@ -49,6 +49,12 @@ notes) is built by the same `docs/site/` with three Sphinx extensions:
   every screenshot in `_static/shots/` shown, light and dark both (`<app>-<page>-<what>-light.webp` and `-dark.webp`,
   `:class: only-light` and `only-dark`), and present.
 
+- `` :pb:`the trash <paperboat/reference/interface#trash>` `` (`pbxref.py`) links another section of the docs
+  (`paperboat`, `malachite`, `julix`, `articula`, `simplicial`, `develop`): `/docs/<section>/<version>/<page>.html#<anchor>`,
+  the version being built (`v0.4.0` is `0.4.0`), else `next`; into the section being built, relatively. A target the
+  build doesn't have (a page or anchor of its own section, or any other section's page) still links, and is listed at
+  the end of the build as a warning that never fails it, even with `-W`; `--check-links` lists such links as warnings.
+
 Docs are on the design when they have `export/help-ids.json` and mark a section with `help-id` (or render the
 messages); others build as before, without the checks. Those versions are published at `/docs/<app>/…` as well
 (`/docs/<app>/next/` from `main`, with the Unreleased banner linking today's docs), and `/apps/<app>/` stays as it is.

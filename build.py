@@ -511,6 +511,8 @@ def search_index(out: Path, all_sites: list[dict], org_url: str) -> dict:
 LINK_ATTR = re.compile(r'\s(?:href|src)="([^"]*)"')
 ID_ATTR = re.compile(r'\s(?:id|name)="([^"]*)"')
 BASE_TAG = re.compile(r'<base href="([^"]*)"')
+XREF = re.compile(r'<a class="[^"]*\bpb-xref\b[^"]*" href="([^"]*)"')
+XREF_NOTE = " (a :pb: link: a page still to be written)"
 
 
 def check_links(out: Path, org_url: str) -> list[tuple[str, str, str]]:
@@ -528,6 +530,7 @@ def check_links(out: Path, org_url: str) -> list[tuple[str, str, str]]:
         rel_page = page.relative_to(out).as_posix()
         base_tag = BASE_TAG.search(text)
         here = (page.parent / base_tag.group(1)).resolve() if base_tag else page.parent   # <base href> (the hub's)
+        xrefs = {html.unescape(m) for m in XREF.findall(text)}   # :pb: links (docs/site/pbxref.py): never fail
         for link in set(LINK_ATTR.findall(BASE_TAG.sub("", text))):
             link = html.unescape(link)
             if link.startswith(org_url):
@@ -548,10 +551,11 @@ def check_links(out: Path, org_url: str) -> list[tuple[str, str, str]]:
             except ValueError:
                 broken.append((rel_page, link, "leads outside the site"))
                 continue
-            if not target.exists():
-                broken.append((rel_page, link, "no such page"))
-            elif frag and target.suffix == ".html" and not has_id(target, urllib.request.url2pathname(frag)):
-                broken.append((rel_page, link, f"no #{frag} on that page"))
+            why = ("no such page" if not target.exists() else
+                   f"no #{frag} on that page" if frag and target.suffix == ".html" and not has_id(target, urllib.request.url2pathname(frag))
+                   else "")
+            if why:
+                broken.append((rel_page, link, why + (XREF_NOTE if link in xrefs else "")))
     return broken
 
 
@@ -1029,9 +1033,9 @@ def main() -> int:
 
 def links_report(site: Path, org_url: str) -> int:
     """--check-links: a broken link on a page written to the docs design (/docs/<app>/…) fails; one elsewhere (the
-    docs from before it) is a warning, so an old page never holds back the site."""
+    docs from before it), or a :pb: link to a page of another section still to be written, is a warning."""
     broken = check_links(site, org_url)
-    strict = [b for b in broken if b[0].startswith("docs/") and b[0].count("/") >= 3]
+    strict = [b for b in broken if b[0].startswith("docs/") and b[0].count("/") >= 3 and not b[2].endswith(XREF_NOTE)]
     for page, link, why in broken:
         level = "error" if (page, link, why) in strict else "warning"
         print(f"::{level} title=broken link::{page}: {link}: {why}", file=sys.stderr)

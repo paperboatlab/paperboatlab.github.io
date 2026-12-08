@@ -27,8 +27,8 @@ release = os.environ.get("PB_VERSION", "")
 version = release
 
 # help.json, the apps' Help bundle; an app's docs open on Getting started; the reference generated from an app's export
-# and its help ids (pb-reference, help-id); the design's checks (notation, screenshots)
-extensions = ["helpjson", "pbstart", "pbref", "pbcheck"]
+# and its help ids (pb-reference, help-id); the design's checks (notation, screenshots); :pb: links between sections
+extensions = ["helpjson", "pbstart", "pbref", "pbcheck", "pbxref"]
 pb_site = SITE
 exclude_patterns = ["_build"]
 templates_path = [str(HERE / "_templates")]

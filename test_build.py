@@ -333,12 +333,12 @@ def design_docs(app: str = "demo", interface: str = "") -> dict[str, str]:
     return files
 
 
-def build_docs(files: dict[str, str], out: Path, *args: str) -> subprocess.CompletedProcess:
+def build_docs(files: dict[str, str], out: Path, *args: str, name: str = "apps/demo") -> subprocess.CompletedProcess:
     src = out.parent / (out.name + "-src")
     for rel, content in files.items():
         (src / rel).parent.mkdir(parents=True, exist_ok=True)
         (src / rel).write_text(content)
-    return subprocess.run([sys.executable, str(build.DOCS / "site/build.py"), str(src), str(out), "--name", "apps/demo",
+    return subprocess.run([sys.executable, str(build.DOCS / "site/build.py"), str(src), str(out), "--name", name,
                            "--title", "Demo", *args], capture_output=True, text=True)
 
 
@@ -498,6 +498,29 @@ class DocsDesign(unittest.TestCase):
             self.assertEqual([n["title"] for n in nav], ["Paperboat", "Julix"])   # no docs, no Develop: left out
             self.assertEqual(nav[1]["url"], "https://example.org/apps/julix/getting-started.html")
 
+    def test_pb_links_between_sections(self) -> None:
+        """:pb: links to /docs/<section>/<version>/; a target this build hasn't is listed, and never fails it (-W)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            files = design_docs("julix")
+            files["getting-started.rst"] = ("Getting started\n===============\n\nSee :pb:`the trash <paperboat/reference/interface#trash>`, "
+                                            ":pb:`julix/reference/interface#julix-panel-figure`, :pb:`the figure <julix/reference/interface#figure>`, "
+                                            ":pb:`julix/reference/interface#nowhere` and :pb:`julix/guides/missing`.\n")
+            for version, folder in (("next", "next"), ("v0.4.0", "0.4.0"), ("dev", "next")):
+                out = Path(tmp) / version
+                res = build_docs(files, out, "--version", version, name="apps/julix")
+                self.assertEqual(res.returncode, 0, res.stderr)
+                text = (out / "getting-started.html").read_text()
+                self.assertIn(f'href="https://paperboatlab.org/docs/paperboat/{folder}/reference/interface.html#trash">the trash</a>', text)
+            self.assertIn('href="reference/interface.html#julix-panel-figure"', text)   # this section's: relative
+            self.assertIn('href="reference/interface.html#figure">the figure</a>', text)
+            self.assertIn("3 :pb: link(s) to targets not in this build", res.stderr)
+            self.assertIn("paperboat/reference/interface#trash (another section's: not in this build)", res.stderr)
+            self.assertIn("julix/reference/interface#nowhere (no #nowhere on that page)", res.stderr)
+            self.assertIn("julix/guides/missing (no such page)", res.stderr)
+            self.assertNotIn("#figure (no", res.stderr)
+            files["getting-started.rst"] = "Getting started\n===============\n\n:pb:`nowhere/page`\n"
+            self.assertNotEqual(build_docs(files, Path(tmp) / "bad", name="apps/julix").returncode, 0)   # not a section: an error
+
 
 class LinkCheck(unittest.TestCase):
     def test_links_and_anchors_between_pages(self) -> None:
@@ -520,6 +543,10 @@ class LinkCheck(unittest.TestCase):
                 ("docs/demo/next/a.html", "https://paperboatlab.org/docs/demo/next/missing.html", "no such page"),
                 ("apps/demo/index.html", "nope.html", "no such page"),
             })
+            # a :pb: link to a page still to be written only warns
+            (site / "docs/demo/next/c.html").write_text('<a class="pb-xref reference external" href="https://paperboatlab.org/docs/paperboat/next/x.html">x</a>')
+            self.assertIn(("docs/demo/next/c.html", "https://paperboatlab.org/docs/paperboat/next/x.html", "no such page" + build.XREF_NOTE),
+                          build.check_links(site, "https://paperboatlab.org/"))
             # a broken link on a design page fails; one on a page from before the design only warns
             self.assertEqual(build.links_report(site, "https://paperboatlab.org/"), 1)
             (site / "docs/demo/next/a.html").write_text('<h2 id="here">Here</h2>')
