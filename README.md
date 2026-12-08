@@ -103,7 +103,10 @@ v0.2.0 tag published nothing). They show plainly, and their gates (`articula 0.1
 and the text they replaced are gone. Julix's and Articula's 0.3.0 (Julix: scripts writing into the opened folder,
 julix#158 with paperboat#430 in paperboat v0.5.0; the Figure panel's Save, julix#162; narrow windows, julix#164 and
 #165; Articula: narrow windows with the Variables sheet in the fit, articula#284 and #285) were released with their
-text, so it went in plainly, with no gate. Simplicial's Make a package from these… (simplicial#337, #339 and #342) is in
+text, so it went in plainly, with no gate. Malachite's 0.3.0 (a narrow window and the bar's icons only, malachite#265 and #266; the stopped-server card,
+#264; keys typed after New note, #270) was released with its text, so it went in plainly. Its cells writing into the
+hub (malachite#263) need paperboatd's `readonly_paths`, which paperboat's main has and v0.5.0 doesn't: that text is
+gated on `0.6.0`, with the read-only text before it. Simplicial's Make a package from these… (simplicial#337, #339 and #342) is in
 its v0.3.0, its first release after v0.2.0 (there was no 0.2.1), and shows plainly; a `.pss`'s needs were in 0.2.0.
 
 A C++ station's module built in Paperboat's build image (`paperboat module build`, paperboat#300 and #381), so a

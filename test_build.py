@@ -894,13 +894,32 @@ class ReleaseGate(unittest.TestCase):
             self.assertNotIn("one on Articula's FMU path", page)
             self.assertNotIn("Simplicial refuses", page)
 
-    def test_malachite_021(self) -> None:
-        """Malachite 0.2.1: focus mode on Ctrl Shift F, the run keys, and no malachite gate left."""
+    def test_malachite_030(self) -> None:
+        """Malachite 0.3.0: a narrow window, the bar's icons only and its Menu key (malachite#265, #266), the
+        stopped-server card with Reload and Close window only (#264), keys typed after New note (#270), Ctrl Shift
+        Enter still Run all cells as in Julix, and no malachite gate left. Cells writing into the hub (#263) need
+        paperboatd's readonly_paths, so that text waits for paperboat 0.6.0; before it, the hub is read-only to cells."""
         page = build.app_page("malachite")
+        self.assertIn("v0.3.0", page)
         self.assertIn("Focus mode (Ctrl Shift F", page)
         self.assertIn("Ctrl Shift Enter (Note › Run all cells)", page)
-        self.assertIn("v0.2.1", page)
+        self.assertIn("The note keeps at least 360 px", page)
+        self.assertIn("one Menu key (Alt or F10)", page)
+        self.assertIn("It offers Reload and, in a Paperboat window, Close window.", page)
+        self.assertIn("goes into the new note&#x27;s title", page)
         self.assertNotIn("malachite", build.gated_repos())
+        before, after = (build.app_page("malachite", {"paperboat": t}) for t in ("v0.5.0", "v0.6.0"))
+        self.assertIn("The sessions see the hub read-only", before)
+        self.assertNotIn("A cell also writes into the hub you opened", before)
+        self.assertIn("A cell also writes into the hub you opened", after)
+        self.assertIn("an example stays read-only", after)
+        self.assertNotIn("The sessions see the hub read-only", after)
+        for t in (before, after):
+            self.assertEqual(t.count("<h3>Cells that read the other apps&#x27; files</h3>"), 1)
+            self.assertIn("a Julix script embedded in it is a run card", t)
+        for shot in ("notes", "blocks", "equations", "results", "cells-articula", "graph", "hub", "history", "chain",
+                     "with-simplicial", "with-julix", "with-articula", "with-launcher"):
+            self.assertIn(f"{shot}-light.webp", page)
 
     def test_julix_030(self) -> None:
         """Julix 0.3.0: focus mode on Ctrl Shift F, Ctrl Shift Enter runs the script; scripts write into the opened

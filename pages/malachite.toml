@@ -1,8 +1,12 @@
-# Malachite's page at /malachite/ (pages/app.html). Facts from malachite at v0.2.1: README, docs/ (notes: Tabs and
-# previews, Undo and redo, New note from a template; cells: the run keys; hubs: a hub's packages and Make a package;
-# history; getting_started: focus mode), client/editor/ (rules.ts, equation.ts, BlockEditor.tsx, grid.tsx, snippet.ts,
-# embed.ts, handles.tsx), client/ (App.tsx: Seal, Edit source, focus mode, Run all cells; Views.tsx; Diagram.tsx;
-# FlowCard.tsx; Embeds.tsx; Media.tsx; MakePackage.tsx; HubPackagesSettings.tsx).
+# Malachite's page at /malachite/ (pages/app.html). Facts from malachite at v0.3.0: README, its release notes, docs/
+# (getting_started: the window, focus mode, a narrow window, the keys; notes: Tabs and previews, Undo and redo, New note
+# from a template, keys typed after New note's Enter, malachite#270; cells: the run keys, where a cell's files go,
+# malachite#263; hubs: a hub's packages and Make a package; history), client/editor/ (rules.ts, equation.ts,
+# BlockEditor.tsx, grid.tsx, snippet.ts, embed.ts, handles.tsx), client/ (App.tsx: Seal, Edit source, focus mode, Run all
+# cells, the bar's useBarFit, malachite#266, the note's 360 px, malachite#265; Views.tsx; Diagram.tsx; FlowCard.tsx;
+# Embeds.tsx; Media.tsx; MakePackage.tsx; HubPackagesSettings.tsx), server/sessions.ts (a writable hub only where
+# paperboatd keeps readonly_paths, paperboat 0.6.0), and the kit it pins (paperboat-ui 59843c4: ServerGone, malachite#264;
+# Funnel Display for the wordmark and note headings).
 # [[together]] and [connect] from those, articula v0.1.1 docs/export.rst, julix v0.1.7 docs/workbench.rst, simplicial
 # v0.1.5 docs/user_manual.rst, and paperboat v0.2.6 apps.toml (opens) and docs/user/launcher.rst.
 label = "Malachite"
@@ -12,7 +16,7 @@ tags = ["Markdown", "Julia", "Python"]
 runs = "Cells run in Paperboat's Julia and Python runtimes, in containers: nothing to install on the host but Paperboat and the app."
 getting_started = "getting_started.html"
 about = ["Malachite keeps a piece of research in one folder, a hub: the notes, the data, the scripts and models, and the results and plots, linked to each other so the trail from a question to its answer is easy to follow later. On its own it is also a plain Markdown notes app."]
-status = "Where it stands: v0.2.1, from the first stable line (v0.1.0), and the first app on the new platform. Parts of its manual are not written yet."
+status = "Where it stands: v0.3.0, from the first stable line (v0.1.0), and the first app on the new platform. Parts of its manual are not written yet."
 
 [[feature]]
 title = "Link your files together"
@@ -25,6 +29,10 @@ text = "The note you read is the note you edit. Type / for a block: a heading, a
 shot = "blocks"
 
 [[feature]]
+title = "A narrow window"
+text = "The note keeps at least 360 px. In a window too narrow for Files and Links beside it, they fold to their slim bars, Links first, the one you opened last kept while it fits. A folded panel opened again lies over the note without squeezing it, and Escape or a click in the note folds it again. Below 860 px the rail's pages and tools move to a bar along the bottom. When the bar's keys don't fit, they show their icons only: the menus become one Menu key (Alt or F10), and a key showing only its icon names itself in a tooltip. Widen the window and the panels come back as you left them."
+
+[[feature]]
 title = "Equations where you write them"
 text = "Pick Equation from / or type $$: the LaTeX goes on top and the equation is drawn under it as you type. Click away and only the equation stays; click it to change it. $ in a sentence writes a formula in the line, in a small field above it."
 shot = "equations"
@@ -35,8 +43,15 @@ text = "A cell in a note runs in the note's folder, so it can read the data file
 shot = "results"
 
 [[feature]]
+until = "0.6.0"
 title = "Cells that read the other apps' files"
-text = "A cell runs in the note's folder, so it reads what the other apps keep in the hub: Articula's exported run.csv or linear model, a Julix script it includes to use the values it works out, a Simplicial flow file, which is JSON. Cells run in the hub's own Julia and Python sessions, apart from Julix's: a cell has what a script sets once it has run that script, not what Julix's session holds. The sessions see the hub read-only, so a cell or a run card reads the hub's files but doesn't change them."
+text = "A note brings together what the other apps make in the hub: a Julix script embedded in it is a run card that runs in the note, in the script's folder as Julix runs it; an Articula model shows the classes it declares and a Simplicial flow its blocks and wires, read-only, each opened in its own app to run. A cell runs in the note's folder, so it reads what those apps keep in the hub: Articula's exported run.csv or linear model, a Julix script it includes to use the values it works out, a Simplicial flow file, which is JSON. Cells run in the hub's own Julia and Python sessions, apart from Julix's: a cell has what a script sets once it has run that script, not what Julix's session holds. The sessions see the hub read-only, so a cell or a run card reads the hub's files but doesn't change them."
+shot = "cells-articula"
+
+[[feature]]
+since = "0.6.0"
+title = "Cells that read the other apps' files"
+text = "A note brings together what the other apps make in the hub: a Julix script embedded in it is a run card that runs in the note, in the script's folder as Julix runs it; an Articula model shows the classes it declares and a Simplicial flow its blocks and wires, read-only, each opened in its own app to run. A cell runs in the note's folder, so it reads what those apps keep in the hub: Articula's exported run.csv or linear model, a Julix script it includes to use the values it works out, a Simplicial flow file, which is JSON. Cells run in the hub's own Julia and Python sessions, apart from Julix's: a cell has what a script sets once it has run that script, not what Julix's session holds. A cell also writes into the hub you opened, beside its note: a figure or a CSV it saves shows in Files at once, and the hub's history keeps it. It never writes the hub's own .malachite folder, and an example stays read-only: copy it to make a hub of your own."
 shot = "cells-articula"
 
 [[feature]]
@@ -72,7 +87,7 @@ text = "Make a package… in the Note menu, Settings › Hub › Packages or Ctr
 
 [[feature]]
 title = "New note from a template"
-text = "New note still makes a blank note; its caret (▾) has Blank note and From a template…, as do the Note menu and Ctrl K. The templates are notes that packages brought, the same in every hub, listed by package with a look at how each starts. The new note goes where New note puts it, with the template's properties and body, its own id, time and author, and the template's first heading as its title. With no templates installed, the item is greyed and says that Make a package from these… makes some."
+text = "New note still makes a blank note, and what you type right after its name's Enter, before the note shows, goes into the new note's title, never into the note you were in. Its caret (▾) has Blank note and From a template…, as do the Note menu and Ctrl K. The templates are notes that packages brought, the same in every hub, listed by package with a look at how each starts. The new note goes where New note puts it, with the template's properties and body, its own id, time and author, and the template's first heading as its title. With no templates installed, the item is greyed and says that Make a package from these… makes some."
 
 [[feature]]
 title = "Diagrams and tables"
@@ -88,7 +103,11 @@ text = "Seal freezes a note's text and records its hash, so a result stays as it
 
 [[feature]]
 title = "One session per language"
-text = "Julia and Python cells run in Paperboat's runtimes, one session per language that every note in the hub shares. Ctrl Enter runs the cell the cursor is in; Ctrl Shift Enter (Note › Run all cells) runs every cell of the note, from the top."
+text = "Julia and Python cells run in Paperboat's runtimes, one session per language that every note in the hub shares. Ctrl Enter runs the cell the caret is in; Ctrl Shift Enter (Note › Run all cells) runs every cell of the note, from the top, as the same keys run a cell and the whole script in Julix."
+
+[[feature]]
+title = "When Malachite stops"
+text = "A window whose Malachite stopped, with nothing or another server answering at its address, says so at once and holds: no key, menu or search runs, so nothing of the hub is shown or sent elsewhere. It offers Reload and, in a Paperboat window, Close window."
 
 [[feature]]
 title = "Cloud hubs"
