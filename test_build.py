@@ -336,7 +336,8 @@ def export(app: str = "demo") -> dict[str, str]:
             {"id": f"{app}.msg.save-failed", "level": "error", "from": "page", "title": "Couldn't save {name}",
              "detail": "{error}", "params": {"name": "the file's name", "error": "why"}, "meaning": "Nothing was written.", "fix": "Save again."},
             {"id": f"{app}.msg.started", "level": "info", "from": "page", "title": "Starting", "meaning": "It starts.", "fix": "Wait."},
-            {"id": f"{app}.msg.preparing", "level": "info", "from": "page", "title": "Starting", "meaning": "It prepares.", "fix": "Wait."},
+            {"id": f"{app}.msg.preparing", "level": "info", "from": "page", "title": "Starting", "meaning": "It prepares.",
+             "fix": "Wait, or set { \"docs\": \"https://example.org/docs/0.4/\" } (see https://example.org/help)."},
             {"id": "kit.msg.copied", "level": "done", "from": "kit", "title": "{what} copied", "meaning": "Copied.", "fix": "Nothing."}]},
         "help-ids": {**head("help-ids"), "ids": [
             {"id": f"{app}.panel.figure", "kind": "panel", "title": "Figure"},
@@ -400,6 +401,11 @@ class DocsDesign(unittest.TestCase):
             self.assertEqual(messages.count("<h2>Starting"), 2)                # the same title twice is two sections
             self.assertNotIn("{what} copied</h2>", messages)                 # the kit's
             self.assertIn("{what} copied", messages)                         # …named in the shared line
+            # an address in a message's text is an example, shown as code, never a link (one to a page that isn't
+            # there failed the site's link check: malachite's docs.urls message)
+            self.assertIn('<code class="docutils literal notranslate"><span class="pre">https://example.org/docs/0.4/</span></code>', messages)
+            self.assertIn('<span class="pre">https://example.org/help</span></code>).', messages)
+            self.assertNotIn('href="https://example.org', messages)
 
     def test_the_shared_line_links_the_platforms_page_when_there_is_one(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
