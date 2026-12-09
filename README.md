@@ -19,7 +19,7 @@ for itself, as a project site would shadow its path here.
 | `/apps/<name>/` | `docs/` in each app's repository: the platform's `apps.toml` (`paperboatlab/paperboat`) |
 | `/docs/<app>/next/` | an app's `main` when its `docs/` is written to the docs design (below), marked unreleased on every page |
 | `/docs/<app>/<version>/` | each release tag on the design (`v0.4.0` at `0.4.0/`, what the app's F1 opens), from the `release` branch for the release it holds |
-| `/docs/<app>/` | leads to the newest release on the design; until there is one, to `/apps/<app>/`, which stays the default |
+| `/docs/<app>/` | leads to the newest release on the design (or with help ids, below); until there is one, to `/apps/<app>/`, which stays the default |
 
 `build.py` reads `toolkits.toml` and `apps.toml` from `paperboat` (the platform's registries), clones the listed
 repositories (and `paperboat` itself, for its own `docs/`), discovers tracked versions directly from git refs (SemVer
@@ -57,7 +57,12 @@ notes) is built by the same `docs/site/` with three Sphinx extensions:
   the end of the build as a warning that never fails it, even with `-W`; `--check-links` lists such links as warnings.
 
 Docs are on the design when they have `export/help-ids.json` and mark a section with `help-id` (or render the
-messages); others build as before, without the checks. Those versions are published at `/docs/<app>/…` as well
+messages); others build as before, without the checks. Docs that export help ids but mark no section yet (an app whose
+F1 already opens `/docs/<app>/<version>/help/<id>.html`, such as Simplicial 0.4.1) are published at `/docs/<app>/…` too,
+from their usual build, with `help/<id>.html` written by `build.py` (`help_redirects`): to a section titled as the id,
+on a user manual page first; else, for a panel, page or dialog, to the user manual page; else to the start page; never
+to a page that is only a contents list. Their links are checked as `/apps/<app>/`'s are, as warnings. Once the docs
+mark their sections, the design's build takes over. Those versions are published at `/docs/<app>/…` as well
 (`/docs/<app>/next/` from `main`, with the Unreleased banner linking today's docs), and `/apps/<app>/` stays as it is.
 An app's CI can run the same build on its own docs, which fails on the same problems:
 
@@ -115,7 +120,11 @@ gate (`0.3.2`) is gone. Simplicial's pack building the module (simplicial#348) i
 text about rebuilding with `scripts/build_station_module.sh` and its `simplicial 0.2.1` gates are gone. Articula's export building it (articula#200, #243), on
 Articula's page and in Malachite's connect steps, is in Articula v0.2.0 and shows plainly. Articula v0.4.0 has no FMU path (articula#291) and converts an
 old FMU-path `.pst` with `articula export --from-pst` (articula#295), released with its text, so it went in plainly. Simplicial
-refusing an FMU-path `.pst` in check, pack and start is on Simplicial's main, not released: no page says it yet.
+refusing a station that runs an FMU in check, pack and start, naming that command (simplicial#401), is in its v0.4.1 (v0.4.0
+was tagged, never published), with Screenshot and annotate, F1, the bar's icons only and faster runs: plainly, no
+simplicial gate. Its Board loading the faces of toolkits a module takes from the build image (simplicial#413) needs
+`paperboat module build` to place them (paperboat#452), which paperboat's main has and v0.5.0 doesn't: that text is
+gated on `0.6.0`, with the installed-toolkit text before it.
 The station host that runs a C++ station from its module (`paperboat-station`, paperboat#301, W4) is in paperboat v0.5.0,
 with the optional toolkits in the build image (paperboat#392), and Simplicial v0.3.0 starts stations with it and needs
 Paperboat 0.5.0: `/download/` and Simplicial's page say so plainly. A station that needs a toolkit the image lacks, or one an
