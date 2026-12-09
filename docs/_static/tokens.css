@@ -438,7 +438,26 @@
   --toast-gap: 10px;                   /* between stacked toasts */
   --toast-rise: 8px;                   /* rises this far as it fades in on --glide */
   --toast-stay: 5s;                    /* a done toast leaves after this; working and failed stay */
-  --z-toast: 150;                      /* above dialogs (100), below the floating search (200) */
+}
+
+/* Layers: what floats over the page, lowest first. A surface fixed to the page, or one that must go over the panels,
+   takes one of these, never a number of its own. A plain number only orders the parts inside one component's own
+   stacking context (a tab over its neighbour, React Flow's nodes in canvas.css). */
+:root {
+  --z-run: 6;                          /* the run dock and the notch, over the main view's content */
+  --z-overlay: 30;                     /* a folded side panel opened over the main view, the hub picker's fly-out, a key's popover */
+  --z-rail-tip: 40;                    /* the rail's tooltip, over a popover beside it */
+  --z-float: 50;                       /* a window or a menu over the page: the Console, a param's hints, a menu */
+  --z-peek: 60;                        /* the runtimes key's peek, over the menus */
+  --z-morph: 90;                       /* the morph's two cards: over panels and popovers, under dialogs */
+  --z-dialog: 100;                     /* a dialog and its scrim */
+  --z-picker: 110;                     /* Screenshot's part picker, over the dialog it came from */
+  --z-context: 120;                    /* a menu at the pointer (Files' right click), its scrim just under it */
+  --z-toast: 150;                      /* above dialogs, below the floating search */
+  --z-select: 160;                     /* a Select's list and a popover lifted to the page (pop-float) */
+  --z-search: 200;                     /* the floating search (Ctrl K) */
+  --z-window-keys: 1000;               /* the window's own keys (minimise, maximise, close), over everything */
+  --z-tip: 1001;                       /* the bar's tooltip, over the window keys */
 }
 
 /* The runtimes key's peek (RuntimesKey.tsx, ui-example.html "Runtimes key") */
