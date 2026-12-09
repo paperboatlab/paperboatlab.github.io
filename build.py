@@ -363,6 +363,8 @@ def sites(
                 "tree": tree,
                 "src": docs if (docs / "index.rst").exists() else None,
                 "design": (docs / "index.rst").exists() and on_design(docs),
+                # F1 without the design: help ids exported, no section marked (help_redirects)
+                "help_ids": (docs / "index.rst").exists() and (docs / "export/help-ids.json").exists(),
             })
         out.append({
             "site": f"apps/{name}",
@@ -464,6 +466,65 @@ def on_design(docs: Path | None) -> bool:
         return False
     marks = re.compile(r"^\s*\.\. (help-id::|pb-reference:: *messages)", re.M)
     return any(marks.search(f.read_text(errors="replace")) for f in docs.rglob("*.rst"))
+
+
+SECTION = re.compile(r'<section id="([^"]+)">\s*<h([1-6])[^>]*>(.*?)</h\2>', re.S)
+
+
+def heading_key(text: str) -> str:
+    """A title as help_redirects compares it: no markup, no (…) aside, no ellipsis, lower case."""
+    text = re.sub(r'<a class="headerlink".*?</a>', "", text, flags=re.S)
+    text = html.unescape(re.sub(r"<[^>]+>", "", text))
+    text = re.sub(r"\([^)]*\)", "", text).replace("…", "").replace("...", "")
+    return re.sub(r"\s+", " ", text).strip(" .:").lower()
+
+
+def help_redirects(src: Path, out: Path, base: str, messages: str = "") -> int:
+    """F1 for docs not yet on the design: an app whose docs export help ids (export/help-ids.json) but mark no section
+    with help-id still gets help/<id>.html, each leading to the best page for its id, so the app's F1 and Learn more
+    land in its docs. The best page: a section titled as the id (its title, or its name in words), on a user manual
+    page first; else, for a panel, page or dialog, the user manual page; else the start page. Never a page that is
+    only a contents list (a toctree page). A kit.msg.* id goes to the platform's Messages page when there is one.
+    help.json gets the map too, as the design's build writes it. Returns the number of redirects written."""
+    ids = json.loads((src / "export/help-ids.json").read_text()).get("ids", [])
+    pages = []
+    for page in sorted(out.rglob("*.html")):
+        rel = page.relative_to(out).as_posix()
+        if rel.split("/")[0] in {"_static", "_sources", "help", "blocks"} or rel in {"genindex.html", "search.html"}:
+            continue
+        rst = src / (rel.removesuffix(".html") + ".rst")
+        if not rst.exists() or ".. toctree::" in rst.read_text(errors="replace"):
+            continue
+        pages.append((rel, SECTION.findall(page.read_text(errors="replace"))))
+    manual = lambda rel: "user" in rel.lower()   # user_manual.html, user/…
+    pages.sort(key=lambda p: not manual(p[0]))
+    start = start_page(out) or next((rel for rel, _ in pages), "index.html")
+    manual_page = next((rel for rel, _ in pages if manual(rel)), "")
+    targets = {}
+    for entry in ids:
+        hid, title, kind = entry["id"], entry.get("title", ""), entry.get("kind", "")
+        keys = {k for k in (heading_key(title), heading_key(hid.rsplit(".", 1)[-1].replace("-", " "))) if k}
+        hit = next(((rel, anchor, level) for rel, sections in pages for anchor, level, text in sections
+                    if heading_key(text) in keys), None)
+        if hit:
+            rel, anchor, level = hit
+            targets[hid] = f"../{rel}" + ("" if level == "1" else f"#{anchor}")
+        elif hid.startswith("kit.") and messages:
+            targets[hid] = messages
+        elif kind in ("panel", "page", "dialog") and manual_page:
+            targets[hid] = f"../{manual_page}"
+        else:
+            targets[hid] = f"../{start}"
+    titles = {e["id"]: e.get("title") or e["id"] for e in ids}
+    (out / "help").mkdir(exist_ok=True)
+    for hid, href in targets.items():
+        (out / "help" / f"{hid}.html").write_text(redirect_page(href, titles[hid]))
+    hj = out / "help.json"
+    if hj.exists():
+        data = json.loads(hj.read_text())
+        data["help_ids"] = {i: h if h.startswith("http") else base + h.removeprefix("../") for i, h in sorted(targets.items())}
+        hj.write_text(json.dumps(data, ensure_ascii=False))
+    return len(targets)
 
 
 def release_name(version: str) -> str:
@@ -775,8 +836,10 @@ def build_design_docs(s: dict, versions: list[dict], out: Path, org_url: str, bu
     default: /docs/<app>/ leads to the newest release on the design, else to /apps/<app>/. Records them in s["docs"];
     returns the number that failed."""
     app = s["site"].removeprefix("apps/")
-    nexts = [v for v in versions if v.get("design") and v["channel"] == "dev"][:1]
-    tags = [v for v in versions if v.get("design") and v.get("tag")]
+    # on the design, or exporting help ids without it (F1's pages: help_redirects)
+    docs = lambda v: v.get("design") or v.get("help_ids")
+    nexts = [v for v in versions if docs(v) and v["channel"] == "dev"][:1]
+    tags = [v for v in versions if docs(v) and v.get("tag")]
     if not nexts and not tags:
         return 0
     root = f"docs/{app}/"
@@ -784,7 +847,7 @@ def build_design_docs(s: dict, versions: list[dict], out: Path, org_url: str, bu
     picker = ([{"version": "next", "url": f"{org_url}{root}next/"}] if nexts else []) + [
         {"version": release_name(v["version"]), "url": f"{org_url}{root}{release_name(v['version'])}/"} for v in tags] + [
         {"version": release_name(v["version"]), "url": f"{org_url}{s['site']}/{v['version']}/"}
-        for v in versions if v.get("tag") and not v.get("design") and v.get("src") is not None]
+        for v in versions if v.get("tag") and not docs(v) and v.get("src") is not None]
     failed = 0
     s["docs"] = []
     for name, v in [("next", n) for n in nexts] + [(release_name(t["version"]), t) for t in tags]:
@@ -793,6 +856,9 @@ def build_design_docs(s: dict, versions: list[dict], out: Path, org_url: str, bu
         ok, log = build_version(s, {**v, "version": name}, dest, builder, engine, f"{org_url}{root}{name}/",
                                 json.dumps(picker), env=env)
         status = "ok"
+        if ok and not v.get("design"):
+            help_redirects(v["src"], dest, f"{org_url}{root}{name}/",
+                           json.loads(os.environ.get("PB_PLATFORM_REF") or "{}").get("messages", ""))
         if not ok:
             failed += 1
             print(f"::error title={root}{name} docs failed::{log}", file=sys.stderr)
@@ -806,6 +872,7 @@ def build_design_docs(s: dict, versions: list[dict], out: Path, org_url: str, bu
         print(f"{root}{name:20} {status}")
         s["docs"].append({"version": name, "channel": "next" if name == "next" else "release", "ref": v["ref"],
                           "commit": v["commit"], "status": status, "url": f"{root}{name}/",
+                          **({} if v.get("design") else {"design": False}),
                           **({"help": f"{root}{name}/help.json"} if (dest / "help.json").exists() else {}),
                           **({"start": start_page(dest)} if dest.exists() else {})})
     released = [d for d in s["docs"] if d["channel"] == "release" and d["status"] != "failed"]
@@ -877,7 +944,7 @@ def main() -> int:
             for v in has_docs
         ] + [  # an app's main on the docs design: its unreleased docs, at /docs/<app>/next/
             {"version": "next", "url": f"{org_url}docs/{s['site'].removeprefix('apps/')}/next/"}
-            for v in [v for v in versions if v.get("design") and v["channel"] == "dev"][:1]
+            for v in [v for v in versions if (v.get("design") or v.get("help_ids")) and v["channel"] == "dev"][:1]
         ]
         versions_json = json.dumps(switcher_items) if switcher_items else ""
 
@@ -1050,7 +1117,11 @@ def links_report(site: Path, org_url: str) -> int:
     """--check-links: a broken link on a page written to the docs design (/docs/<app>/…) fails; one elsewhere (the
     docs from before it), or a :pb: link to a page of another section still to be written, is a warning."""
     broken = check_links(site, org_url)
-    strict = [b for b in broken if b[0].startswith("docs/") and b[0].count("/") >= 3 and not b[2].endswith(XREF_NOTE)]
+    # /docs/<app>/<version>/ built from docs not on the design (help_redirects) are as lenient as /apps/<app>/
+    loose = tuple(d["url"] for e in (json.loads((site / "sites.json").read_text()) if (site / "sites.json").exists() else [])
+                  for d in e.get("docs", []) if d.get("design") is False)
+    strict = [b for b in broken if b[0].startswith("docs/") and b[0].count("/") >= 3 and not b[0].startswith(loose)
+              and not b[2].endswith(XREF_NOTE)]
     for page, link, why in broken:
         level = "error" if (page, link, why) in strict else "warning"
         print(f"::{level} title=broken link::{page}: {link}: {why}", file=sys.stderr)

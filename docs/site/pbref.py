@@ -37,7 +37,7 @@ from sphinx.util.docutils import SphinxDirective
 logger = logging.getLogger(__name__)
 
 KINDS = ("keys", "commands", "settings", "messages")
-HELP_PAGE = "reference/messages"   # where a kit message without a section of its own is sent, on this site
+HELP_PAGES = ("reference/messages", "messages")   # where a kit message without a section of its own is sent, on this site
 
 WHERE = {
     "window": "Anywhere in the window",
@@ -299,8 +299,8 @@ def _write(app, exc):
     out.mkdir(exist_ok=True)
     titles = {k["id"]: k.get("title", k["id"]) for k in known or []}
     targets = {i: f"../{app.builder.get_target_uri(doc)}#{a}" for i, (doc, a, _) in used.items()}
-    msgs = (app.config.pb_platform_ref or {}).get("messages") or (
-        f"../{app.builder.get_target_uri(HELP_PAGE)}" if HELP_PAGE in env.found_docs else "")
+    page = next((p for p in HELP_PAGES if p in env.found_docs), "")
+    msgs = (app.config.pb_platform_ref or {}).get("messages") or (f"../{app.builder.get_target_uri(page)}" if page else "")
     if msgs:
         targets |= {k["id"]: msgs for k in known or [] if k["id"].startswith("kit.") and k["id"] not in used}
     for i, href in sorted(targets.items()):

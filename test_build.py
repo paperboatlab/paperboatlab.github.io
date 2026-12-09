@@ -3,6 +3,7 @@
 
 import html
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -430,6 +431,18 @@ class DocsDesign(unittest.TestCase):
             help_json = json.loads((out / "help.json").read_text())
             self.assertTrue(help_json["help_ids"]["demo.panel.figure"].endswith("reference/interface.html#demo-panel-figure"))
 
+    def test_kit_messages_go_to_a_messages_page_at_the_top_too(self) -> None:
+        """An app whose Messages page is messages.rst, not reference/messages.rst (Simplicial 0.4.1's): a kit message's
+        help id still leads there, so its Learn more doesn't miss."""
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            files = design_docs()
+            files["messages.rst"] = files.pop("reference/messages.rst")
+            files["index.rst"] = files["index.rst"].replace("reference/messages", "messages")
+            res = build_docs(files, out)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertIn('url=../messages.html"', (out / "help/kit.msg.copied.html").read_text())
+
     def test_an_id_without_a_section_fails_the_build(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             for loose in ((), ("--loose",)):   # with or without warnings as errors: the app's CI fails too
@@ -702,6 +715,71 @@ class DesignDocsPaths(unittest.TestCase):
             self.assertEqual(picker.count(f'href="{build.SITE_ORG_URL}docs/demo/0.4.0/"'), 1)
             self.assertNotIn("/release/", picker)
 
+    def test_help_ids_without_the_design_still_reach_the_docs(self) -> None:
+        """A release whose docs export help ids but mark no section (the app's F1 opens /docs/<app>/<version>/help/<id>.html)
+        is published at /docs/<app>/<version>/ from its usual build, each help id leading to the best page for it, and
+        /docs/<app>/ leads to it; once its sections are marked, the design's build takes over."""
+        ids = {"schema": "paperboat-help-ids/1", "app": "demo", "version": "0.4.1", "ids": [
+            {"id": "demo.panel.flow", "kind": "panel", "title": "Flow"},
+            {"id": "demo.dialog.run-settings", "kind": "dialog", "title": "Run settings…"},
+            {"id": "demo.msg.station-refused", "kind": "message", "title": "The station was refused"},
+            {"id": "kit.msg.copied", "kind": "message", "title": "{what} copied"}]}
+        docs = {"docs/index.rst": "Demo\n====\n\n.. toctree::\n   :hidden:\n\n   getting_started\n   user_manual\n",
+                "docs/getting_started.rst": "Getting started\n===============\n\nStart here.\n",
+                "docs/user_manual.rst": "User Manual\n===========\n\nThe window.\n\nFlow\n----\n\nWire blocks.\n",
+                "docs/export/help-ids.json": json.dumps(ids)}
+        with tempfile.TemporaryDirectory() as tmp_str:
+            tmp = Path(tmp_str)
+            work, out = tmp / "work", tmp / "out"
+            remote = tmp / "remotes/demo"
+            init_repo(remote, docs, branch="main")
+            git(remote, "tag", "v0.4.1")
+            init_repo(work / "simplicial", {"toolkits.toml": ""}, branch="dev")
+            init_repo(work / "platform", {"apps.toml": f'[[apps]]\nname = "demo"\nrepo = "{remote}"\n',
+                                          "docs/index.rst": "Paperboat\n=========\n\nThe platform.\n"}, branch="main")
+            old_argv, old_env = sys.argv, dict(__import__("os").environ)
+
+            def run_build() -> None:
+                try:
+                    sys.argv = ["build.py", "--work", str(work), "--out", str(out), "--engine", "unused", "--fetch"]
+                    build.main()
+                    sys.argv = ["build.py", "--work", str(work), "--out", str(out), "--engine", "unused"]
+                    self.assertEqual(build.main(), 0)
+                finally:
+                    sys.argv = old_argv
+                    __import__("os").environ.clear(); __import__("os").environ.update(old_env)
+
+            run_build()
+            rel = out / "docs/demo/0.4.1"
+            self.assertIn("Wire blocks.", (rel / "user_manual.html").read_text())
+            self.assertNotIn("Unreleased.", (rel / "user_manual.html").read_text())
+            self.assertIn("<b>Unreleased.</b>", (out / "docs/demo/next/user_manual.html").read_text())
+            redirect = lambda i, d=rel: re.search(r'url=([^"]+)"', (d / "help" / f"{i}.html").read_text()).group(1)
+            self.assertEqual(redirect("demo.panel.flow"), "../user_manual.html#flow")             # its section
+            self.assertEqual(redirect("demo.dialog.run-settings"), "../user_manual.html")          # the user manual
+            self.assertEqual(redirect("demo.msg.station-refused"), "../getting_started.html")      # the start page
+            self.assertEqual(redirect("kit.msg.copied"), "../getting_started.html")                # never the toctree
+            help_ids = json.loads((rel / "help.json").read_text())["help_ids"]
+            self.assertEqual(help_ids["demo.panel.flow"], f"{build.SITE_ORG_URL}docs/demo/0.4.1/user_manual.html#flow")
+            self.assertIn(f"url={build.SITE_ORG_URL}docs/demo/0.4.1/getting_started.html", (out / "docs/demo/index.html").read_text())
+            entry = next(s for s in json.loads((out / "sites.json").read_text()) if s["site"] == "apps/demo")
+            self.assertEqual([(d["version"], d.get("design")) for d in entry["docs"]], [("next", False), ("0.4.1", False)])
+            # a broken link on these pages only warns, as on /apps/demo/
+            (rel / "broken.html").write_text('<a href="nowhere.html">x</a>')
+            self.assertEqual(build.links_report(out, build.SITE_ORG_URL), 0)
+
+            # main marks its sections: the design's build takes over /docs/demo/next/, strict
+            page = remote / "docs/user_manual.rst"
+            page.write_text(page.read_text().replace("Flow\n----\n", "Flow\n----\n\n.. help-id:: demo.panel.flow\n"))
+            for i in ("demo.dialog.run-settings", "demo.msg.station-refused"):
+                page.write_text(page.read_text() + f"\n{i}\n{'-' * len(i)}\n\n.. help-id:: {i}\n\nText.\n")
+            git(remote, "commit", "-qam", "help ids marked")
+            __import__("shutil").rmtree(work / "demo")   # a fresh clone, as CI's: a clone's own main stays where it was
+            run_build()
+            entry = next(s for s in json.loads((out / "sites.json").read_text()) if s["site"] == "apps/demo")
+            self.assertEqual([(d["version"], d.get("design")) for d in entry["docs"]], [("next", None), ("0.4.1", False)])
+            self.assertIn("#demo-panel-flow", (out / "docs/demo/next/help/demo.panel.flow.html").read_text())
+
 
 
 class AppPages(unittest.TestCase):
@@ -921,6 +999,34 @@ class ReleaseGate(unittest.TestCase):
                      "with-simplicial", "with-julix", "with-articula", "with-launcher"):
             self.assertIn(f"{shot}-light.webp", page)
 
+    def test_simplicial_041(self) -> None:
+        """Simplicial 0.4.1 (0.4.0 was tagged, never published): Screenshot and annotate (Alt S), F1, the bar's icons
+        only down to 560 px, faster runs, a station that runs an FMU refused with articula export --from-pst (#401),
+        and no simplicial gate. Faces from the build image (simplicial#413) need paperboat#452, so that text waits for
+        paperboat 0.6.0; before it, a toolkit's face loads once the toolkit is installed."""
+        page = build.app_page("simplicial")
+        self.assertIn("v0.4.1", page)
+        self.assertNotIn("v0.3.0", page)
+        self.assertIn("Screenshot and annotate… (Alt S)", page)
+        self.assertIn("F1 opens the docs", page)
+        self.assertIn("down to 560 px", page)
+        self.assertIn("articula export --from-pst &lt;file&gt;.pst", page)
+        self.assertNotIn("FMU path, whose FMU is native code", page)
+        self.assertNotIn("simplicial", build.gated_repos())
+        before, after = (build.app_page("simplicial", {"paperboat": t}) for t in ("v0.5.0", "v0.6.0"))
+        self.assertIn("once the toolkit is installed", before)
+        self.assertNotIn("from the build image, also when they arrive", before)
+        self.assertIn("from the build image, also when they arrive", after)
+        for t in (before, after):
+            self.assertEqual(t.count("<h3>Toolkit stations</h3>"), 1)
+        for shot in ("setup", "run", "flow", "toolkit", "annotate"):
+            self.assertIn(f"{shot}-light.webp", page)
+            for theme in ("light", "dark"):
+                self.assertTrue((build.PAGES / "simplicial" / f"{shot}-{theme}.webp").exists())
+        download = build.download_page()
+        self.assertIn("Simplicial 0.4.1 refuses it", download)
+        self.assertNotIn("or one an Articula older than 0.4.0 made on its FMU path, still builds", download)
+
     def test_julix_030(self) -> None:
         """Julix 0.3.0: focus mode on Ctrl Shift F, Ctrl Shift Enter runs the script; scripts write into the opened
         folder, examples read-only (julix#158); the Figure panel's Save as SVG or PNG (julix#162), which replaced Export…;
@@ -1005,7 +1111,6 @@ class ReleaseGate(unittest.TestCase):
         """Paperboat 0.5.0 and Simplicial 0.3.0: the minimum Paperboat, an upgrade restarting an idle daemon, package
         add at a tag (runtime first), and no simplicial gate left."""
         page = build.app_page("simplicial")
-        self.assertIn("v0.3.0", page)
         self.assertIn("needs Paperboat 0.5.0 or newer", page)
         self.assertIn("station ABI 2", page)
         self.assertIn("Ctrl Shift F", page)

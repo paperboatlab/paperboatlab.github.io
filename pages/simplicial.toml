@@ -7,16 +7,19 @@
 # its release notes, docs/stations.rst (stations from their module or natively, toolkit stations, pack, ABI 2, the
 # minimum Paperboat) and user_manual.rst (Make a package from these…, the Subsystems shelf, narrow windows, focus mode,
 # a failed run's reason), with paperboat v0.5.0's paperboat-station and module toolkits; articula v0.4.0
-# docs/export.rst (no FMU path, export --from-pst, articula#291, #295).
+# docs/export.rst (no FMU path, export --from-pst, articula#291, #295); at v0.4.1 (v0.4.0 was tagged, never published):
+# its release notes, docs/user_manual.rst (Screenshots, Alt S), docs/stations.rst (a station that runs an FMU refused,
+# naming articula export --from-pst, #401) and technical_manual.rst (toolkit faces loaded by the page, #409, #413, #431;
+# a picture as a picture, #399), the bar folding to icons only down to 560 px (#392, #423), F1 and help ids (#403).
 label = "Simplicial"
 line = "Visual flow, station and block-diagram simulation: a C++20 engine, stations in C++, Python or Julia, and toolkits of blocks."
 screenshot = ""   # the showcased features show the app
 tags = ["C++", "Python", "Julia"]
 runs = "The engine is C++20; C++ stations run as WebAssembly modules in Paperboat's station host, and Python and Julia stations in Paperboat's runtimes, in containers."
 getting_started = "getting_started.html"
-note = "v0.3 runs on Linux x86_64: Ubuntu 24.04, Fedora 40 or newer. It needs Paperboat 0.5.0 or newer."
+note = "v0.4 runs on Linux x86_64: Ubuntu 24.04, Fedora 40 or newer. It needs Paperboat 0.5.0 or newer."
 about = ["A station is the equipment you simulate; a flow is the process you run on it. Simplicial keeps the two apart, gives you controls and plots for them without any interface to build, and runs them while you watch."]
-status = "Where it stands: v0.3.0, from the first stable line (v0.1.0), Linux x86_64 only, rebuilt on the new platform. Parts of its manual are not written yet."
+status = "Where it stands: v0.4.1, from the first stable line (v0.1.0), Linux x86_64 only, rebuilt on the new platform. Parts of its manual are not written yet."
 
 [[feature]]
 title = "Keep the equipment apart from the process"
@@ -52,7 +55,7 @@ text = "paperboat new demo --python makes a station to start from: the engine ru
 
 [[feature]]
 title = "A faster engine"
-text = "Since 0.2.0, blocks and Models run on arrays of numbers, with nothing looked up by name in a step, and a run's outputs are the same bytes as 0.1.8's. Release QA timed 60 s flows against 0.1.8, the median of 9 runs on one CPU: flows of built-in blocks ran 1.44 to 1.96 times as fast, stations left on Values 1.27 to 1.38 times, and stations moved to NumericBlock and NumericModel 1.47 to 1.67 times. A station that runs an FMU gains about 5 %, since its time is spent inside the FMU, and a short run full of events about 8 %."
+text = "Since 0.2.0, blocks and Models run on arrays of numbers, with nothing looked up by name in a step, and a run's outputs are the same bytes as 0.1.8's. Release QA timed 60 s flows against 0.1.8, the median of 9 runs on one CPU: flows of built-in blocks ran 1.44 to 1.96 times as fast, stations left on Values 1.27 to 1.38 times, and stations moved to NumericBlock and NumericModel 1.47 to 1.67 times. A short run full of events gained about 8 %. Since 0.4.0 a run as fast as it can also sends far fewer progress messages, keeps no names in its samples, works out events once per step, and runs Map range on plain numbers."
 
 [[feature]]
 title = "Blocks and Models on numbers"
@@ -68,11 +71,23 @@ text = "Choose .pss files in Show files with Ctrl or Shift click, then Make a pa
 
 [[feature]]
 title = "C++ stations run from their module"
-text = "paperboat run and open start a C++ station in Paperboat's station host, paperboat-station, from its WebAssembly module (station.wasm): nothing is compiled on the computer, and every number is computed the same way on every machine. A current module starts as it is, with no podman or docker, and so does a .pst, which carries its module; a missing or stale one is built once first, with paperboat module build. Because the runs now come from the module, the last bits of a C++ station's samples can differ from 0.2.0's, once. A station that can't have a module yet starts natively, built with CMake and a C++ compiler as before, and says why: the run notch shows a native chip with the reason, in full under ⋯. That is a station that needs a toolkit the build image lacks, or one an Articula older than 0.4.0 made on its FMU path, whose FMU is native code (articula export --from-pst makes that one over on the equations path). When a run fails, the run notch says why, such as a station that ran out of memory or the block that failed it."
+text = "paperboat run and open start a C++ station in Paperboat's station host, paperboat-station, from its WebAssembly module (station.wasm): nothing is compiled on the computer, and every number is computed the same way on every machine. A current module starts as it is, with no podman or docker, and so does a .pst, which carries its module; a missing or stale one is built once first, with paperboat module build. Because the runs now come from the module, the last bits of a C++ station's samples can differ from 0.2.0's, once. A station that needs a toolkit the build image lacks starts natively, built with CMake and a C++ compiler as before, and says why: the run notch shows a native chip with the reason, in full under ⋯. When a run fails, the run notch says why, such as a station that ran out of memory or the block that failed it."
+
+[[feature]]
+title = "A station that runs an FMU is refused"
+text = "A station that runs an FMU, from Articula's FMU path (an Articula older than 0.4.0), doesn't start, check or pack: a station runs from its WebAssembly module, and an FMU is native code. Simplicial says so on the page, with the command that exports it again on the equations path from the .pst it came from: articula export --from-pst <file>.pst, with Articula 0.4.0 or newer."
 
 [[feature]]
 title = "Toolkit stations"
-text = "A C++ station that uses the control, optimization or opencv toolkit gets it linked into its module from Paperboat's build image, with the toolkits it needs (control brings optimization), and starts from its module like any other: nothing needs installing for it. paperboat module toolkits <station> lists the toolkits its module links and those the image lacks. A station names its toolkits in station.toml, in toolkit_requirements.toml or by its descriptor's imports, all three read the same way. check and pack take the toolkits from the build image too, so neither needs them installed unless the station runs natively."
+text = "A C++ station that uses the control, optimization or opencv toolkit gets it linked into its module from Paperboat's build image, with the toolkits it needs (control brings optimization), and starts from its module like any other: nothing needs installing for it. paperboat module toolkits <station> lists the toolkits its module links and those the image lacks. A station names its toolkits in station.toml, in toolkit_requirements.toml or by its descriptor's imports, all three read the same way. check and pack take the toolkits from the build image too, so neither needs them installed unless the station runs natively. A toolkit's Board faces load on their own once the toolkit is installed, also one installed while the page is open. Without its face a picture still shows as a picture, as example 08's camera views do here (air hockey, opencv), and the Board names the toolkit whose face it is, with Load again and Install… to get it."
+until = "0.6.0"
+shot = "toolkit"
+
+[[feature]]
+title = "Toolkit stations"
+text = "A C++ station that uses the control, optimization or opencv toolkit gets it linked into its module from Paperboat's build image, with the toolkits it needs (control brings optimization), and starts from its module like any other: nothing needs installing for it. paperboat module toolkits <station> lists the toolkits its module links and those the image lacks. A station names its toolkits in station.toml, in toolkit_requirements.toml or by its descriptor's imports, all three read the same way. check and pack take the toolkits from the build image too, so neither needs them installed unless the station runs natively. A toolkit's Board faces load on their own, from an installed toolkit or, with the station's module, from the build image, also when they arrive while the page is open. Example 08 (air hockey, opencv) shows its camera pictures as pictures."
+since = "0.6.0"
+shot = "toolkit"
 
 [[feature]]
 title = "A C++ station's module, built in a container"
@@ -80,11 +95,20 @@ text = "paperboat pack builds a C++ station's module (station.wasm) when it is m
 
 [[feature]]
 title = "Narrow windows and focus mode"
-text = "In a narrow window the pages keep at least 360 px: the Variables card, or Lookout's Station and Flow drawers, fold to their slim bars rather than squeeze them, and one opened again lies over the pages; a click in the pages or Esc folds it again. Below 860 px the page rail moves under the pages. Focus mode (Ctrl Shift F, or View › Focus mode) collapses every drawer of every view mode, and the same key brings them back as they were."
+text = "In a narrow window the bar folds to its icons, down to 560 px, and the pages keep at least 360 px: the Variables card, or Lookout's Station and Flow drawers, fold to their slim bars rather than squeeze them, and one opened again lies over the pages; a click in the pages or Esc folds it again. Below 860 px the page rail moves under the pages. Focus mode (Ctrl Shift F, or View › Focus mode) collapses every drawer of every view mode, and the same key brings them back as they were."
+
+[[feature]]
+title = "Screenshot and annotate"
+text = "View › Screenshot and annotate… (Alt S) takes a picture of the window, a panel or a region, light, dark or both, to mark up with numbers, boxes, arrows and notes, then Copy it, or Save… it into screenshots/ in the open folder or hub: the light and dark pictures, and a scene file that Shots reads to take them again."
+shot = "annotate"
+
+[[feature]]
+title = "F1 for help"
+text = "F1 opens the docs' page for the panel, page or dialog you are in, and a message's Learn more opens what it means and what to do."
 
 [[feature]]
 title = "Toolkits"
-text = "Optional packages of blocks: control, optimisation, OpenCV and mesh operations. Install one from Run › Toolkits… or the Launcher's Packages page, once, for you: every folder has it. Each shows its version, and Update when a newer release is out. When a toolkit changes while a station that uses it runs, Simplicial offers Restart station, which loads its blocks."
+text = "Optional packages of blocks: control, optimisation, OpenCV and mesh operations. Install one from Run › Toolkits… or the Launcher's Packages page, once, for you: every folder has it. Installing one that is built on this computer names a missing CMake or C++ compiler first, with the command that installs it. Each shows its version, and Update when a newer release is out. When a toolkit changes while a station that uses it runs, Simplicial offers Restart station, which loads its blocks."
 
 [[feature]]
 title = "Bring in a model from Articula"
@@ -117,4 +141,4 @@ text = "The list shows the examples and the stations you have; run starts one an
 
 [works]
 apps = ["Articula", "Julix", "Malachite"]
-text = "Simplicial runs Articula's models as stations, binds a block's settings to Julix's variables, and keeps its flows and stations in a Malachite hub, where a note draws them."
+text = "Simplicial runs Articula's models as stations, binds a block's settings to Julix's variables, and keeps its flows and stations in a Malachite hub. A note there draws a flow read-only, blocks and wires, and Open in Simplicial opens it; Open in Malachite opens one Malachite window, and Back (Alt Left) returns to Simplicial."

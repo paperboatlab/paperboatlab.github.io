@@ -1,7 +1,7 @@
 <!-- /download/: the Launcher and the packages of the newest paperboat release, then installing the apps and adding
      Paperboat packages (paperboat docs/user/launcher.rst, Packages; docs/technical/packages.rst, docs/runtime.md; the build image, paperboat#300, in v0.4.0; the station host, paperboat#301, the toolkits in
      the build image, paperboat#392, package add at a tag, paperboat#432, and the daemon restarted after an upgrade, paperboat#435,
-     in v0.5.0 (docs/user/tasks.rst, install.rst; simplicial v0.3.0's docs/stations.rst)):
+     in v0.5.0 (docs/user/tasks.rst, install.rst; simplicial v0.3.0's docs/stations.rst, and v0.4.1's for the FMU refusal)):
      a since/until wrapper, when there is one, is shown by release (build.py gate_html). build.py (download_page) puts
      this <main> in app.html's chrome. The buttons are filled in the browser from the GitHub API, so a new
      release shows without a rebuild; until then (or offline) they open the releases page. A new target is
@@ -54,7 +54,7 @@
   </section>
 
   <section aria-labelledby="then"><h2 id="then">Then install the apps</h2>
-    <p class="note">The apps install from the Release channel, the default. An app installs with its runtimes, which run in containers, so the host needs podman or docker. A C++ station's module (station.wasm) is built in a container too: since Paperboat 0.4.0, paperboat module build runs Paperboat's build image, pinned by digest, so building and packing a C++ station's module needs no CMake or compiler on the host, and the same sources give the same module on every machine. On macOS, podman runs the same Linux image in its machine. Since Paperboat 0.5.0 a C++ station runs from its module in Paperboat's station host, paperboat-station, which the CLI packages install: Simplicial 0.3.0 starts it that way, and needs Paperboat 0.5.0 or newer. The build image carries the optional control, optimization and opencv toolkits, so a station that uses them gets them linked into its module. A station that needs a toolkit the image lacks, or one an Articula older than 0.4.0 made on its FMU path, still builds with CMake and a C++ compiler on the host and runs natively, and Simplicial says why.</p>
+    <p class="note">The apps install from the Release channel, the default. An app installs with its runtimes, which run in containers, so the host needs podman or docker. A C++ station's module (station.wasm) is built in a container too: since Paperboat 0.4.0, paperboat module build runs Paperboat's build image, pinned by digest, so building and packing a C++ station's module needs no CMake or compiler on the host, and the same sources give the same module on every machine. On macOS, podman runs the same Linux image in its machine. Since Paperboat 0.5.0 a C++ station runs from its module in Paperboat's station host, paperboat-station, which the CLI packages install: Simplicial starts it that way since its 0.3.0, and needs Paperboat 0.5.0 or newer. The build image carries the optional control, optimization and opencv toolkits, so a station that uses them gets them linked into its module. A station that needs a toolkit the image lacks still builds with CMake and a C++ compiler on the host and runs natively, and Simplicial says why. One that runs an FMU, which an Articula older than 0.4.0 made on its FMU path, doesn't run: Simplicial 0.4.1 refuses it and names the command that exports it again, articula export --from-pst.</p>
     <h3 class="way">In the Launcher</h3>
     <div class="way-grid">
       <ol class="steps">
