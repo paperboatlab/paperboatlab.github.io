@@ -160,7 +160,7 @@
   --gutter: 14px;                 /* between sections, and around the app */
   --panel-pad: 16px;              /* inside a section */
 
-  --select-outline: 2px solid var(--accent-select); /* a selected block, group, frame or pill (ui-example §05) */
+  --select-outline: 1.5px solid var(--accent); /* a selected block, group, frame or pill: a thin accent line (ui-example §05) */
   --select-offset: 3px;
   --row-hover: color-mix(in srgb, var(--surface-raised) 60%, transparent);  /* a list row under the pointer */
   /* A figure's paper: white unless the figure names its own (JulixPlot's dark theme), whatever the app's theme.
@@ -315,7 +315,7 @@
   --signal-text: var(--accent-text);
   --text-on-signal: var(--text-on-accent);
   --trace-1: var(--accent);
-  --accent-select: color-mix(in srgb, var(--accent) 45%, transparent);  /* selection outline, running edge */
+  --accent-select: color-mix(in srgb, var(--accent) 45%, transparent);  /* a soft accent line: a running edge, a picked row */
 
   /* Modern flat: rounder, on the 4px grid */
   --radius-sm: 4px;      /* tags, chips, the minimap view */
@@ -501,7 +501,7 @@
   --shadow-1: 0 8px 22px rgb(0 0 0 / 0.16); --shadow-2: 0 16px 40px rgb(0 0 0 / 0.18);
   --shadow-up: 0 -8px 24px rgb(0 0 0 / 0.2); --shadow-key: 0 1px 0 rgb(0 0 0 / 0.06);
   --scene-bg: #e3e3df; --scene-grid: #a9a9a3;
-  --select-outline: 2px solid var(--accent-select);
+  --select-outline: 1.5px solid var(--accent);
   --row-hover: color-mix(in srgb, var(--surface-raised) 60%, transparent);
   --trace-1: var(--accent);
   --accent: var(--slate-700); --accent-text: var(--slate-700);
@@ -538,7 +538,7 @@
   --shadow-1: 0 8px 22px rgb(0 0 0 / 0.5); --shadow-2: 0 16px 40px rgb(0 0 0 / 0.6);
   --shadow-up: 0 -8px 24px rgb(0 0 0 / 0.5); --shadow-key: 0 1px 0 rgb(0 0 0 / 0.4);
   --scene-bg: #1d1d1d; --scene-grid: #3c3c3c;
-  --select-outline: 2px solid var(--accent-select);
+  --select-outline: 1.5px solid var(--accent);
   --row-hover: color-mix(in srgb, var(--surface-raised) 60%, transparent);
   --trace-1: var(--accent);
   --accent: var(--slate-300); --accent-text: var(--slate-300);

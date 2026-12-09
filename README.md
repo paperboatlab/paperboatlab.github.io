@@ -111,7 +111,12 @@ julix#158 with paperboat#430 in paperboat v0.5.0; the Figure panel's Save, julix
 text, so it went in plainly, with no gate. Malachite's 0.3.0 (a narrow window and the bar's icons only, malachite#265 and #266; the stopped-server card,
 #264; keys typed after New note, #270) was released with its text, so it went in plainly. Its cells writing into the
 hub (malachite#263) need paperboatd's `readonly_paths`, which paperboat's main has and v0.5.0 doesn't: that text is
-gated on `0.6.0`, with the read-only text before it. Simplicial's Make a package from these… (simplicial#337, #339 and #342) is in
+gated on `0.6.0`, with the read-only text before it. Malachite's 0.4.0 (Malachite reader, malachite#339; the toctree
+block and its Contents card, #334 and #337; Settings › Hub › Reader, #335; Export hub as a site and `paperboat hub
+site`, and Export note as HTML, #343; the `<malachite-reader>` element and `?embed`, #342; Reveal in Files and web
+pages, #328; the kit's graph without jitter and the bar's fit at every scale, #306 and #279) was released with its
+text, so it went in plainly. The reader's docs-site parts on Malachite's main (a hub site from a checkout with
+`--check`, versions, guides, search across guides) wait for its next release and aren't on the page. Simplicial's Make a package from these… (simplicial#337, #339 and #342) is in
 its v0.3.0, its first release after v0.2.0 (there was no 0.2.1), and shows plainly; a `.pss`'s needs were in 0.2.0.
 
 A C++ station's module built in Paperboat's build image (`paperboat module build`, paperboat#300 and #381), so a

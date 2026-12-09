@@ -336,7 +336,8 @@ def export(app: str = "demo") -> dict[str, str]:
             {"id": f"{app}.msg.save-failed", "level": "error", "from": "page", "title": "Couldn't save {name}",
              "detail": "{error}", "params": {"name": "the file's name", "error": "why"}, "meaning": "Nothing was written.", "fix": "Save again."},
             {"id": f"{app}.msg.started", "level": "info", "from": "page", "title": "Starting", "meaning": "It starts.", "fix": "Wait."},
-            {"id": f"{app}.msg.preparing", "level": "info", "from": "page", "title": "Starting", "meaning": "It prepares.", "fix": "Wait."},
+            {"id": f"{app}.msg.preparing", "level": "info", "from": "page", "title": "Starting", "meaning": "It prepares.",
+             "fix": "Wait, or set { \"docs\": \"https://example.org/docs/0.4/\" } (see https://example.org/help)."},
             {"id": "kit.msg.copied", "level": "done", "from": "kit", "title": "{what} copied", "meaning": "Copied.", "fix": "Nothing."}]},
         "help-ids": {**head("help-ids"), "ids": [
             {"id": f"{app}.panel.figure", "kind": "panel", "title": "Figure"},
@@ -400,6 +401,11 @@ class DocsDesign(unittest.TestCase):
             self.assertEqual(messages.count("<h2>Starting"), 2)                # the same title twice is two sections
             self.assertNotIn("{what} copied</h2>", messages)                 # the kit's
             self.assertIn("{what} copied", messages)                         # …named in the shared line
+            # an address in a message's text is an example, shown as code, never a link (one to a page that isn't
+            # there failed the site's link check: malachite's docs.urls message)
+            self.assertIn('<code class="docutils literal notranslate"><span class="pre">https://example.org/docs/0.4/</span></code>', messages)
+            self.assertIn('<span class="pre">https://example.org/help</span></code>).', messages)
+            self.assertNotIn('href="https://example.org', messages)
 
     def test_the_shared_line_links_the_platforms_page_when_there_is_one(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -972,32 +978,46 @@ class ReleaseGate(unittest.TestCase):
             self.assertNotIn("one on Articula's FMU path", page)
             self.assertNotIn("Simplicial refuses", page)
 
-    def test_malachite_030(self) -> None:
-        """Malachite 0.3.0: a narrow window, the bar's icons only and its Menu key (malachite#265, #266), the
-        stopped-server card with Reload and Close window only (#264), keys typed after New note (#270), Ctrl Shift
-        Enter still Run all cells as in Julix, and no malachite gate left. Cells writing into the hub (#263) need
-        paperboatd's readonly_paths, so that text waits for paperboat 0.6.0; before it, the hub is read-only to cells."""
+    def test_malachite_040(self) -> None:
+        """Malachite 0.4.0: Malachite reader (Ctrl K › Open in reader, malachite#339), the toctree block and the editor's
+        Contents card (#334, #337), Settings › Hub › Reader (#335), Export hub as a site and paperboat hub site (#343),
+        Export note as HTML (#343), the <malachite-reader> element and ?embed (#342); Reveal in Files and web pages
+        (#328); the graph settling without jitter (kit 5507002, #306); the bar's fit at every scale (kit 2fa77b0, #279);
+        Screenshot and annotate (#280) and F1 (#268). No malachite gate. What main has for the next release (a hub site
+        from a checkout with --check, versions, guides, search across guides) isn't on the page. Cells writing into the
+        hub (#263) need paperboatd's readonly_paths, so that text waits for paperboat 0.6.0, as in 0.3.0."""
         page = build.app_page("malachite")
-        self.assertIn("v0.3.0", page)
-        self.assertIn("Focus mode (Ctrl Shift F", page)
-        self.assertIn("Ctrl Shift Enter (Note › Run all cells)", page)
-        self.assertIn("The note keeps at least 360 px", page)
-        self.assertIn("one Menu key (Alt or F10)", page)
-        self.assertIn("It offers Reload and, in a Paperboat window, Close window.", page)
-        self.assertIn("goes into the new note&#x27;s title", page)
+        self.assertIn("v0.4.0", page)
+        self.assertNotIn("v0.3.0", page)
+        self.assertIn("Ctrl K › Open in reader", page)
+        self.assertIn("Ctrl K › Export hub as a site…", page)
+        self.assertIn("paperboat hub site &lt;hub&gt; &lt;folder&gt;", page)
+        self.assertIn("Ctrl K › Export note as HTML…", page)
+        self.assertIn("&lt;malachite-reader&gt;", page)
+        self.assertIn("?embed", page)
+        self.assertIn("Settings › Hub › Reader", page)
+        self.assertIn("a Contents card", page)
+        self.assertIn("Reveal in Files", page)
+        self.assertIn("This is a web page.", page)
+        self.assertIn("without jitter", page)
+        self.assertIn("at Compact a window wide enough keeps its labels", page)
+        self.assertIn("Screenshot and annotate… (Alt S)", page)
+        self.assertIn("F1 opens the docs", page)
+        for later in ("--check", "across guides", "versions of the guide"):
+            self.assertNotIn(later, page)
         self.assertNotIn("malachite", build.gated_repos())
         before, after = (build.app_page("malachite", {"paperboat": t}) for t in ("v0.5.0", "v0.6.0"))
         self.assertIn("The sessions see the hub read-only", before)
         self.assertNotIn("A cell also writes into the hub you opened", before)
         self.assertIn("A cell also writes into the hub you opened", after)
-        self.assertIn("an example stays read-only", after)
         self.assertNotIn("The sessions see the hub read-only", after)
         for t in (before, after):
             self.assertEqual(t.count("<h3>Cells that read the other apps&#x27; files</h3>"), 1)
             self.assertIn("a Julix script embedded in it is a run card", t)
-        for shot in ("notes", "blocks", "equations", "results", "cells-articula", "graph", "hub", "history", "chain",
-                     "with-simplicial", "with-julix", "with-articula", "with-launcher"):
+        for shot in ("notes", "blocks", "equations", "results", "cells-articula", "reader", "contents", "graph", "hub",
+                     "history", "chain", "with-simplicial", "with-julix", "with-articula", "with-launcher"):
             self.assertIn(f"{shot}-light.webp", page)
+            self.assertIn(f"{shot}-dark.webp", page)
 
     def test_simplicial_041(self) -> None:
         """Simplicial 0.4.1 (0.4.0 was tagged, never published): Screenshot and annotate (Alt S), F1, the bar's icons

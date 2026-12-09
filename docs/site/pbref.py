@@ -63,6 +63,19 @@ def esc(text) -> str:
     return re.sub(r"([\\`*_|<>\[\]])", r"\\\1", str(text or ""))
 
 
+URL = re.compile(r"https?://[^\s\"'<>`]+?(?=[.,;:!?)\]}]*(?:[\s\"'<>`]|$))")
+
+
+def prose(text) -> str:
+    """Export text as literal rst, its URLs as code: an address in a message is an example (a setting's value, say),
+    never a link Sphinx should make (a link to a page that isn't there fails the site's link check)."""
+    text, out, at = str(text or ""), [], 0
+    for m in URL.finditer(text):
+        out += [esc(text[at:m.start()]), f"\\ ``{m.group(0)}``\\ "]
+        at = m.end()
+    return "".join(out) + esc(text[at:])
+
+
 def kbd(keys: str) -> str:
     return f":kbd:`{keys}`" if keys else ""
 
@@ -154,8 +167,8 @@ def render(kind: str, data: dict, app: str, platform_url: str) -> str:
                 line += f" · *{esc(e['detail'])}*"
             out += f".. rst-class:: pb-msg-line\n\n{line}\n\n"
             if e.get("params"):
-                out += "".join(f":``{{{k}}}``: {esc(v)}\n" for k, v in e["params"].items()) + "\n"
-            out += f"{esc(e.get('meaning', ''))}\n\n**What to do:** {esc(e.get('fix', ''))}\n\n"
+                out += "".join(f":``{{{k}}}``: {prose(v)}\n" for k, v in e["params"].items()) + "\n"
+            out += f"{prose(e.get('meaning', ''))}\n\n**What to do:** {prose(e.get('fix', ''))}\n\n"
     if common:
         sentence, page = SHARED[kind]
         sample = " and ".join(
