@@ -1,12 +1,15 @@
-# Malachite's page at /malachite/ (pages/app.html). Facts from malachite at v0.3.0: README, its release notes, docs/
-# (getting_started: the window, focus mode, a narrow window, the keys; notes: Tabs and previews, Undo and redo, New note
-# from a template, keys typed after New note's Enter, malachite#270; cells: the run keys, where a cell's files go,
-# malachite#263; hubs: a hub's packages and Make a package; history), client/editor/ (rules.ts, equation.ts,
-# BlockEditor.tsx, grid.tsx, snippet.ts, embed.ts, handles.tsx), client/ (App.tsx: Seal, Edit source, focus mode, Run all
-# cells, the bar's useBarFit, malachite#266, the note's 360 px, malachite#265; Views.tsx; Diagram.tsx; FlowCard.tsx;
-# Embeds.tsx; Media.tsx; MakePackage.tsx; HubPackagesSettings.tsx), server/sessions.ts (a writable hub only where
-# paperboatd keeps readonly_paths, paperboat 0.6.0), and the kit it pins (paperboat-ui 59843c4: ServerGone, malachite#264;
-# Funnel Display for the wordmark and note headings).
+# Malachite's page at /malachite/ (pages/app.html). Facts from malachite at v0.4.0: README, its release notes, docs/
+# (getting_started: the window, focus mode, a narrow window, the keys, Screenshots; notes: Tabs and previews, Undo and
+# redo, New note from a template, A hub's contents: the toctree block and its Contents card, malachite#334, #337; cells:
+# the run keys, where a cell's files go, malachite#263, the other apps' files in a note; hubs: a hub's packages, Make a
+# package, How Malachite reader shows the hub, malachite#335; reader: the reader page and Ctrl K › Open in reader, #339,
+# Export hub as a site and paperboat hub site, Export note as HTML, #343, the <malachite-reader> element and
+# ?embed, #342; history), client/ (App.tsx, Reveal in Files and the web page bar, malachite#328; help.ts, F1, #268;
+# Screenshot and annotate, #280), shared/reader/embeds.ts (each embed's static form in the reader and an export),
+# server/sessions.ts (a writable hub only where paperboatd keeps readonly_paths, paperboat 0.6.0), and the kit it pins
+# (paperboat-ui ad21733: the bar's fit at every scale, 2fa77b0, malachite#279; the graph settling and dragging without
+# jitter, 5507002, #306; Funnel Display for the wordmark and note headings). Not in 0.4.0 (main, for the next release):
+# a hub site from a checkout with --check, versions, guides and search across guides.
 # [[together]] and [connect] from those, articula v0.1.1 docs/export.rst, julix v0.1.7 docs/workbench.rst, simplicial
 # v0.1.5 docs/user_manual.rst, and paperboat v0.2.6 apps.toml (opens) and docs/user/launcher.rst.
 label = "Malachite"
@@ -16,7 +19,7 @@ tags = ["Markdown", "Julia", "Python"]
 runs = "Cells run in Paperboat's Julia and Python runtimes, in containers: nothing to install on the host but Paperboat and the app."
 getting_started = "getting_started.html"
 about = ["Malachite keeps a piece of research in one folder, a hub: the notes, the data, the scripts and models, and the results and plots, linked to each other so the trail from a question to its answer is easy to follow later. On its own it is also a plain Markdown notes app."]
-status = "Where it stands: v0.3.0, from the first stable line (v0.1.0), and the first app on the new platform. Parts of its manual are not written yet."
+status = "Where it stands: v0.4.0, from the first stable line (v0.1.0), and the first app on the new platform. Parts of its manual are not written yet."
 
 [[feature]]
 title = "Link your files together"
@@ -30,7 +33,7 @@ shot = "blocks"
 
 [[feature]]
 title = "A narrow window"
-text = "The note keeps at least 360 px. In a window too narrow for Files and Links beside it, they fold to their slim bars, Links first, the one you opened last kept while it fits. A folded panel opened again lies over the note without squeezing it, and Escape or a click in the note folds it again. Below 860 px the rail's pages and tools move to a bar along the bottom. When the bar's keys don't fit, they show their icons only: the menus become one Menu key (Alt or F10), and a key showing only its icon names itself in a tooltip. Widen the window and the panels come back as you left them."
+text = "The note keeps at least 360 px. In a window too narrow for Files and Links beside it, they fold to their slim bars, Links first, the one you opened last kept while it fits. A folded panel opened again lies over the note without squeezing it, and Escape or a click in the note folds it again. Below 860 px the rail's pages and tools move to a bar along the bottom. When the bar's keys don't fit, they show their icons only: the menus become one Menu key (Alt or F10), and a key showing only its icon names itself in a tooltip. The bar measures its room at every interface scale, so at Compact a window wide enough keeps its labels. Widen the window and the panels come back as you left them."
 
 [[feature]]
 title = "Equations where you write them"
@@ -55,8 +58,26 @@ text = "A note brings together what the other apps make in the hub: a Julix scri
 shot = "cells-articula"
 
 [[feature]]
+title = "Read a hub as a book"
+text = "Malachite reader shows a hub as a book: its notes in the order its contents give, with the contents at the left, the page's headings at the right, previous and next at the foot, and search (Ctrl K) over titles, headings and words. Ctrl K › Open in reader opens it in a window of its own, at the note you are on. Nothing in it edits and no cell runs: a cell shows its code and its saved output, a Julix script its run card's output, a Simplicial flow is drawn and an Articula model shows the classes it declares. It reads the hub live, so a note saved in Malachite shows there at once. Settings › Hub › Reader sets its title and icon, the note it starts from, and whether the notes in no contents are listed under Other pages."
+shot = "reader"
+
+[[feature]]
+title = "A hub's contents"
+text = "A toctree block lists notes in reading order, one link a line, and by convention ends each folder's index.md: the hub's index.md is the root, and a line naming a folder's index.md makes that folder a chapter. In the editor the block is a Contents card, each line numbered and showing the note's title. A line that names no note, or a note listed twice, says so, and under the last one each note of the folder in no contents gets Add here. GitHub and other Markdown viewers show the block as a list of links."
+shot = "contents"
+
+[[feature]]
+title = "Export a hub as a site, or a note as one page"
+text = "Ctrl K › Export hub as a site… writes the hub as a folder of pages any static server shows, from any path: one page per note, the files they show, the contents, and search. Each page reads without script, its links relative, and nothing else of the hub goes out. The next export of the hub goes to the same folder, replacing the last one and keeping a file you added beside it. paperboat hub site <hub> <folder> does the same without a window. Ctrl K › Export note as HTML… saves the note shown as one file with its pictures, plots, flows, cells' outputs and fonts inside it, to open offline in any browser or send as a report."
+
+[[feature]]
+title = "The reader on your website"
+text = "On a page of your own website, load reader.js from an exported hub and put a <malachite-reader> element where it goes: it draws the whole reader, its contents, search and pages, inside your page, light or dark as the system is, and your page's styles don't reach into it. page opens it at a note, chapter limits it to one chapter's folder, and title and icon replace the hub's. Where a page can't run a script, an iframe of an exported page with ?embed shows the same reader."
+
+[[feature]]
 title = "See how it connects"
-text = "The graph draws every note in the hub and the links between them, or only the notes around the one you are reading."
+text = "The graph draws every note in the hub and the links between them, or only the notes around the one you are reading. It settles into place and then holds still, and a node you drag follows the pointer without jitter."
 shot = "graph"
 
 [[feature]]
@@ -76,6 +97,18 @@ text = "A note or file you only look at opens in one preview tab, its name in it
 [[feature]]
 title = "Undo in notes and in Files"
 text = "Each note and file keeps its own undo while you look at others, and a change made on disk (git, another app) comes in as one step that Ctrl Z takes back. In Files, a rename, a move (a drag included), Move to trash and a new note, file or folder are steps too: Ctrl Z and Ctrl Shift Z in the tree, and Edit › Undo names the step (\"Undo move of fit.jl\"). Undo checks the disk first; when something is in the way it says why and changes nothing. Move to trash no longer asks: the trash, from its key at the head of Files, lists what went there and restores it. A drag of a folder of over 100 files still asks first."
+
+[[feature]]
+title = "Reveal in Files, and web pages"
+text = "Reveal in Files, in a tab's menu, opens the Files panel, in a narrow window too where it was folded, unfolds the folders down to the file, selects it and scrolls to it. An .html file shows \"This is a web page.\" with Open in browser above its source, and its menu in Files has Open in browser too."
+
+[[feature]]
+title = "Screenshot and annotate"
+text = "View › Screenshot and annotate… (Alt S) takes a picture of the window, a panel or a region, light, dark or both, to mark up with numbers, boxes, arrows and notes, then Copy it, or Save… it into the hub's screenshots/: the light and dark pictures, and a scene file that Shots reads to take them again. A name saved again replaces its files, and the old ones go to the hub's trash."
+
+[[feature]]
+title = "F1 for help"
+text = "F1 opens the docs' page for the panel, page or dialog you are in, and a message's Learn more opens what it means and what to do."
 
 [[feature]]
 title = "A hub says what it needs"
