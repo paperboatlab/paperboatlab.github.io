@@ -978,33 +978,26 @@ class ReleaseGate(unittest.TestCase):
             self.assertNotIn("one on Articula's FMU path", page)
             self.assertNotIn("Simplicial refuses", page)
 
-    def test_malachite_040(self) -> None:
-        """Malachite 0.4.0: Malachite reader (Ctrl K › Open in reader, malachite#339), the toctree block and the editor's
-        Contents card (#334, #337), Settings › Hub › Reader (#335), Export hub as a site and paperboat hub site (#343),
-        Export note as HTML (#343), the <malachite-reader> element and ?embed (#342); Reveal in Files and web pages
-        (#328); the graph settling without jitter (kit 5507002, #306); the bar's fit at every scale (kit 2fa77b0, #279);
-        Screenshot and annotate (#280) and F1 (#268). No malachite gate. What main has for the next release (a hub site
-        from a checkout with --check, versions, guides, search across guides) isn't on the page. Cells writing into the
-        hub (#263) need paperboatd's readonly_paths, so that text waits for paperboat 0.6.0, as in 0.3.0."""
+    def test_malachite_050(self) -> None:
+        """Malachite 0.5.0 (2f78beb): an app's docs as a hub, malachite hub site from a checkout with --check and --json
+        (#357, #381), help/<id>.html (#359), light and dark picture pairs (#360), the reference block (#361), pb: links
+        between guides (#363), the hub-site action (#367 to #369), versions, the Unreleased banner and search across
+        guides in reader.js (#365); the 0.4.0 text stays. Known: a wikilink's #heading (malachite#385) and Open in
+        browser on an export (paperboat-ui#347). No malachite gate. Cells writing into the hub (#263) need
+        paperboatd's readonly_paths, so that text waits for paperboat 0.6.0, as in 0.3.0."""
         page = build.app_page("malachite")
-        self.assertIn("v0.4.0", page)
-        self.assertNotIn("v0.3.0", page)
-        self.assertIn("Ctrl K › Open in reader", page)
-        self.assertIn("Ctrl K › Export hub as a site…", page)
-        self.assertIn("paperboat hub site &lt;hub&gt; &lt;folder&gt;", page)
-        self.assertIn("Ctrl K › Export note as HTML…", page)
-        self.assertIn("&lt;malachite-reader&gt;", page)
-        self.assertIn("?embed", page)
-        self.assertIn("Settings › Hub › Reader", page)
-        self.assertIn("a Contents card", page)
-        self.assertIn("Reveal in Files", page)
-        self.assertIn("This is a web page.", page)
-        self.assertIn("without jitter", page)
-        self.assertIn("at Compact a window wide enough keeps its labels", page)
-        self.assertIn("Screenshot and annotate… (Alt S)", page)
-        self.assertIn("F1 opens the docs", page)
-        for later in ("--check", "across guides", "versions of the guide"):
-            self.assertNotIn(later, page)
+        self.assertIn("v0.5.0", page)
+        self.assertNotIn("v0.4.0", page)
+        for text in ("Ctrl K › Open in reader", "Ctrl K › Export hub as a site…",
+                     "paperboat hub site &lt;hub&gt; &lt;folder&gt;", "Ctrl K › Export note as HTML…",
+                     "&lt;malachite-reader&gt;", "?embed", "Settings › Hub › Reader", "a Contents card",
+                     "Reveal in Files", "This is a web page.", "without jitter",
+                     "at Compact a window wide enough keeps its labels", "Screenshot and annotate… (Alt S)",
+                     "F1 opens the docs", "<h3>An app&#x27;s docs as a hub</h3>", "malachite hub site docs/ out/ --check",
+                     "--json", "help/&lt;id&gt;.html", "…-light picture with its …-dark twin", "reference block",
+                     "export/*.json", "pb: links", "version picker", "Unreleased banner", "search across the guides",
+                     "hub-site action", "malachite#385", "paperboat-ui#347"):
+            self.assertIn(text, page)
         self.assertNotIn("malachite", build.gated_repos())
         before, after = (build.app_page("malachite", {"paperboat": t}) for t in ("v0.5.0", "v0.6.0"))
         self.assertIn("The sessions see the hub read-only", before)

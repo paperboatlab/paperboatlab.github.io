@@ -116,8 +116,12 @@ gated on `0.6.0`, with the read-only text before it. Malachite's 0.4.0 (Malachit
 block and its Contents card, #334 and #337; Settings › Hub › Reader, #335; Export hub as a site and `paperboat hub
 site`, and Export note as HTML, #343; the `<malachite-reader>` element and `?embed`, #342; Reveal in Files and web
 pages, #328; the kit's graph without jitter and the bar's fit at every scale, #306 and #279) was released with its
-text, so it went in plainly. The reader's docs-site parts on Malachite's main (a hub site from a checkout with
-`--check`, versions, guides, search across guides) wait for its next release and aren't on the page. Simplicial's Make a package from these… (simplicial#337, #339 and #342) is in
+text, so it went in plainly. Malachite's 0.5.0 (an app's docs as a hub: `malachite hub site` from a checkout with
+`--check` and `--json`, malachite#357 and #381; `help/<id>.html`, #359; light and dark picture pairs, #360; the
+reference block, #361; `pb:` links between guides, #363; the hub-site action, #367 to #369; versions, the Unreleased
+banner and search across guides in `reader.js`, #365; the kit's thin accent selection in diagrams, #371) was released
+with its text, so it went in plainly, with its known limits (a wikilink's `#heading`, malachite#385; Open in browser
+on an export, paperboat-ui#347) where an author meets them. Simplicial's Make a package from these… (simplicial#337, #339 and #342) is in
 its v0.3.0, its first release after v0.2.0 (there was no 0.2.1), and shows plainly; a `.pss`'s needs were in 0.2.0.
 
 A C++ station's module built in Paperboat's build image (`paperboat module build`, paperboat#300 and #381), so a

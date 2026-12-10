@@ -1,15 +1,19 @@
-# Malachite's page at /malachite/ (pages/app.html). Facts from malachite at v0.4.0: README, its release notes, docs/
-# (getting_started: the window, focus mode, a narrow window, the keys, Screenshots; notes: Tabs and previews, Undo and
-# redo, New note from a template, A hub's contents: the toctree block and its Contents card, malachite#334, #337; cells:
-# the run keys, where a cell's files go, malachite#263, the other apps' files in a note; hubs: a hub's packages, Make a
-# package, How Malachite reader shows the hub, malachite#335; reader: the reader page and Ctrl K › Open in reader, #339,
-# Export hub as a site and paperboat hub site, Export note as HTML, #343, the <malachite-reader> element and
-# ?embed, #342; history), client/ (App.tsx, Reveal in Files and the web page bar, malachite#328; help.ts, F1, #268;
-# Screenshot and annotate, #280), shared/reader/embeds.ts (each embed's static form in the reader and an export),
-# server/sessions.ts (a writable hub only where paperboatd keeps readonly_paths, paperboat 0.6.0), and the kit it pins
-# (paperboat-ui ad21733: the bar's fit at every scale, 2fa77b0, malachite#279; the graph settling and dragging without
-# jitter, 5507002, #306; Funnel Display for the wordmark and note headings). Not in 0.4.0 (main, for the next release):
-# a hub site from a checkout with --check, versions, guides and search across guides.
+# Malachite's page at /malachite/ (pages/app.html). Facts from malachite at v0.5.0 (2f78beb): README, its release notes,
+# docs/ (getting_started: the window, focus mode, a narrow window, the keys, Screenshots; notes: Tabs and previews, Undo
+# and redo, New note from a template, A hub's contents: the toctree block and its Contents card, malachite#334, #337,
+# Light and dark pictures, #360, An app's reference: the reference block, #361; cells: the run keys, where a cell's
+# files go, malachite#263, the other apps' files in a note; hubs: a hub's packages, Make a package, How Malachite
+# reader shows the hub, malachite#335; reader: the reader page and Ctrl K › Open in reader, #339, Export hub as a site
+# and paperboat hub site, Export note as HTML, #343, the <malachite-reader> element and ?embed, #342, Help ids and
+# help/<id>.html, #359, Exporting docs from a checkout: malachite hub site with --check and --json, #357, #381, the
+# hub-site action, #367 to #369, the toolkits' docs, #370, Links between guides (pb:), #363, Versions and search across
+# guides, #365; history), client/ (App.tsx, Reveal in Files and the web page bar, malachite#328; help.ts, F1, #268;
+# Screenshot and annotate, #280; Diagram: the canvas selection from the kit, #371), shared/reader/embeds.ts (each
+# embed's static form in the reader and an export), server/sessions.ts (a writable hub only where paperboatd keeps
+# readonly_paths, paperboat 0.6.0), and the kit it pins (paperboat-ui 58e1489: the thin accent selection, #340; the
+# bar's fit at every scale, 2fa77b0, malachite#279; the graph settling and dragging without jitter, 5507002, #306;
+# Funnel Display for the wordmark and note headings). Known in 0.5.0: a [[note#heading]] wikilink loses its anchor in
+# an export (malachite#385); Open in browser on an exported page shows it without script (paperboat-ui#347).
 # [[together]] and [connect] from those, articula v0.1.1 docs/export.rst, julix v0.1.7 docs/workbench.rst, simplicial
 # v0.1.5 docs/user_manual.rst, and paperboat v0.2.6 apps.toml (opens) and docs/user/launcher.rst.
 label = "Malachite"
@@ -19,7 +23,7 @@ tags = ["Markdown", "Julia", "Python"]
 runs = "Cells run in Paperboat's Julia and Python runtimes, in containers: nothing to install on the host but Paperboat and the app."
 getting_started = "getting_started.html"
 about = ["Malachite keeps a piece of research in one folder, a hub: the notes, the data, the scripts and models, and the results and plots, linked to each other so the trail from a question to its answer is easy to follow later. On its own it is also a plain Markdown notes app."]
-status = "Where it stands: v0.4.0, from the first stable line (v0.1.0), and the first app on the new platform. Parts of its manual are not written yet."
+status = "Where it stands: v0.5.0, from the first stable line (v0.1.0), and the first app on the new platform. Parts of its manual are not written yet."
 
 [[feature]]
 title = "Link your files together"
@@ -69,11 +73,15 @@ shot = "contents"
 
 [[feature]]
 title = "Export a hub as a site, or a note as one page"
-text = "Ctrl K › Export hub as a site… writes the hub as a folder of pages any static server shows, from any path: one page per note, the files they show, the contents, and search. Each page reads without script, its links relative, and nothing else of the hub goes out. The next export of the hub goes to the same folder, replacing the last one and keeping a file you added beside it. paperboat hub site <hub> <folder> does the same without a window. Ctrl K › Export note as HTML… saves the note shown as one file with its pictures, plots, flows, cells' outputs and fonts inside it, to open offline in any browser or send as a report."
+text = "Ctrl K › Export hub as a site… writes the hub as a folder of pages any static server shows, from any path: one page per note, the files they show, the contents, and search. Each page reads without script, its links relative, and nothing else of the hub goes out. The next export of the hub goes to the same folder, replacing the last one and keeping a file you added beside it. paperboat hub site <hub> <folder> does the same without a window. Open in browser on an exported page shows it as it reads without script (paperboat-ui#347). Ctrl K › Export note as HTML… saves the note shown as one file with its pictures, plots, flows, cells' outputs and fonts inside it, to open offline in any browser or send as a report."
 
 [[feature]]
 title = "The reader on your website"
 text = "On a page of your own website, load reader.js from an exported hub and put a <malachite-reader> element where it goes: it draws the whole reader, its contents, search and pages, inside your page, light or dark as the system is, and your page's styles don't reach into it. page opens it at a note, chapter limits it to one chapter's folder, and title and icon replace the hub's. Where a page can't run a script, an iframe of an exported page with ?embed shows the same reader."
+
+[[feature]]
+title = "An app's docs as a hub"
+text = "An app's docs can be a hub, its repository's docs/. malachite hub site docs/ out/ --check exports it from a checkout, with no Paperboat home or window, and fails on a link or an embed to nothing, a missing heading or help id, or a problem in the contents (--json lists them). The export writes help/<id>.html for every help id, so the address F1 opens stays put. A …-light picture with its …-dark twin follows the theme, a reference block draws the app's keys, commands, settings or messages from export/*.json, and pb: links reach the other guides. On a docs site reader.js adds the version picker, the Unreleased banner and search across the guides, and the hub-site action does it all in CI. A [[note#heading]] wikilink still loses its heading in the export (malachite#385)."
 
 [[feature]]
 title = "See how it connects"
