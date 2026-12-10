@@ -21,6 +21,8 @@ for itself, as a project site would shadow its path here.
 | `/docs/<app>/<version>/` | each release tag on the design (`v0.4.0` at `0.4.0/`, what the app's F1 opens), from the `release` branch for the release it holds |
 | `/docs/julix/reader/`, `/julix/docs-reader/` | the reader pilot: Julix's next docs as a Malachite hub, exported by Malachite reader and embedded in the site's chrome; linked from nowhere, for review (`reader-pilot/README.md`) |
 | `/docs/<app>/` | leads to the newest release on the design (or with help ids, below); until there is one, to `/apps/<app>/`, which stays the default |
+| `/docs/paperboat/<version>/`, `/docs/paperboat/next/` | the platform's docs the same way, from the first version that exports help ids (0.6.0, its `release` branch) and its `main`, beside `/paperboat/`, which stays; older versions stay in the picker at `/paperboat/<tag>/`. The CLI's F1 and Learn more open `help/<id>.html` here |
+| `/docs/launcher/<version>/help/<id>.html` | the Launcher's F1 and Learn more: each of its help ids (`docs/export/launcher/help-ids.json`) leads to the section of `/docs/paperboat/<version>/` that documents it; the Launcher has no docs of its own |
 
 `build.py` reads `toolkits.toml` and `apps.toml` from `paperboat` (the platform's registries), clones the listed
 repositories (and `paperboat` itself, for its own `docs/`), discovers tracked versions directly from git refs (SemVer
@@ -36,16 +38,20 @@ The docs design (one skeleton per app: Getting started, Tutorials, Guides, Conce
 notes) is built by the same `docs/site/` with three Sphinx extensions:
 
 - `.. pb-reference:: keys|commands|settings|messages` (`pbref.py`) renders a reference from the app's committed
-  `docs/export/<kind>.json` (paperboat-ui's `docs/export.md`): a table of the app's own keys, Ctrl K commands or
+  `docs/export/<kind>.json` (paperboat-ui's `docs/export.md`; with `:export: <name>`, `docs/export/<name>/<kind>.json`:
+  the platform exports one folder per program, `paperboat/` for the CLI and `launcher/` for the Launcher): a table of the app's own keys, Ctrl K commands or
   settings, or one section per message, its title as the app shows it as the heading, then what it means and what to
   do. What every app shares (`"from": "kit"`, a setting's `"app": "all"`) is the platform's: the page says so in a
   line, linking the platform's page when its docs have one (`reference/<page>.rst`, or the user manual's `shortcuts`
-  and `settings` meanwhile).
+  and `settings` meanwhile). In the platform's own docs `:shared: own` renders the kit's entries as its own, each message
+  with its section and help id.
 - `.. help-id:: <id>` right after a section's title says that section documents the help id (pb-reference gives each
   message its own). The build writes `help/<id>.html`, a redirect to the section, which the app's F1 and Learn more
   open, and adds `help_ids` to `help.json`. It fails, with `-W` or without, when an id in `export/help-ids.json` has
   no section or a section names one that isn't there; a `kit.msg.*` id is the platform's, allowed missing with a
-  warning, and its redirect goes to the platform's Messages page (this site's until there is one).
+  warning, and its redirect goes to the platform's Messages page (this site's until there is one). The help ids are
+  `export/help-ids.json` and every `export/<name>/help-ids.json`, as one set. The platform's docs mark theirs over time:
+  there an id with no section is a warning, and its `help/<id>.html` leads to the best page (as below).
 - `pbcheck.py`: no key written with `+` (`Ctrl+K`: keys are `:kbd:` with spaces), no `▸` in a menu path (`›`), and
   every screenshot in `_static/shots/` shown, light and dark both (`<app>-<page>-<what>-light.webp` and `-dark.webp`,
   `:class: only-light` and `only-dark`), and present.

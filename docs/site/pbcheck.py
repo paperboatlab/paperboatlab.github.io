@@ -1,7 +1,7 @@
 """Sphinx extension: the checks of docs written to the design (docs-design §4 and §5).
 
-Docs on the design are those that mark their sections with help ids (pbref: `.. help-id::` and
-export/help-ids.json); docs from before it build as they did. On the design, the build fails when:
+Docs on the design are those that mark their sections with help ids (pbref: `.. help-id::` and export/help-ids.json,
+or export/<name>/help-ids.json); docs from before it build as they did. On the design, the build fails when:
 
 - the notation is off: a key written with a plus (Ctrl+K: keys are `:kbd:` with spaces, Ctrl Shift F), or a menu
   path with ▸ (menu paths use ›: **View › Focus mode**);
@@ -15,6 +15,8 @@ from pathlib import Path
 
 from sphinx.util import logging
 
+from pbref import help_id_files
+
 logger = logging.getLogger(__name__)
 
 SHOTS = "_static/shots"
@@ -24,7 +26,7 @@ SHOT_NAME = re.compile(r"^[a-z0-9]+-[a-z0-9-]+-(light|dark)\.(webp|png)$")
 
 
 def on_design(env) -> bool:
-    return bool(getattr(env, "pb_help_ids", None)) and (Path(env.srcdir) / "export" / "help-ids.json").exists()
+    return bool(getattr(env, "pb_help_ids", None)) and bool(help_id_files(Path(env.srcdir)))
 
 
 def notation(text: str) -> list[tuple[int, str]]:

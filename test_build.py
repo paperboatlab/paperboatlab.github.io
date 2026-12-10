@@ -469,6 +469,48 @@ class DocsDesign(unittest.TestCase):
             self.assertNotEqual(res.returncode, 0)
             self.assertIn("help-id goes right after a section's title", res.stderr)
 
+    def test_the_platforms_two_exports(self) -> None:
+        """The platform exports one folder per program (export/paperboat/, the CLI; export/launcher/, the Launcher):
+        pb-reference takes it with :export:, and :shared: own gives the kit's messages, the platform's own, their
+        sections. Its help ids are one set, marked over time: an id with no section is a warning, not a failure."""
+        def ex(app, msgs, extra=()):
+            head = {"app": app, "version": "0.6.0"}
+            return {f"export/{app}/messages.json": json.dumps({"schema": "paperboat-messages/1", **head, "messages": msgs}),
+                    f"export/{app}/help-ids.json": json.dumps({"schema": "paperboat-help-ids/1", **head, "ids": [
+                        *({"id": m["id"], "kind": "message", "title": m["title"]} for m in msgs), *extra]})}
+        cli = [{"id": "paperboat.msg.app-needs-tool", "level": "error", "from": "server", "title": "{app} needs {tool}",
+                "meaning": "Missing.", "fix": "Install it."}]
+        launcher = [{"id": "launcher.msg.up-to-date", "level": "done", "from": "page", "title": "Up to date",
+                     "meaning": "Nothing newer.", "fix": "Nothing."},
+                    {"id": "kit.msg.copied", "level": "done", "from": "kit", "title": "{what} copied", "meaning": "Copied.", "fix": "Nothing."}]
+        files = {"index.rst": "Paperboat\n=========\n\nThe platform.\n\n.. toctree::\n\n   user/launcher\n   user/messages-cli\n   user/messages-launcher\n",
+                 "user/launcher.rst": "Launcher\n========\n\nApps\n----\n\n.. help-id:: launcher.page.apps\n\nThe apps.\n",
+                 "user/messages-cli.rst": "CLI messages\n============\n\n.. pb-reference:: messages\n   :export: paperboat\n",
+                 "user/messages-launcher.rst": "Launcher messages\n=================\n\n.. pb-reference:: messages\n   :export: launcher\n   :shared: own\n",
+                 **ex("paperboat", cli), **ex("launcher", launcher, ({"id": "launcher.page.apps", "kind": "page", "title": "Apps"},
+                                                                     {"id": "launcher.dialog.about", "kind": "dialog", "title": "About"}))}
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            res = build_docs(files, out, name="paperboat")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertIn("1 help ids have no section yet (launcher.dialog.about)", res.stderr)
+            self.assertIn('id="paperboat-msg-app-needs-tool"', (out / "user/messages-cli.html").read_text())
+            launcher_page = (out / "user/messages-launcher.html").read_text()
+            self.assertIn('id="kit-msg-copied"', launcher_page)                 # the kit's message: the platform's own
+            self.assertNotIn("every Paperboat app shows the same way", launcher_page)
+            self.assertIn("#kit-msg-copied", (out / "help/kit.msg.copied.html").read_text())
+            self.assertIn("url=../user/launcher.html#launcher-page-apps", (out / "help/launcher.page.apps.html").read_text())
+            self.assertFalse((out / "help/launcher.dialog.about.html").exists())   # build.py's help_redirects writes it
+            # an app's docs are strict: the same id missing fails them
+            res = build_docs(files, Path(tmp) / "app")
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("help id launcher.dialog.about (dialog: About) has no section", res.stderr)
+            # an export that isn't there is said, as the kind's
+            files["user/messages-cli.rst"] = files["user/messages-cli.rst"].replace(":export: paperboat", ":export: tui")
+            res = build_docs(files, Path(tmp) / "none", name="paperboat")
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("no export/tui/messages.json beside the docs", res.stderr)
+
     def test_docs_from_before_the_design_build_as_before(self) -> None:
         """An export without a help-id anywhere: the old docs of an app that already exports (Julix's main before
         its rewrite) build, without the checks."""
@@ -786,6 +828,60 @@ class DesignDocsPaths(unittest.TestCase):
             self.assertEqual([(d["version"], d.get("design")) for d in entry["docs"]], [("next", None), ("0.4.1", False)])
             self.assertIn("#demo-panel-flow", (out / "docs/demo/next/help/demo.panel.flow.html").read_text())
 
+
+
+    def test_the_platforms_docs_and_the_launchers_help(self) -> None:
+        """Paperboat 0.6.0's CLI opens /docs/paperboat/0.6.0/help/<id>.html and its Launcher
+        /docs/launcher/0.6.0/help/<id>.html: the platform's docs are built there too (its release branch, and its main
+        as next) from the version that exports help ids, beside /paperboat/; an older version stays in the picker at
+        /paperboat/<tag>/. The Launcher has no docs of its own: each of its ids leads to the Paperboat docs' section,
+        and an id no section names yet to the best page."""
+        ids = lambda app, entries: json.dumps({"schema": "paperboat-help-ids/1", "app": app, "version": "0.6.0", "ids": entries})
+        docs = {"docs/index.rst": "Paperboat\n=========\n\nThe platform, its manuals.\n\n.. toctree::\n\n   user/index\n",
+                "docs/user/index.rst": "User manual\n===========\n\nFor everyone.\n\n.. toctree::\n\n   launcher\n",
+                "docs/user/launcher.rst": "Launcher\n========\n\nApps\n----\n\n.. help-id:: launcher.page.apps\n\nThe apps.\n",
+                "docs/export/paperboat/help-ids.json": ids("paperboat", [{"id": "paperboat.msg.hosted-stale", "kind": "message", "title": "stale"}]),
+                "docs/export/launcher/help-ids.json": ids("launcher", [{"id": "launcher.page.apps", "kind": "page", "title": "Apps"},
+                                                                     {"id": "launcher.dialog.about", "kind": "dialog", "title": "About"}])}
+        with tempfile.TemporaryDirectory() as tmp_str:
+            tmp = Path(tmp_str)
+            work, out = tmp / "work", tmp / "out"
+            remote = tmp / "remotes/paperboat"
+            init_repo(remote, {"apps.toml": "", "docs/index.rst": "Paperboat\n=========\n\nThe platform.\n"}, branch="main")
+            git(remote, "tag", "v0.5.0")
+            for rel, content in docs.items():
+                (remote / rel).parent.mkdir(parents=True, exist_ok=True)
+                (remote / rel).write_text(content)
+            git(remote, "add", "-A"); git(remote, "commit", "-qm", "0.6.0"); git(remote, "tag", "v0.6.0")
+            git(remote, "branch", "release", "v0.6.0")
+            init_repo(work / "simplicial", {"toolkits.toml": ""}, branch="dev")
+            git(tmp, "clone", "-q", str(remote), str(work / "platform"))
+            old_argv, old_env = sys.argv, dict(__import__("os").environ)
+            try:
+                sys.argv = ["build.py", "--work", str(work), "--out", str(out), "--engine", "unused"]
+                self.assertEqual(build.main(), 0)
+            finally:
+                sys.argv = old_argv
+                __import__("os").environ.clear(); __import__("os").environ.update(old_env)
+            org = build.SITE_ORG_URL
+            self.assertIn(f"url={org}docs/paperboat/0.6.0/", (out / "docs/paperboat/index.html").read_text())
+            self.assertTrue((out / "docs/paperboat/next/user/launcher.html").exists())
+            self.assertFalse((out / "docs/paperboat/0.5.0").exists())
+            page = (out / "docs/paperboat/0.6.0/user/launcher.html").read_text()
+            self.assertIn(f'href="{org}paperboat/v0.5.0/"', page)                   # 0.5.0 in the picker, as it was
+            self.assertTrue((out / "paperboat/user/launcher.html").exists())        # /paperboat/ stays
+            to = lambda f: re.search(r'url=([^"]+)"', f.read_text()).group(1)
+            self.assertEqual(to(out / "docs/paperboat/0.6.0/help/launcher.page.apps.html"), "../user/launcher.html#launcher-page-apps")
+            self.assertEqual(to(out / "docs/paperboat/0.6.0/help/paperboat.msg.hosted-stale.html"), "../index.html")   # the best page
+            self.assertEqual(to(out / "docs/paperboat/0.6.0/help/launcher.dialog.about.html"), "../user/index.html")    # the user manual
+            self.assertEqual(to(out / "docs/launcher/0.6.0/help/launcher.page.apps.html"),
+                             f"{org}docs/paperboat/0.6.0/user/launcher.html#launcher-page-apps")
+            self.assertEqual(to(out / "docs/launcher/0.6.0/help/launcher.dialog.about.html"), f"{org}docs/paperboat/0.6.0/user/index.html")
+            self.assertFalse((out / "docs/launcher/0.6.0/help/paperboat.msg.hosted-stale.html").exists())   # the CLI's
+            self.assertIn(f"url={org}docs/paperboat/0.6.0/", (out / "docs/launcher/index.html").read_text())
+            help_ids = json.loads((out / "docs/paperboat/0.6.0/help.json").read_text())["help_ids"]
+            self.assertEqual(help_ids["launcher.page.apps"], f"{org}docs/paperboat/0.6.0/user/launcher.html#launcher-page-apps")
+            self.assertEqual(help_ids["paperboat.msg.hosted-stale"], f"{org}docs/paperboat/0.6.0/index.html")
 
 
 class AppPages(unittest.TestCase):
