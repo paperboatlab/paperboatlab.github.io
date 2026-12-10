@@ -1080,7 +1080,7 @@ class ReleaseGate(unittest.TestCase):
         between guides (#363), the hub-site action (#367 to #369), versions, the Unreleased banner and search across
         guides in reader.js (#365); the 0.4.0 text stays. Known: a wikilink's #heading (malachite#385) and Open in
         browser on an export (paperboat-ui#347). No malachite gate. Cells writing into the hub (#263) need
-        paperboatd's readonly_paths, so that text waits for paperboat 0.6.0, as in 0.3.0."""
+        paperboatd's readonly_paths, which paperboat 0.6.0 has: that text shows plainly, the read-only text is gone."""
         page = build.app_page("malachite")
         self.assertIn("v0.5.0", page)
         self.assertNotIn("v0.4.0", page)
@@ -1095,12 +1095,9 @@ class ReleaseGate(unittest.TestCase):
                      "hub-site action", "malachite#385", "paperboat-ui#347"):
             self.assertIn(text, page)
         self.assertNotIn("malachite", build.gated_repos())
-        before, after = (build.app_page("malachite", {"paperboat": t}) for t in ("v0.5.0", "v0.6.0"))
-        self.assertIn("The sessions see the hub read-only", before)
-        self.assertNotIn("A cell also writes into the hub you opened", before)
-        self.assertIn("A cell also writes into the hub you opened", after)
-        self.assertNotIn("The sessions see the hub read-only", after)
-        for t in (before, after):
+        for t in (build.app_page("malachite", {"paperboat": t}) for t in ("v0.5.0", "v0.6.0", None)):
+            self.assertIn("A cell also writes into the hub you opened, beside its note (with Paperboat 0.6.0 or newer)", t)
+            self.assertNotIn("The sessions see the hub read-only", t)
             self.assertEqual(t.count("<h3>Cells that read the other apps&#x27; files</h3>"), 1)
             self.assertIn("a Julix script embedded in it is a run card", t)
         for shot in ("notes", "blocks", "equations", "results", "cells-articula", "reader", "contents", "graph", "hub",
@@ -1111,8 +1108,8 @@ class ReleaseGate(unittest.TestCase):
     def test_simplicial_041(self) -> None:
         """Simplicial 0.4.1 (0.4.0 was tagged, never published): Screenshot and annotate (Alt S), F1, the bar's icons
         only down to 560 px, faster runs, a station that runs an FMU refused with articula export --from-pst (#401),
-        and no simplicial gate. Faces from the build image (simplicial#413) need paperboat#452, so that text waits for
-        paperboat 0.6.0; before it, a toolkit's face loads once the toolkit is installed."""
+        and no simplicial gate. Faces from the build image (simplicial#413) need paperboat#452, which paperboat 0.6.0 has:
+        that text shows plainly, over the toolkit-station shot taken at 0.6.0, and the installed-toolkit text is gone."""
         page = build.app_page("simplicial")
         self.assertIn("v0.4.1", page)
         self.assertNotIn("v0.3.0", page)
@@ -1122,11 +1119,10 @@ class ReleaseGate(unittest.TestCase):
         self.assertIn("articula export --from-pst &lt;file&gt;.pst", page)
         self.assertNotIn("FMU path, whose FMU is native code", page)
         self.assertNotIn("simplicial", build.gated_repos())
-        before, after = (build.app_page("simplicial", {"paperboat": t}) for t in ("v0.5.0", "v0.6.0"))
-        self.assertIn("once the toolkit is installed", before)
-        self.assertNotIn("from the build image, also when they arrive", before)
-        self.assertIn("from the build image, also when they arrive", after)
-        for t in (before, after):
+        for t in (build.app_page("simplicial", {"paperboat": t}) for t in ("v0.5.0", "v0.6.0", None)):
+            self.assertIn("from the build image (Paperboat 0.6.0 or newer), also when they arrive", t)
+            self.assertNotIn("once the toolkit is installed", t)
+            self.assertNotIn("Load again and Install…", t)
             self.assertEqual(t.count("<h3>Toolkit stations</h3>"), 1)
         for shot in ("setup", "run", "flow", "toolkit", "annotate"):
             self.assertIn(f"{shot}-light.webp", page)
@@ -1229,6 +1225,29 @@ class ReleaseGate(unittest.TestCase):
         self.assertNotIn("package install julixplot", page)
         self.assertIn("restarts on its own once nothing runs in it", page)
         self.assertIn("paperboat update --install", page)
+
+    def test_paperboat_060(self) -> None:
+        """Paperboat 0.6.0 (cb004df): Node.js for Malachite and Julix (app install warns, app open refuses, the rpm and
+        deb recommend nodejs; node and brew found on macOS from the Finder), where each app came from (its GitHub
+        release), app update installing again the add-ons an app hosts and doctor saying stale ones, with paperboat#537,
+        an index entry's prebuilt plugin (optimization 0.2.3), an app's app.toml in an index and app check, #538's
+        libraries; the retaken Launcher shots. No page carries a 0.6.0 gate any more, and nothing of the .pbr file type
+        or the results format (after v0.6.0) is said."""
+        page = build.download_page()
+        for text in ("Node.js 22.18 or newer", "the rpm and the deb recommend nodejs", "opening it refuses, naming the command",
+                     "also when the Launcher is opened from the Finder or the Dock", "its GitHub release",
+                     "paperboat app update simplicial", "paperboat package doctor says when one went in for another version",
+                     "paperboat/issues/537", "paperboat package remove optimization", "prebuilt WebAssembly plugin",
+                     "from its 0.2.3", "packages/&lt;app&gt;/&lt;version&gt;/app.toml", "check_index", "paperboat app check",
+                     "mesa-libgbm and alsa-lib", "libgbm1", "paperboat/issues/538", "Paperboat 0.6.0: each card says where"):
+            self.assertIn(text, page)
+        for app in ("simplicial", "malachite"):
+            self.assertNotIn('"0.6.0"', (build.PAGES / f"{app}.toml").read_text())
+        for f in [*build.PAGES.glob("*.toml"), build.PAGES / "download.html"]:
+            self.assertNotIn(".pbr", f.read_text(), f.name)
+        for shot in ("launcher-apps", "launcher-packages"):
+            for theme in ("light", "dark"):
+                self.assertTrue((build.PAGES / "download" / f"{shot}-{theme}.webp").exists())
 
 class ReaderPilot(unittest.TestCase):
     """The reader pilot (reader-pilot/README.md): Julix's next docs as a Malachite hub, exported by Malachite 0.4.0

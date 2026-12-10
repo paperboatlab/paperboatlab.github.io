@@ -117,8 +117,8 @@ julix#158 with paperboat#430 in paperboat v0.5.0; the Figure panel's Save, julix
 #165; Articula: narrow windows with the Variables sheet in the fit, articula#284 and #285) were released with their
 text, so it went in plainly, with no gate. Malachite's 0.3.0 (a narrow window and the bar's icons only, malachite#265 and #266; the stopped-server card,
 #264; keys typed after New note, #270) was released with its text, so it went in plainly. Its cells writing into the
-hub (malachite#263) need paperboatd's `readonly_paths`, which paperboat's main has and v0.5.0 doesn't: that text is
-gated on `0.6.0`, with the read-only text before it. Malachite's 0.4.0 (Malachite reader, malachite#339; the toctree
+hub (malachite#263) need paperboatd's `readonly_paths`, which is in paperboat v0.6.0: that text shows plainly, saying
+it needs Paperboat 0.6.0, and its `0.6.0` gate and the read-only text before it are gone. Malachite's 0.4.0 (Malachite reader, malachite#339; the toctree
 block and its Contents card, #334 and #337; Settings › Hub › Reader, #335; Export hub as a site and `paperboat hub
 site`, and Export note as HTML, #343; the `<malachite-reader>` element and `?embed`, #342; Reveal in Files and web
 pages, #328; the kit's graph without jitter and the bar's fit at every scale, #306 and #279) was released with its
@@ -139,8 +139,12 @@ old FMU-path `.pst` with `articula export --from-pst` (articula#295), released w
 refusing a station that runs an FMU in check, pack and start, naming that command (simplicial#401), is in its v0.4.1 (v0.4.0
 was tagged, never published), with Screenshot and annotate, F1, the bar's icons only and faster runs: plainly, no
 simplicial gate. Its Board loading the faces of toolkits a module takes from the build image (simplicial#413) needs
-`paperboat module build` to place them (paperboat#452), which paperboat's main has and v0.5.0 doesn't: that text is
-gated on `0.6.0`, with the installed-toolkit text before it.
+`paperboat module build` to place them (paperboat#452), which is in paperboat v0.6.0: that text shows plainly, saying
+it needs Paperboat 0.6.0, over the toolkit-station shot taken at 0.6.0, and its `0.6.0` gate and the installed-toolkit
+text before it are gone. Paperboat 0.6.0's own changes (Node.js for the apps that need it, where each app came from,
+app update installing again the add-ons an app hosts, an index entry's prebuilt plugin, app check) went on
+`/download/` plainly, with their known limits (paperboat#537, #538) where a user meets them. The `.pbr` file type and
+the results format are on paperboat's main after v0.6.0, and the site says nothing of them yet.
 The station host that runs a C++ station from its module (`paperboat-station`, paperboat#301, W4) is in paperboat v0.5.0,
 with the optional toolkits in the build image (paperboat#392), and Simplicial v0.3.0 starts stations with it and needs
 Paperboat 0.5.0: `/download/` and Simplicial's page say so plainly. A station that needs a toolkit the image lacks, or one an

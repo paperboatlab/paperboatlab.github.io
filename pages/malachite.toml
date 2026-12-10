@@ -50,15 +50,8 @@ text = "A cell in a note runs in the note's folder, so it can read the data file
 shot = "results"
 
 [[feature]]
-until = "0.6.0"
 title = "Cells that read the other apps' files"
-text = "A note brings together what the other apps make in the hub: a Julix script embedded in it is a run card that runs in the note, in the script's folder as Julix runs it; an Articula model shows the classes it declares and a Simplicial flow its blocks and wires, read-only, each opened in its own app to run. A cell runs in the note's folder, so it reads what those apps keep in the hub: Articula's exported run.csv or linear model, a Julix script it includes to use the values it works out, a Simplicial flow file, which is JSON. Cells run in the hub's own Julia and Python sessions, apart from Julix's: a cell has what a script sets once it has run that script, not what Julix's session holds. The sessions see the hub read-only, so a cell or a run card reads the hub's files but doesn't change them."
-shot = "cells-articula"
-
-[[feature]]
-since = "0.6.0"
-title = "Cells that read the other apps' files"
-text = "A note brings together what the other apps make in the hub: a Julix script embedded in it is a run card that runs in the note, in the script's folder as Julix runs it; an Articula model shows the classes it declares and a Simplicial flow its blocks and wires, read-only, each opened in its own app to run. A cell runs in the note's folder, so it reads what those apps keep in the hub: Articula's exported run.csv or linear model, a Julix script it includes to use the values it works out, a Simplicial flow file, which is JSON. Cells run in the hub's own Julia and Python sessions, apart from Julix's: a cell has what a script sets once it has run that script, not what Julix's session holds. A cell also writes into the hub you opened, beside its note: a figure or a CSV it saves shows in Files at once, and the hub's history keeps it. It never writes the hub's own .malachite folder, and an example stays read-only: copy it to make a hub of your own."
+text = "A note brings together what the other apps make in the hub: a Julix script embedded in it is a run card that runs in the note, in the script's folder as Julix runs it; an Articula model shows the classes it declares and a Simplicial flow its blocks and wires, read-only, each opened in its own app to run. A cell runs in the note's folder, so it reads what those apps keep in the hub: Articula's exported run.csv or linear model, a Julix script it includes to use the values it works out, a Simplicial flow file, which is JSON. Cells run in the hub's own Julia and Python sessions, apart from Julix's: a cell has what a script sets once it has run that script, not what Julix's session holds. A cell also writes into the hub you opened, beside its note (with Paperboat 0.6.0 or newer): a figure or a CSV it saves shows in Files at once, and the hub's history keeps it. It never writes the hub's own .malachite folder, and an example stays read-only: copy it to make a hub of your own."
 shot = "cells-articula"
 
 [[feature]]
