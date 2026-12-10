@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-app="malachite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="malachite-reader" content="../">
+<title>Cells and runs · Julix docs</title>
+<link rel="icon" href="../reader/icon.png">
+<link rel="stylesheet" href="../reader.css">
+<style>.site{display:grid;grid-template-columns:minmax(12rem,18rem) minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 2rem;max-width:72rem;margin:0 auto;padding:1rem}.site-bar{grid-column:1/-1;padding:.5rem 0 1rem}.site-bar a{display:inline-flex;gap:.5rem;align-items:center;font-weight:600;color:inherit;text-decoration:none}.site-contents ol,.site-contents ul{list-style:none;margin:0;padding-left:1rem}.site-contents>ol{padding-left:0}.site-contents a{display:block;padding:.15rem 0;color:inherit}.site-contents a[aria-current]{font-weight:600}.site-contents h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;margin:1rem 0 .25rem}.site-pn{display:flex;justify-content:space-between;gap:1rem;margin:2rem 0 1rem}.site-pn a[rel=next]{margin-left:auto;text-align:right}.site-foot{display:flex;justify-content:space-between;font-size:.8rem;opacity:.7}@media (max-width:640px){.site{grid-template-columns:1fr}}</style>
+<script type="module" src="../reader.js"></script>
+</head>
+<body>
+<div class="site">
+<header class="site-bar"><a href="../index.html"><img src="../reader/icon.png" alt="" width="24" height="24">Julix docs</a></header>
+<nav class="site-contents" aria-label="Contents"><ol><li><a href="../index.html">Julix</a></li></ol><ol><li><a href="../getting-started.html"><span class="n">1</span> Getting started</a></li><li><a href="../guides/index.html"><span class="n">2</span> Guides</a><ol><li><a href="../guides/new-script.html"><span class="n">2.1</span> Make a new script</a></li><li><a href="../guides/split-into-cells.html"><span class="n">2.2</span> Split a script into cells</a></li><li><a href="../guides/run-code.html"><span class="n">2.3</span> Run a script, a cell or a line</a></li><li><a href="../guides/use-the-console.html"><span class="n">2.4</span> Try an expression in the console</a></li><li><a href="../guides/stop-or-restart.html"><span class="n">2.5</span> Stop a run or start Julia afresh</a></li><li><a href="../guides/debug-a-script.html"><span class="n">2.6</span> Debug a script</a></li><li><a href="../guides/use-a-package.html"><span class="n">2.7</span> Use a Julia package</a></li><li><a href="../guides/inspect-a-variable.html"><span class="n">2.8</span> Look at and change a variable</a></li><li><a href="../guides/look-at-a-figure.html"><span class="n">2.9</span> Look at a figure</a></li><li><a href="../guides/open-a-folder.html"><span class="n">2.10</span> Open a folder or a hub</a></li><li><a href="../guides/open-an-example.html"><span class="n">2.11</span> Open an example</a></li><li><a href="../guides/manage-files.html"><span class="n">2.12</span> Rename, move and undo in Files</a></li><li><a href="../guides/arrange-the-window.html"><span class="n">2.13</span> Arrange the panels</a></li><li><a href="../guides/write-files.html"><span class="n">2.14</span> Write results into your folder</a></li><li><a href="../guides/save-a-figure.html"><span class="n">2.15</span> Save a figure</a></li><li><a href="../guides/take-a-screenshot.html"><span class="n">2.16</span> Take and annotate a screenshot</a></li><li><a href="../guides/make-a-package.html"><span class="n">2.17</span> Make a package from your scripts</a></li></ol></li><li><a href="index.html"><span class="n">3</span> Concepts</a><ol><li><a href="folder-and-session.html"><span class="n">3.1</span> The folder and its session</a></li><li><a href="cells-and-runs.html" aria-current="page"><span class="n">3.2</span> Cells and runs</a></li><li><a href="figures.html"><span class="n">3.3</span> Figures</a></li><li><a href="examples.html"><span class="n">3.4</span> Examples</a></li></ol></li><li><a href="../reference/index.html"><span class="n">4</span> Reference</a><ol><li><a href="../reference/interface.html"><span class="n">4.1</span> Interface</a></li><li><a href="../reference/shortcuts.html"><span class="n">4.2</span> Shortcuts</a></li><li><a href="../reference/settings.html"><span class="n">4.3</span> Settings</a></li><li><a href="../reference/commands.html"><span class="n">4.4</span> Commands</a></li><li><a href="../reference/formats.html"><span class="n">4.5</span> Formats</a></li><li><a href="../reference/messages.html"><span class="n">4.6</span> Messages</a></li></ol></li><li><a href="../with-other-apps.html"><span class="n">5</span> With other apps</a></li><li><a href="../release-notes.html"><span class="n">6</span> Release notes</a></li></ol><h2>Other pages</h2><ul><li><a href="../technical/index.html">Working on Julix&#39;s docs</a></li></ul></nav>
+<main class="site-page">
+<article class="doc reader-doc" data-page="concepts/cells-and-runs.html">
+<div class="callout ink" data-callout="info"><div class="callout-title"><svg class="pb-icon callout-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M8.568 1.031A6.8 6.8 0 0 1 12.76 3.05a7.06 7.06 0 0 1 .46 9.39 6.85 6.85 0 0 1-8.58 1.74 7 7 0 0 1-3.12-3.5 7.12 7.12 0 0 1-.23-4.71 7 7 0 0 1 2.77-3.79 6.8 6.8 0 0 1 4.508-1.149zM9.04 13.88a5.89 5.89 0 0 0 3.41-2.07 6.07 6.07 0 0 0-.4-8.06 5.82 5.82 0 0 0-7.43-.74 6.06 6.06 0 0 0 .5 10.29 5.81 5.81 0 0 0 3.92.58zM7.375 6h1.25V5h-1.25v1zm1.25 1v4h-1.25V7h1.25z"/></svg><span>Pilot · unreleased docs (Julix next)</span></div><div class="callout-body"><p>These docs follow Julix&#39;s main branch, ahead of its next release. <a href="https://paperboatlab.org/apps/julix/" target="_blank" rel="noreferrer">The released Julix&#39;s docs</a></p>
+</div></div><h1>Cells and runs</h1>
+<p>A script is plain Julia, split into cells by lines that start with <code>##</code>. A run sends a script, a cell, a line or a console expression to the session.</p>
+<h2 id="what-it-is">What it is</h2>
+<p>A line that starts with <code>##</code> opens a cell; the cell runs to the line before the next <code>##</code>, or to the end. The lines before the first <code>##</code> are a cell too. The text after <code>##</code> is the cell&#39;s title. A <code>.jl</code> with cells is still an ordinary Julia file: Julia reads <code>##</code> as a comment, so it runs anywhere Julia does.</p>
+<div class="cell static" role="group" aria-label="Cell 1, julia"><div class="chd"><span class="tag">julia</span><span>[1]</span></div><div class="code"><pre class="code static"><code class="language-julia">## Load the data          ← a cell: this line to the next ##
+t = collect(range(0, 60; length = 200))
+
+## Fit it                 ← the next cell
+K̂, τ̂ = fit(t, h)</code></pre></div></div><p>There are four kinds of run: the <strong>script</strong> (every cell, top to bottom), the <strong>cell</strong> at the cursor, the <strong>line</strong> or the selection, and an expression typed in the <strong>console</strong>. Runs queue: the session takes one at a time, in the order you started them.</p>
+<h2 id="why-it-works-this-way">Why it works this way</h2>
+<p>Working through a problem is running a piece, looking at the result, changing it and running it again. Cells give the pieces names and borders without turning the file into a notebook format: the file stays the record, and the outputs stay in the window.</p>
+<h2 id="what-it-means-for-you">What it means for you</h2>
+<ul>
+<li><strong>Each run keeps its line numbers.</strong> A cell run from line 40 reports an error at line 42 of the file, not of the cell, and the run controls take you there.</li>
+<li><strong>Each line shows what it made.</strong> After a run, a line that assigns a name shows its value at the line&#39;s right end: a number, a sparkline for a vector, a small heatmap for a matrix, or <strong>→ figure</strong>. It goes once you change the line.</li>
+<li><strong>The script is saved before it runs</strong>, and as you pause typing.</li>
+<li><strong>A run&#39;s last value is shown</strong>, in the console, or as a figure when it draws itself as SVG or PNG.</li>
+<li><code>clear()</code> and <code>clc()</code>, each on a line of its own at the start of the line, split a run: <code>clear()</code> empties the session (no variables) and the rest of the run goes on; <code>clc()</code> clears the console.</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><a class="wl" data-wl="guides/split-into-cells.md" href="../guides/split-into-cells.html">Split a script into cells</a></li>
+<li><a class="wl" data-wl="guides/run-code.md" href="../guides/run-code.html">Run a script, a cell or a line</a></li>
+<li><a class="wl" data-wl="concepts/figures.md" href="figures.html">Figures</a></li>
+</ul>
+
+</article>
+<nav class="site-pn" aria-label="Previous and next"><a rel="prev" href="folder-and-session.html"><small>Previous</small> The folder and its session</a><a rel="next" href="figures.html"><small>Next</small> Figures</a></nav>
+<footer class="site-foot"><span>concepts/cells-and-runs.html</span><span>page 23 of 34</span></footer>
+</main>
+</div>
+</body>
+</html>

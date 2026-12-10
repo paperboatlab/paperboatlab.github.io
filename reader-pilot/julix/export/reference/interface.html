@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en" data-app="malachite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="malachite-reader" content="../">
+<title>Interface · Julix docs</title>
+<link rel="icon" href="../reader/icon.png">
+<link rel="stylesheet" href="../reader.css">
+<style>.site{display:grid;grid-template-columns:minmax(12rem,18rem) minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 2rem;max-width:72rem;margin:0 auto;padding:1rem}.site-bar{grid-column:1/-1;padding:.5rem 0 1rem}.site-bar a{display:inline-flex;gap:.5rem;align-items:center;font-weight:600;color:inherit;text-decoration:none}.site-contents ol,.site-contents ul{list-style:none;margin:0;padding-left:1rem}.site-contents>ol{padding-left:0}.site-contents a{display:block;padding:.15rem 0;color:inherit}.site-contents a[aria-current]{font-weight:600}.site-contents h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;margin:1rem 0 .25rem}.site-pn{display:flex;justify-content:space-between;gap:1rem;margin:2rem 0 1rem}.site-pn a[rel=next]{margin-left:auto;text-align:right}.site-foot{display:flex;justify-content:space-between;font-size:.8rem;opacity:.7}@media (max-width:640px){.site{grid-template-columns:1fr}}</style>
+<script type="module" src="../reader.js"></script>
+</head>
+<body>
+<div class="site">
+<header class="site-bar"><a href="../index.html"><img src="../reader/icon.png" alt="" width="24" height="24">Julix docs</a></header>
+<nav class="site-contents" aria-label="Contents"><ol><li><a href="../index.html">Julix</a></li></ol><ol><li><a href="../getting-started.html"><span class="n">1</span> Getting started</a></li><li><a href="../guides/index.html"><span class="n">2</span> Guides</a><ol><li><a href="../guides/new-script.html"><span class="n">2.1</span> Make a new script</a></li><li><a href="../guides/split-into-cells.html"><span class="n">2.2</span> Split a script into cells</a></li><li><a href="../guides/run-code.html"><span class="n">2.3</span> Run a script, a cell or a line</a></li><li><a href="../guides/use-the-console.html"><span class="n">2.4</span> Try an expression in the console</a></li><li><a href="../guides/stop-or-restart.html"><span class="n">2.5</span> Stop a run or start Julia afresh</a></li><li><a href="../guides/debug-a-script.html"><span class="n">2.6</span> Debug a script</a></li><li><a href="../guides/use-a-package.html"><span class="n">2.7</span> Use a Julia package</a></li><li><a href="../guides/inspect-a-variable.html"><span class="n">2.8</span> Look at and change a variable</a></li><li><a href="../guides/look-at-a-figure.html"><span class="n">2.9</span> Look at a figure</a></li><li><a href="../guides/open-a-folder.html"><span class="n">2.10</span> Open a folder or a hub</a></li><li><a href="../guides/open-an-example.html"><span class="n">2.11</span> Open an example</a></li><li><a href="../guides/manage-files.html"><span class="n">2.12</span> Rename, move and undo in Files</a></li><li><a href="../guides/arrange-the-window.html"><span class="n">2.13</span> Arrange the panels</a></li><li><a href="../guides/write-files.html"><span class="n">2.14</span> Write results into your folder</a></li><li><a href="../guides/save-a-figure.html"><span class="n">2.15</span> Save a figure</a></li><li><a href="../guides/take-a-screenshot.html"><span class="n">2.16</span> Take and annotate a screenshot</a></li><li><a href="../guides/make-a-package.html"><span class="n">2.17</span> Make a package from your scripts</a></li></ol></li><li><a href="../concepts/index.html"><span class="n">3</span> Concepts</a><ol><li><a href="../concepts/folder-and-session.html"><span class="n">3.1</span> The folder and its session</a></li><li><a href="../concepts/cells-and-runs.html"><span class="n">3.2</span> Cells and runs</a></li><li><a href="../concepts/figures.html"><span class="n">3.3</span> Figures</a></li><li><a href="../concepts/examples.html"><span class="n">3.4</span> Examples</a></li></ol></li><li><a href="index.html"><span class="n">4</span> Reference</a><ol><li><a href="interface.html" aria-current="page"><span class="n">4.1</span> Interface</a></li><li><a href="shortcuts.html"><span class="n">4.2</span> Shortcuts</a></li><li><a href="settings.html"><span class="n">4.3</span> Settings</a></li><li><a href="commands.html"><span class="n">4.4</span> Commands</a></li><li><a href="formats.html"><span class="n">4.5</span> Formats</a></li><li><a href="messages.html"><span class="n">4.6</span> Messages</a></li></ol></li><li><a href="../with-other-apps.html"><span class="n">5</span> With other apps</a></li><li><a href="../release-notes.html"><span class="n">6</span> Release notes</a></li></ol><h2>Other pages</h2><ul><li><a href="../technical/index.html">Working on Julix&#39;s docs</a></li></ul></nav>
+<main class="site-page">
+<article class="doc reader-doc" data-page="reference/interface.html">
+<div class="callout ink" data-callout="info"><div class="callout-title"><svg class="pb-icon callout-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M8.568 1.031A6.8 6.8 0 0 1 12.76 3.05a7.06 7.06 0 0 1 .46 9.39 6.85 6.85 0 0 1-8.58 1.74 7 7 0 0 1-3.12-3.5 7.12 7.12 0 0 1-.23-4.71 7 7 0 0 1 2.77-3.79 6.8 6.8 0 0 1 4.508-1.149zM9.04 13.88a5.89 5.89 0 0 0 3.41-2.07 6.07 6.07 0 0 0-.4-8.06 5.82 5.82 0 0 0-7.43-.74 6.06 6.06 0 0 0 .5 10.29 5.81 5.81 0 0 0 3.92.58zM7.375 6h1.25V5h-1.25v1zm1.25 1v4h-1.25V7h1.25z"/></svg><span>Pilot · unreleased docs (Julix next)</span></div><div class="callout-body"><p>These docs follow Julix&#39;s main branch, ahead of its next release. <a href="https://paperboatlab.org/apps/julix/" target="_blank" rel="noreferrer">The released Julix&#39;s docs</a></p>
+</div></div><h1>Interface</h1>
+<p>Every part of the Julix window, in the order you see it, then every dialog. Press <code>F1</code> with the focus in a panel or dialog to open its section here.</p>
+<h2 id="f1">F1</h2>
+<p><code>F1</code> opens help for where you are:</p>
+<ul>
+<li><strong>On a panel or a dialog</strong> (the focus in <strong>Files</strong>, the <strong>Console</strong>, <strong>Settings</strong>, the command search…), it opens that part&#39;s section on this page, in the docs of the Julix version you run (<code>next</code> for a build that isn&#39;t a release). A notification&#39;s <strong>Learn more</strong> opens its entry in <a class="wl" data-wl="reference/messages.md" href="messages.html">Messages</a> the same way. This is newer than 0.3.0: in Julix 0.3.0, <code>F1</code> always opens Julia&#39;s docs.</li>
+<li><strong>In the script&#39;s text or the Console&#39;s line</strong>, or with nothing focused, it opens <strong>Help</strong> with Julia&#39;s docs: see <a class="wl" data-wl="reference/interface.md" href="interface.html">Help</a>.</li>
+</ul>
+<p><strong>Help › Julia&#39;s docs</strong> opens <strong>Help</strong> from anywhere.</p>
+<h2 id="the-bar">The bar</h2>
+<p>Across the top, left to right:</p>
+<ul>
+<li><strong>The menu bar</strong>: <strong>File</strong>, <strong>Edit</strong>, <strong>View</strong>, <strong>Kernel</strong> and <strong>Help</strong>. <strong>Kernel</strong> holds the runs and the session: run the script or a cell, debug, the run controls, interrupt, restart, and the runtimes. In a narrow window the menus fold into one key, and the bar&#39;s keys show their icons only (newer than 0.3.0).</li>
+<li><strong>The well</strong>: the folder or hub Julix works in. Its <strong>Files</strong> key shows <strong>Files</strong> with the focus in it (<code>Ctrl Shift E</code>); its menu opens another folder or recent one, connects to a hub, or closes the folder.</li>
+<li><strong>The runtimes key</strong>: the folder&#39;s Julia session, its version and what it runs now, with <strong>Interrupt</strong> and <strong>Restart</strong>. It says which runtime it is, and that packages are managed in the Launcher.</li>
+<li><strong>The notifications</strong>: what Julix told you, newest first.</li>
+<li><strong>The panels key</strong>: shows or hides <strong>Files</strong>, the <strong>Figure</strong>, the <strong>Console</strong> and the <strong>Workspace</strong>.</li>
+</ul>
+<p>The bar, the well and the notifications are the same in every Paperboat app; see <a href="https://paperboatlab.org/docs/paperboat/next/reference/interface.html#the-bar" target="_blank" rel="noreferrer">the bar</a> in Paperboat&#39;s docs.</p>
+<h2 id="start">Start</h2>
+<p>What the window shows with no folder open: <strong>Open folder…</strong>, <strong>Open file…</strong>, <strong>New script</strong>, <strong>Connect to a hub…</strong> (with Malachite installed), and the folders, hubs and scripts you opened lately. Drop a folder or a script on it to open it. The Start page is the same in every Paperboat app; see <a href="https://paperboatlab.org/docs/paperboat/next/reference/interface.html#start" target="_blank" rel="noreferrer">the Start page</a>.</p>
+<p><img class="rd-media" src="../shots/julix-interface-start-light.webp" alt="The Start page&#39;s left column: Open folder…, Open file…, New script, and the place to drop a folder or a file."></p>
+<h2 id="files">Files</h2>
+<p>The folder&#39;s files, as a tree; the count of files beside its name.</p>
+<ul>
+<li><strong>The head&#39;s keys</strong>: <strong>New script</strong> (<code>Ctrl N</code>), <strong>New folder</strong>, <strong>⋯</strong> (undo and redo the last step, and <strong>Trash</strong>), and the key that hides the panel (<code>Ctrl B</code>).</li>
+<li><strong>A click</strong> on a script opens it in the preview tab; a double click keeps it open.</li>
+<li><strong>A row&#39;s menu</strong> (right click): for a script, <strong>Open</strong>, <strong>Open to the side</strong>, <strong>Run</strong> (<code>F5</code>), <strong>Rename…</strong> (<code>F2</code>), <strong>Duplicate</strong>, <strong>Copy path</strong>, <strong>Reveal in file manager</strong>, <strong>Make a package from these…</strong> and <strong>Move to trash</strong> (<code>Del</code>); for a folder, <strong>New script here</strong>, <strong>New folder here</strong>, <strong>Rename…</strong>, <strong>Copy path</strong>, <strong>Reveal in file manager</strong> and <strong>Move to trash</strong>. For a file another app opens (a <code>.mo</code>, <code>.pst</code>, <code>.psf</code> or <code>.md</code>), the menu also has <strong>Open in</strong> and that app: it opens the file there, as a click on it does.</li>
+<li><strong>Choosing several:</strong> <code>Ctrl</code> click, <code>Shift</code> click, <code>Shift Up</code>, <code>Shift Down</code>, <code>Ctrl Space</code>, <code>Ctrl A</code>; <code>Escape</code> lets them go.</li>
+<li><strong>The foot</strong>: the folder&#39;s path, or <em>history kept by Malachite</em> in a hub.</li>
+</ul>
+<p>In an example, the tree only opens files and copies paths. Undo, the trash and choosing several are the same in every app; see <a href="https://paperboatlab.org/docs/paperboat/next/reference/interface.html#files" target="_blank" rel="noreferrer">Files</a>.</p>
+<h2 id="script">Script</h2>
+<p>The open scripts and the editor.</p>
+<ul>
+<li><strong>The tabs</strong>: one per open script. A preview tab, its name in italic, shows a script you only looked at; the next one takes its place. Typing, a run, a double click, <strong>Pin</strong> or <strong>Keep open</strong> keeps it. Up to twelve kept tabs stay open. A running script&#39;s tab shows a spinner; an unsaved one, a dot. A tab&#39;s menu has <strong>Close</strong>, <strong>Close others</strong>, <strong>Close to the right</strong>, <strong>Close saved</strong>, <strong>Close all</strong>, <strong>Pin</strong>, <strong>Keep open</strong> and the file&#39;s menu.</li>
+<li><strong>Run cell</strong>, at the right of the tabs: runs the cell at the cursor (<code>Ctrl Enter</code>).</li>
+<li><strong>The editor</strong>: Julia with its colours, completion and lint from the session. A rule marks each <code>##</code> line; the cell at the cursor is tinted. The lines a run takes are outlined, with a spinner. After a run, a line that assigned a value shows it at its right end; <strong>→ figure</strong> shows the figure it drew. Left of the line numbers, the breakpoints; an arrow marks the line a debug run waits at.</li>
+<li><strong>The foot</strong>: the line, the column and the cell (<em>cell 3 of 10</em>), and the run keys.</li>
+</ul>
+<p>Each script keeps its own undo, cursor and scroll while another shows. What you type is saved once you pause. A script changed on disk while it is open comes in as one more step that <code>Ctrl Z</code> takes back. Preview tabs are the same in every app; see <a href="https://paperboatlab.org/docs/paperboat/next/reference/interface.html#preview-tabs" target="_blank" rel="noreferrer">preview tabs</a>.</p>
+<h2 id="figure">Figure</h2>
+<p>The figure shown, beside the script; its head names the figure and its script.</p>
+<ul>
+<li><strong>Reset view</strong> (a JulixPlot figure): back to the view the script drew.</li>
+<li><strong>Save the figure…</strong>: as SVG or PNG (from 0.3.0). See <a class="wl" data-wl="guides/save-a-figure.md" href="../guides/save-a-figure.html">Save a figure</a>.</li>
+<li><strong>The figure</strong>: a JulixPlot figure drawn live (2D axes: drag pans, scroll zooms, <code>Ctrl</code> drag zooms to a box, double-click goes back; 3D axes: drag orbits); an SVG or PNG as an image.</li>
+</ul>
+<p>Drag the edge beside the script to resize it. <code>Ctrl Alt F</code> hides or shows it.</p>
+<h2 id="run-controls">Run controls</h2>
+<p>The notch at the bottom edge of the script. At rest it shows the session: <strong>Run</strong>, a run&#39;s time while it goes, <em>starting</em> or <em>precompiling</em> while Julia starts, the last run&#39;s time with ✓, where a stopped run stopped, or the line of an error in red. It opens when you point at it, when a script&#39;s run starts, with <code>Ctrl .</code> or <strong>Kernel › Run controls</strong>:</p>
+<ul>
+<li><strong>Run</strong> and the script&#39;s name (<code>F5</code>), <strong>Run cell</strong> (<code>Ctrl Enter</code>);</li>
+<li><strong>Interrupt</strong>, <strong>Restart the Julia session</strong>;</li>
+<li>the runtime, <code>julia</code> and its version: a click opens the Launcher&#39;s <strong>Runtimes</strong>;</li>
+<li>the last run&#39;s time, or its error: a click goes to the line.</li>
+</ul>
+<p>While a debug run goes: <strong>Continue</strong> (or <strong>Pause</strong>), <strong>Step over</strong>, <strong>Step in</strong>, <strong>Step out</strong>, <strong>Stop debugging</strong>, and the line it waits at with its function.</p>
+<h2 id="console">Console</h2>
+<p>What every run printed, returned, drew and threw, in order, with a line for Julia at the bottom.</p>
+<ul>
+<li>Each run starts with what ran: <code>run main.jl</code>, <code>run main.jl, cell at line 15</code>, or the expression after <code>julia&gt;</code>. Errors show in red, with the trace in your files. <strong>→ figure</strong> shows a figure.</li>
+<li><strong>The line</strong>: <code>Enter</code> runs, <code>Up</code> and <code>Down</code> recall, <code>Tab</code> completes (<code>\pi</code> <code>Tab</code> is <code>π</code>), <code>Ctrl C</code> interrupts, <code>F1</code> opens Julia&#39;s docs (<a class="wl" data-wl="reference/interface.md" href="interface.html">Help</a>), as in the script.</li>
+</ul>
+<p>The head counts the runs. <code>Ctrl J</code> hides or shows it; hidden, it keeps its head.</p>
+<h2 id="workspace">Workspace</h2>
+<p>The session, at the right: its head names the runtime, <code>julia 1.11.9</code>. Three tabs:</p>
+<ul>
+<li><strong>Variables</strong>: every variable of the session with its type and value, <strong>Filter variables</strong> above. A row opens to its value, a plot of a vector or a heatmap of a matrix, <strong>Open…</strong> and <strong>Copy value</strong>; a double click opens the editor, which changes numbers in the session.</li>
+<li><strong>Debug</strong>: <strong>Start debugging</strong>; while a run waits, the <strong>Call stack</strong>, the frame&#39;s <strong>Locals</strong>, <strong>Watch</strong> and every <strong>Breakpoint</strong> (on or off, its condition, remove).</li>
+<li><strong>Figures</strong>: every run&#39;s figures, newest run first, with the script, the time and the count; <strong>×</strong> closes a run&#39;s figures.</li>
+</ul>
+<p><code>Ctrl Alt B</code> hides or shows it.</p>
+<h2 id="search-ctrl-k">Search (Ctrl K)</h2>
+<p><code>Ctrl K</code> searches the folder&#39;s files, the session&#39;s variables, the figures and every command, and runs the one you choose. Its scopes are <strong>All</strong>, <strong>Files</strong>, <strong>Variables</strong>, <strong>Figures</strong>, <strong>Commands</strong> and <strong>Help</strong>. The examples are here as <strong>Open example:</strong> commands. See <a class="wl" data-wl="reference/commands.md" href="commands.html">Commands</a>, and the shared <a href="https://paperboatlab.org/docs/paperboat/next/reference/interface.html#search" target="_blank" rel="noreferrer">search</a>.</p>
+<h2 id="settings">Settings</h2>
+<p><strong>File › Settings…</strong> (<code>Ctrl ,</code>): one window with its pages on the left, <strong>General</strong>, <strong>Julix</strong>, <strong>Editor</strong>, <strong>Hub</strong> (in a hub) and <strong>Shortcuts</strong>. A change applies at once. See <a class="wl" data-wl="reference/settings.md" href="settings.html">Settings</a>.</p>
+<h2 id="help">Help</h2>
+<p>Julia&#39;s docs, from the running session: type a name to find what the session can reach, and read its docstring. It lists the keys Julix answers too. <code>F1</code> in the script&#39;s text or the Console&#39;s line, or <strong>Help › Julia&#39;s docs</strong>, opens it.</p>
+<h2 id="about-julix">About Julix</h2>
+<p><strong>Help › About Julix</strong>: Julix&#39;s version, Paperboat&#39;s, the Julia it runs, and the licences of what it includes.</p>
+<h2 id="julix-stopped">Julix stopped</h2>
+<p>The window&#39;s Julix stopped: nothing answers at its address now, or another server does, which knows nothing of what the window shows. The window can&#39;t carry on, so it takes nothing else until you choose: <strong>Reload</strong> opens Julix again there once it runs, and in a Paperboat window <strong>Close window</strong> closes it (newer than 0.3.0).</p>
+<h2 id="new-script">New script</h2>
+<p>The name of the new script, in the folder or the folder chosen; <code>.jl</code> is added when you leave it out. With no folder open, the whole path. See <a class="wl" data-wl="guides/new-script.md" href="../guides/new-script.html">Make a new script</a>.</p>
+<h2 id="new-folder">New folder</h2>
+<p>The name of the new folder.</p>
+<h2 id="rename">Rename</h2>
+<p>The file&#39;s or folder&#39;s new path in the folder: change the name, or the path to move it.</p>
+<h2 id="move-a-large-folder">Move a large folder</h2>
+<p>A drag of a folder that holds more than 100 files asks first, with how many it holds. <strong>Move</strong> moves it; undo brings it back.</p>
+<h2 id="trash">Trash</h2>
+<p><strong>Files › ⋯ › Trash</strong>: what went to the trash, newest first, with where it was, when and which app. <strong>Restore</strong> puts it back, as <em>name (restored)</em> when the name was taken since. <strong>Delete forever</strong> and <strong>Empty trash</strong> ask first. In a folder it keeps things 30 days; in a hub, as long as the hub says. The trash is the same in every app; see <a href="https://paperboatlab.org/docs/paperboat/next/reference/interface.html#trash" target="_blank" rel="noreferrer">the trash</a>.</p>
+<h2 id="save-changes">Save changes?</h2>
+<p>Closing a script, its folder or its hub with typing not yet saved asks: <strong>Save</strong>, <strong>Don&#39;t save</strong> or <strong>Cancel</strong>.</p>
+<h2 id="changed-on-disk">Changed on disk</h2>
+<p>The open script was changed outside Julix (another editor, git, a script) while it has typing not yet saved. <strong>Load from disk</strong> drops yours; <strong>Keep mine</strong> saves yours over it; <strong>Not now</strong> saves neither, and Julix asks again when you save or run.</p>
+<h2 id="open-a-file">Open a file</h2>
+<p><strong>File › Open file…</strong> in a folder, when you have hubs: a script on this computer, or one in a hub.</p>
+<h2 id="open-from-the-hub">Open from the hub</h2>
+<p><strong>File › Open file…</strong> in a hub: the hub&#39;s scripts, with when each changed and its size.</p>
+<h2 id="save-as-in-the-hub">Save as, in the hub</h2>
+<p><strong>File › Save as…</strong> in a hub: where in the hub, and the name (<code>-v2</code> added by default).</p>
+<h2 id="type-a-path">Type a path</h2>
+<p>In a browser, which has no file dialogs, Julix asks for the whole path instead: from <code>/</code>, or <code>~</code> for your home folder.</p>
+<h2 id="connect-to-a-hub">Connect to a hub</h2>
+<p><strong>File › Connect to a hub…</strong>: the hubs on this computer, with how many scripts each holds, and <strong>New hub</strong>. Shown with Malachite installed. See <a href="https://paperboatlab.org/docs/paperboat/next/concepts/hubs.html" target="_blank" rel="noreferrer">hubs</a>.</p>
+<h2 id="new-hub">New hub</h2>
+<p>The name of a new hub, which Julix then opens.</p>
+<h2 id="switch-app">Switch app</h2>
+<p><strong>View › Switch app…</strong> (<code>Alt A</code>): the apps running on this folder or hub, and its recent files. Choose one to go there. See <a href="https://paperboatlab.org/docs/paperboat/next/reference/interface.html#switch-app" target="_blank" rel="noreferrer">Switch app</a>.</p>
+<h2 id="open-an-example-of-a-package-you-don-t-have">Open an example of a package you don&#39;t have</h2>
+<p>Opening an example whose package you don&#39;t have: what the package adds, and <strong>Install and open</strong>.</p>
+<h2 id="make-a-package-from-these">Make a package from these</h2>
+<p>The files chosen, what each becomes, the package&#39;s <strong>Name</strong>, <strong>Licence</strong> and <strong>Where</strong>, and <strong>Install it for me now</strong>. See <a class="wl" data-wl="guides/make-a-package.md" href="../guides/make-a-package.html">Make a package from your scripts</a>.</p>
+<h2 id="breakpoint-condition">Breakpoint condition</h2>
+<p><strong>Stop when (Julia)</strong>: Julia code, read in the frame each time the line comes; the debug run stops when it is true.</p>
+<h2 id="screenshot">Screenshot</h2>
+<p><strong>View › Screenshot and annotate…</strong> (<code>Alt S</code>): what to capture (<strong>The window</strong>, <strong>A panel</strong>, <strong>A region</strong>), the <strong>Theme</strong> (<strong>Light</strong>, <strong>Dark</strong>, <strong>Light and dark</strong>), the <strong>Size</strong> (the window&#39;s, or the docs&#39; 1440 × 900) and what to <strong>Leave out</strong>; <strong>Capture</strong> (<code>Enter</code>). Then the browser asks to share the tab. Newer than 0.3.0. See <a class="wl" data-wl="guides/take-a-screenshot.md" href="../guides/take-a-screenshot.html">Take and annotate a screenshot</a>.</p>
+<h2 id="screenshot-and-annotate">Screenshot and annotate</h2>
+<p>The capture over the dimmed window: the tools (<strong>Select</strong>, <strong>Focus</strong>, <strong>Number</strong>, <strong>Letter</strong>, <strong>Arrow</strong>, <strong>Box</strong>, <strong>Text</strong>, <strong>Redact</strong>, <strong>Crop</strong>, <strong>Undo</strong>), the <strong>Marks</strong> list, and <strong>New…</strong>, <strong>Retake</strong>, <strong>Copy</strong>, <strong>Save…</strong> and <strong>Close</strong>. <strong>Save…</strong> asks the <strong>Name</strong>, the <strong>Format</strong> (<strong>WebP</strong> or <strong>PNG</strong>) and whether to save the scene beside the images, and writes them into the folder&#39;s <code>screenshots/</code>. See <a class="wl" data-wl="guides/take-a-screenshot.md" href="../guides/take-a-screenshot.html">Take and annotate a screenshot</a>, and <a href="https://paperboatlab.org/docs/paperboat/next/user/screenshots.html" target="_blank" rel="noreferrer">Take and annotate a screenshot</a> in Paperboat&#39;s docs for every tool.</p>
+<h2 id="save-the-figure">Save the figure</h2>
+<p>In a browser, the whole path to save the figure to; in a Paperboat window, the system&#39;s dialog. <code>.svg</code> or <code>.png</code> chooses the format. See <a class="wl" data-wl="guides/save-a-figure.md" href="../guides/save-a-figure.html">Save a figure</a>.</p>
+
+</article>
+<nav class="site-pn" aria-label="Previous and next"><a rel="prev" href="index.html"><small>Previous</small> Reference</a><a rel="next" href="shortcuts.html"><small>Next</small> Shortcuts</a></nav>
+<footer class="site-foot"><span>reference/interface.html</span><span>page 27 of 34</span></footer>
+</main>
+</div>
+</body>
+</html>

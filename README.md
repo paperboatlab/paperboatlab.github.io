@@ -19,6 +19,7 @@ for itself, as a project site would shadow its path here.
 | `/apps/<name>/` | `docs/` in each app's repository: the platform's `apps.toml` (`paperboatlab/paperboat`) |
 | `/docs/<app>/next/` | an app's `main` when its `docs/` is written to the docs design (below), marked unreleased on every page |
 | `/docs/<app>/<version>/` | each release tag on the design (`v0.4.0` at `0.4.0/`, what the app's F1 opens), from the `release` branch for the release it holds |
+| `/docs/julix/reader/`, `/julix/docs-reader/` | the reader pilot: Julix's next docs as a Malachite hub, exported by Malachite reader and embedded in the site's chrome; linked from nowhere, for review (`reader-pilot/README.md`) |
 | `/docs/<app>/` | leads to the newest release on the design (or with help ids, below); until there is one, to `/apps/<app>/`, which stays the default |
 
 `build.py` reads `toolkits.toml` and `apps.toml` from `paperboat` (the platform's registries), clones the listed
