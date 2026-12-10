@@ -1141,6 +1141,92 @@ class ReleaseGate(unittest.TestCase):
         self.assertIn("restarts on its own once nothing runs in it", page)
         self.assertIn("paperboat update --install", page)
 
+class ReaderPilot(unittest.TestCase):
+    """The reader pilot (reader-pilot/README.md): Julix's next docs as a Malachite hub, exported by Malachite 0.4.0
+    and committed as exported, at /docs/julix/reader/, and embedded at /julix/docs-reader/."""
+    PILOT = Path(__file__).parent / "reader-pilot/julix"
+
+    def test_the_pilot_pages_exist_and_the_embed_points_at_the_export(self) -> None:
+        export = self.PILOT / "export"
+        for f in ("index.html", "reader.js", "reader.css", "reader/contents.json", "reader/search.json",
+                  "reader/help.json", "getting-started.html", "guides/run-code.html", "reference/messages.html"):
+            self.assertTrue((export / f).exists(), f)
+        contents = json.loads((export / "reader/contents.json").read_text())
+        self.assertEqual(contents["title"], "Julix docs")
+        pages = list(export.rglob("*.html"))
+        self.assertGreaterEqual(len(pages), 34)
+        for page in pages:   # every page says what it is
+            self.assertIn("Pilot · unreleased docs (Julix next)", page.read_text(), page)
+        embed = (self.PILOT / "docs-reader.html").read_text()
+        self.assertIn('<script type="module" src="/docs/julix/reader/reader.js"></script>', embed)
+        self.assertIn('<malachite-reader src="/docs/julix/reader/"></malachite-reader>', embed)
+        self.assertIn("Pilot · unreleased docs (Julix next)", embed)
+        self.assertIn('<meta name="robots" content="noindex">', embed)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            self.assertEqual(build.reader_pilot(out, {"demo"}), [])   # a site without Julix has no pilot
+            self.assertEqual(build.reader_pilot(out, {"julix"}), ["docs/julix/reader/", "julix/docs-reader/"])
+            self.assertTrue((out / "docs/julix/reader/index.html").exists())
+            self.assertEqual((out / "julix/docs-reader/index.html").read_text(), embed)
+            # its own links resolve; a link into another section's docs only warns, as a :pb: link does
+            broken = build.check_links(out, "https://paperboatlab.org/")
+            self.assertEqual([b for b in broken if b[0].startswith("docs/julix/reader/")
+                              and not b[1].startswith("https://paperboatlab.org/")], [])
+            self.assertTrue(all(b[2].endswith(build.PILOT_NOTE) for b in broken if "/docs/paperboat/" in b[1]))
+        # for review: nothing in the site's navigation links to it
+        here = Path(__file__).parent
+        for f in ("landing.html", "hub.html", "pages/app.html", "pages/download.html", "pages/julix.toml"):
+            self.assertNotIn("docs-reader", (here / f).read_text(), f)
+            self.assertNotIn("julix/reader", (here / f).read_text(), f)
+
+    @SPHINX
+    def test_rst2hub_writes_the_docs_as_a_hub(self) -> None:
+        extra = {
+            "concepts/maths.rst": "Maths\n=====\n\nThe gain :math:`K^2`, as :pb:`hubs <paperboat/concepts/hubs>` say,"
+                                  " and :pb:`back <demo/reference/interface#demo-panel-figure>`.\n\n.. math::\n\n"
+                                  "   y = K x\n\n.. warning:: Mind the gap.\n\n.. figure:: ../_static/shots/demo-x-light.webp\n"
+                                  "   :class: only-light\n   :alt: A light one.\n\n.. figure:: ../_static/shots/demo-x-dark.webp\n"
+                                  "   :class: only-dark\n   :alt: A dark one.\n\n.. list-table::\n   :header-rows: 1\n\n"
+                                  "   * - A\n     - B\n   * - ``a|b``\n     - two\n\n       paragraphs\n",
+            "_static/shots/demo-x-light.webp": "light", "_static/shots/demo-x-dark.webp": "dark",
+        }
+        files = design_docs()
+        files["index.rst"] = files["index.rst"].replace("   reference/interface\n", "   reference/interface\n   concepts/maths\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            src, hub = Path(tmp) / "docs", Path(tmp) / "hub"
+            for rel, text in {**files, **extra}.items():
+                (src / rel).parent.mkdir(parents=True, exist_ok=True)
+                (src / rel).write_text(text)
+            res = subprocess.run([sys.executable, str(build.DOCS / "site/rst2hub.py"), str(src), str(hub), "--app", "demo",
+                                  "--title", "Demo docs", "--unreleased", "https://example.org/released/"],
+                                 capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            read = lambda p: (hub / p).read_text()
+            # the root's toctree: a folder's pages bring in its index note, which lists them in order
+            self.assertIn("```toctree\n[[getting-started]]\n[[reference/index]]\n[[concepts/index]]\n```", read("index.md"))
+            self.assertIn("[[reference/interface]]\n[[reference/shortcuts]]", read("reference/index.md"))
+            self.assertIn('title = "Demo docs"', read(".malachite/reader.toml"))
+            # help ids in front matter: a section by its heading, a repeated heading by the reader's id for it
+            self.assertIn('help: ["demo.panel.figure#Figure"]', read("reference/interface.md"))
+            messages = read("reference/messages.md")
+            self.assertIn("#starting-2", messages)
+            self.assertIn("**What to do:** Save again.", messages)
+            self.assertIn("| `F5` | **Kernel › Run the script** |", read("reference/shortcuts.md"))
+            self.assertIn("Press `F5`. See [[reference/interface|Interface]].", read("getting-started.md"))
+            maths = read("concepts/maths.md")
+            self.assertTrue(maths.startswith('---\ntitle: "Maths"\n---\n\n> [!info] Unreleased\n'), maths)
+            self.assertIn("$K^2$", maths)
+            self.assertIn("$$\ny = K x\n$$", maths)
+            self.assertIn("[hubs](https://paperboatlab.org/docs/paperboat/next/concepts/hubs.html)", maths)
+            self.assertIn("[[reference/interface#Figure|back]]", maths)
+            self.assertIn("> [!warning]\n> Mind the gap.", maths)
+            self.assertIn("![A light one.](../shots/demo-x-light.webp)", maths)
+            self.assertNotIn("dark", maths)
+            self.assertIn("| `a\\|b` | two · paragraphs |", maths)
+            self.assertTrue((hub / "shots/demo-x-light.webp").exists())
+            self.assertFalse((hub / "shots/demo-x-dark.webp").exists())
+
+
 class BlockColours(unittest.TestCase):
     def test_domain_colours_are_the_kits_tokens(self) -> None:
         """A block's domain ink is the kit's --dom-* token (paperboat-ui#165), which docs/_static/tokens.css sets in

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-app="malachite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="malachite-reader" content="../">
+<title>The folder and its session · Julix docs</title>
+<link rel="icon" href="../reader/icon.png">
+<link rel="stylesheet" href="../reader.css">
+<style>.site{display:grid;grid-template-columns:minmax(12rem,18rem) minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 2rem;max-width:72rem;margin:0 auto;padding:1rem}.site-bar{grid-column:1/-1;padding:.5rem 0 1rem}.site-bar a{display:inline-flex;gap:.5rem;align-items:center;font-weight:600;color:inherit;text-decoration:none}.site-contents ol,.site-contents ul{list-style:none;margin:0;padding-left:1rem}.site-contents>ol{padding-left:0}.site-contents a{display:block;padding:.15rem 0;color:inherit}.site-contents a[aria-current]{font-weight:600}.site-contents h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;margin:1rem 0 .25rem}.site-pn{display:flex;justify-content:space-between;gap:1rem;margin:2rem 0 1rem}.site-pn a[rel=next]{margin-left:auto;text-align:right}.site-foot{display:flex;justify-content:space-between;font-size:.8rem;opacity:.7}@media (max-width:640px){.site{grid-template-columns:1fr}}</style>
+<script type="module" src="../reader.js"></script>
+</head>
+<body>
+<div class="site">
+<header class="site-bar"><a href="../index.html"><img src="../reader/icon.png" alt="" width="24" height="24">Julix docs</a></header>
+<nav class="site-contents" aria-label="Contents"><ol><li><a href="../index.html">Julix</a></li></ol><ol><li><a href="../getting-started.html"><span class="n">1</span> Getting started</a></li><li><a href="../guides/index.html"><span class="n">2</span> Guides</a><ol><li><a href="../guides/new-script.html"><span class="n">2.1</span> Make a new script</a></li><li><a href="../guides/split-into-cells.html"><span class="n">2.2</span> Split a script into cells</a></li><li><a href="../guides/run-code.html"><span class="n">2.3</span> Run a script, a cell or a line</a></li><li><a href="../guides/use-the-console.html"><span class="n">2.4</span> Try an expression in the console</a></li><li><a href="../guides/stop-or-restart.html"><span class="n">2.5</span> Stop a run or start Julia afresh</a></li><li><a href="../guides/debug-a-script.html"><span class="n">2.6</span> Debug a script</a></li><li><a href="../guides/use-a-package.html"><span class="n">2.7</span> Use a Julia package</a></li><li><a href="../guides/inspect-a-variable.html"><span class="n">2.8</span> Look at and change a variable</a></li><li><a href="../guides/look-at-a-figure.html"><span class="n">2.9</span> Look at a figure</a></li><li><a href="../guides/open-a-folder.html"><span class="n">2.10</span> Open a folder or a hub</a></li><li><a href="../guides/open-an-example.html"><span class="n">2.11</span> Open an example</a></li><li><a href="../guides/manage-files.html"><span class="n">2.12</span> Rename, move and undo in Files</a></li><li><a href="../guides/arrange-the-window.html"><span class="n">2.13</span> Arrange the panels</a></li><li><a href="../guides/write-files.html"><span class="n">2.14</span> Write results into your folder</a></li><li><a href="../guides/save-a-figure.html"><span class="n">2.15</span> Save a figure</a></li><li><a href="../guides/take-a-screenshot.html"><span class="n">2.16</span> Take and annotate a screenshot</a></li><li><a href="../guides/make-a-package.html"><span class="n">2.17</span> Make a package from your scripts</a></li></ol></li><li><a href="index.html"><span class="n">3</span> Concepts</a><ol><li><a href="folder-and-session.html" aria-current="page"><span class="n">3.1</span> The folder and its session</a></li><li><a href="cells-and-runs.html"><span class="n">3.2</span> Cells and runs</a></li><li><a href="figures.html"><span class="n">3.3</span> Figures</a></li><li><a href="examples.html"><span class="n">3.4</span> Examples</a></li></ol></li><li><a href="../reference/index.html"><span class="n">4</span> Reference</a><ol><li><a href="../reference/interface.html"><span class="n">4.1</span> Interface</a></li><li><a href="../reference/shortcuts.html"><span class="n">4.2</span> Shortcuts</a></li><li><a href="../reference/settings.html"><span class="n">4.3</span> Settings</a></li><li><a href="../reference/commands.html"><span class="n">4.4</span> Commands</a></li><li><a href="../reference/formats.html"><span class="n">4.5</span> Formats</a></li><li><a href="../reference/messages.html"><span class="n">4.6</span> Messages</a></li></ol></li><li><a href="../with-other-apps.html"><span class="n">5</span> With other apps</a></li><li><a href="../release-notes.html"><span class="n">6</span> Release notes</a></li></ol><h2>Other pages</h2><ul><li><a href="../technical/index.html">Working on Julix&#39;s docs</a></li></ul></nav>
+<main class="site-page">
+<article class="doc reader-doc" data-page="concepts/folder-and-session.html">
+<div class="callout ink" data-callout="info"><div class="callout-title"><svg class="pb-icon callout-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M8.568 1.031A6.8 6.8 0 0 1 12.76 3.05a7.06 7.06 0 0 1 .46 9.39 6.85 6.85 0 0 1-8.58 1.74 7 7 0 0 1-3.12-3.5 7.12 7.12 0 0 1-.23-4.71 7 7 0 0 1 2.77-3.79 6.8 6.8 0 0 1 4.508-1.149zM9.04 13.88a5.89 5.89 0 0 0 3.41-2.07 6.07 6.07 0 0 0-.4-8.06 5.82 5.82 0 0 0-7.43-.74 6.06 6.06 0 0 0 .5 10.29 5.81 5.81 0 0 0 3.92.58zM7.375 6h1.25V5h-1.25v1zm1.25 1v4h-1.25V7h1.25z"/></svg><span>Pilot · unreleased docs (Julix next)</span></div><div class="callout-body"><p>These docs follow Julix&#39;s main branch, ahead of its next release. <a href="https://paperboatlab.org/apps/julix/" target="_blank" rel="noreferrer">The released Julix&#39;s docs</a></p>
+</div></div><h1>The folder and its session</h1>
+<p>Julix works in one folder at a time, and holds one Julia session for it. The folder is the Julia project; the session is where every run goes.</p>
+<h2 id="what-it-is">What it is</h2>
+<p>The folder you open (or a Malachite hub) holds your scripts and is the Julia project: its <code>Project.toml</code> and <code>Manifest.toml</code>, when it has them, say which packages it uses. As the folder opens, Julix asks Paperboat for a Julia session for it, and Paperboat starts Julia from its Julia runtime, in a container. Every run, from any script of the folder or the console, goes to that one session, one after the other.</p>
+<pre><code class="language-text">your folder ──────── mounted, writable ───────┐
+  main.jl, data.csv                           │
+  Project.toml, Manifest.toml          ┌──────┴──────────────────┐
+                                       │ Julia session           │
+Julix ── runs, one at a time ────────▶ │ (Paperboat&#39;s Julia      │
+      ◀── output, variables, figures ─ │  runtime, a container)  │
+                                       └─────────────────────────┘
+</code></pre>
+<h2 id="why-it-works-this-way">Why it works this way</h2>
+<ul>
+<li><strong>Julia is not installed on your computer.</strong> Paperboat keeps it, at a known version, with the packages you installed. The container has no network and a read-only system; the folder you opened is the one place it writes.</li>
+<li><strong>One session per folder</strong> keeps what a script defines for the next run, as Julia&#39;s REPL does: run a cell that loads data once, then the cells that fit and draw as often as you like.</li>
+<li><strong>The folder is the project</strong>, so a folder you copy or share carries what it needs.</li>
+</ul>
+<h2 id="what-it-means-for-you">What it means for you</h2>
+<ul>
+<li><strong>Variables live until the session ends.</strong> They stay across runs and scripts of the folder. A restart, or <code>clear()</code> on a line of its own, starts afresh: see <a class="wl" data-wl="guides/stop-or-restart.md" href="../guides/stop-or-restart.html">Stop a run or start Julia afresh</a>.</li>
+<li><strong>The first start takes a while.</strong> Before the first session of a folder, Julix gets the folder&#39;s packages ready (it may install JulixPlot, its figures, once for you), and warms Julia up, so the first run doesn&#39;t pay Julia&#39;s compile time. Runs you start meanwhile wait. A session that didn&#39;t start says why, with <strong>Retry</strong>.</li>
+<li><strong>A script runs in its own folder.</strong> Its relative paths, <code>@__DIR__</code> and <code>include</code> are its file&#39;s, as with <code>julia file.jl</code>. The console runs in the folder&#39;s top.</li>
+<li><strong>What a script writes lands in your folder, as you</strong> (from 0.3.0, with Paperboat 0.5.0): <code>save(&quot;figure.svg&quot;, fig)</code> or a CSV appears beside the script. See <a class="wl" data-wl="guides/write-files.md" href="../guides/write-files.html">Write results into your folder</a>.</li>
+<li><strong>Packages are Paperboat&#39;s.</strong> Julix has no package manager of its own. A package installed for you is ready in the open session, with no restart; an update takes effect after a restart. See <a class="wl" data-wl="guides/use-a-package.md" href="../guides/use-a-package.html">Use a Julia package</a>.</li>
+<li><strong>Julix keeps what it makes in</strong> <code>.julix/</code>: the figures of each run and the trash. You can delete it.</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><a class="wl" data-wl="guides/open-a-folder.md" href="../guides/open-a-folder.html">Open a folder or a hub</a></li>
+<li><a class="wl" data-wl="guides/run-code.md" href="../guides/run-code.html">Run a script, a cell or a line</a></li>
+<li><a class="wl" data-wl="concepts/examples.md" href="examples.html">Examples</a>: an example is a folder you can&#39;t change.</li>
+</ul>
+
+</article>
+<nav class="site-pn" aria-label="Previous and next"><a rel="prev" href="index.html"><small>Previous</small> Concepts</a><a rel="next" href="cells-and-runs.html"><small>Next</small> Cells and runs</a></nav>
+<footer class="site-foot"><span>concepts/folder-and-session.html</span><span>page 22 of 34</span></footer>
+</main>
+</div>
+</body>
+</html>

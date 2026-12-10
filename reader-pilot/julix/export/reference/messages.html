@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en" data-app="malachite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="malachite-reader" content="../">
+<title>Messages · Julix docs</title>
+<link rel="icon" href="../reader/icon.png">
+<link rel="stylesheet" href="../reader.css">
+<style>.site{display:grid;grid-template-columns:minmax(12rem,18rem) minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 2rem;max-width:72rem;margin:0 auto;padding:1rem}.site-bar{grid-column:1/-1;padding:.5rem 0 1rem}.site-bar a{display:inline-flex;gap:.5rem;align-items:center;font-weight:600;color:inherit;text-decoration:none}.site-contents ol,.site-contents ul{list-style:none;margin:0;padding-left:1rem}.site-contents>ol{padding-left:0}.site-contents a{display:block;padding:.15rem 0;color:inherit}.site-contents a[aria-current]{font-weight:600}.site-contents h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;margin:1rem 0 .25rem}.site-pn{display:flex;justify-content:space-between;gap:1rem;margin:2rem 0 1rem}.site-pn a[rel=next]{margin-left:auto;text-align:right}.site-foot{display:flex;justify-content:space-between;font-size:.8rem;opacity:.7}@media (max-width:640px){.site{grid-template-columns:1fr}}</style>
+<script type="module" src="../reader.js"></script>
+</head>
+<body>
+<div class="site">
+<header class="site-bar"><a href="../index.html"><img src="../reader/icon.png" alt="" width="24" height="24">Julix docs</a></header>
+<nav class="site-contents" aria-label="Contents"><ol><li><a href="../index.html">Julix</a></li></ol><ol><li><a href="../getting-started.html"><span class="n">1</span> Getting started</a></li><li><a href="../guides/index.html"><span class="n">2</span> Guides</a><ol><li><a href="../guides/new-script.html"><span class="n">2.1</span> Make a new script</a></li><li><a href="../guides/split-into-cells.html"><span class="n">2.2</span> Split a script into cells</a></li><li><a href="../guides/run-code.html"><span class="n">2.3</span> Run a script, a cell or a line</a></li><li><a href="../guides/use-the-console.html"><span class="n">2.4</span> Try an expression in the console</a></li><li><a href="../guides/stop-or-restart.html"><span class="n">2.5</span> Stop a run or start Julia afresh</a></li><li><a href="../guides/debug-a-script.html"><span class="n">2.6</span> Debug a script</a></li><li><a href="../guides/use-a-package.html"><span class="n">2.7</span> Use a Julia package</a></li><li><a href="../guides/inspect-a-variable.html"><span class="n">2.8</span> Look at and change a variable</a></li><li><a href="../guides/look-at-a-figure.html"><span class="n">2.9</span> Look at a figure</a></li><li><a href="../guides/open-a-folder.html"><span class="n">2.10</span> Open a folder or a hub</a></li><li><a href="../guides/open-an-example.html"><span class="n">2.11</span> Open an example</a></li><li><a href="../guides/manage-files.html"><span class="n">2.12</span> Rename, move and undo in Files</a></li><li><a href="../guides/arrange-the-window.html"><span class="n">2.13</span> Arrange the panels</a></li><li><a href="../guides/write-files.html"><span class="n">2.14</span> Write results into your folder</a></li><li><a href="../guides/save-a-figure.html"><span class="n">2.15</span> Save a figure</a></li><li><a href="../guides/take-a-screenshot.html"><span class="n">2.16</span> Take and annotate a screenshot</a></li><li><a href="../guides/make-a-package.html"><span class="n">2.17</span> Make a package from your scripts</a></li></ol></li><li><a href="../concepts/index.html"><span class="n">3</span> Concepts</a><ol><li><a href="../concepts/folder-and-session.html"><span class="n">3.1</span> The folder and its session</a></li><li><a href="../concepts/cells-and-runs.html"><span class="n">3.2</span> Cells and runs</a></li><li><a href="../concepts/figures.html"><span class="n">3.3</span> Figures</a></li><li><a href="../concepts/examples.html"><span class="n">3.4</span> Examples</a></li></ol></li><li><a href="index.html"><span class="n">4</span> Reference</a><ol><li><a href="interface.html"><span class="n">4.1</span> Interface</a></li><li><a href="shortcuts.html"><span class="n">4.2</span> Shortcuts</a></li><li><a href="settings.html"><span class="n">4.3</span> Settings</a></li><li><a href="commands.html"><span class="n">4.4</span> Commands</a></li><li><a href="formats.html"><span class="n">4.5</span> Formats</a></li><li><a href="messages.html" aria-current="page"><span class="n">4.6</span> Messages</a></li></ol></li><li><a href="../with-other-apps.html"><span class="n">5</span> With other apps</a></li><li><a href="../release-notes.html"><span class="n">6</span> Release notes</a></li></ol><h2>Other pages</h2><ul><li><a href="../technical/index.html">Working on Julix&#39;s docs</a></li></ul></nav>
+<main class="site-page">
+<article class="doc reader-doc" data-page="reference/messages.html">
+<div class="callout ink" data-callout="info"><div class="callout-title"><svg class="pb-icon callout-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M8.568 1.031A6.8 6.8 0 0 1 12.76 3.05a7.06 7.06 0 0 1 .46 9.39 6.85 6.85 0 0 1-8.58 1.74 7 7 0 0 1-3.12-3.5 7.12 7.12 0 0 1-.23-4.71 7 7 0 0 1 2.77-3.79 6.8 6.8 0 0 1 4.508-1.149zM9.04 13.88a5.89 5.89 0 0 0 3.41-2.07 6.07 6.07 0 0 0-.4-8.06 5.82 5.82 0 0 0-7.43-.74 6.06 6.06 0 0 0 .5 10.29 5.81 5.81 0 0 0 3.92.58zM7.375 6h1.25V5h-1.25v1zm1.25 1v4h-1.25V7h1.25z"/></svg><span>Pilot · unreleased docs (Julix next)</span></div><div class="callout-body"><p>These docs follow Julix&#39;s main branch, ahead of its next release. <a href="https://paperboatlab.org/apps/julix/" target="_blank" rel="noreferrer">The released Julix&#39;s docs</a></p>
+</div></div><h1>Messages</h1>
+<p>Every message Julix shows, as it shows it, with what it means and what to do. A notification&#39;s <strong>Learn more</strong> opens its entry here. <code>{name}</code> and the like stand for the words the message fills in.</p>
+<p>The messages every Paperboat app shows the same way, such as <em>Couldn&#39;t do that</em> and <em>{what} copied</em>, are in the Paperboat Messages reference.</p>
+<h2 id="starting-julia">Starting Julia</h2>
+<p>Information · <em>runs wait for it</em></p>
+<p>Julix is starting the folder&#39;s Julia session. A run you start meanwhile waits in the queue and runs once Julia is ready.</p>
+<p><strong>What to do:</strong> Nothing to do. The first start after an install or update takes longest: Julia compiles JulixPlot and the folder&#39;s packages.</p>
+<h2 id="starting-julia-2">Starting Julia</h2>
+<p>Information · <em>{step}</em></p>
+<ul>
+<li><code>{step}</code>: what the start is doing now, often Julia&#39;s package manager&#39;s latest line</li>
+</ul>
+<p>Julix is getting the folder&#39;s packages ready before Julia starts, or Julia is starting. The line under the title follows the work.</p>
+<p><strong>What to do:</strong> Nothing to do; this can take a few minutes the first time a folder opens.</p>
+<h2 id="julia-is-ready">Julia is ready</h2>
+<p>Done</p>
+<p>The folder&#39;s Julia session is running and warmed up: runs start at once.</p>
+<p><strong>What to do:</strong> Nothing to do.</p>
+<h2 id="julia-stopped">Julia stopped</h2>
+<p>Done</p>
+<p>The session stopped before it was ready, without an error: a restart, or the folder closed.</p>
+<p><strong>What to do:</strong> Run something, or Kernel › Restart the Julia session, to start it again.</p>
+<h2 id="julia-didn-t-start">Julia didn&#39;t start</h2>
+<p>Error · <em>{error}</em></p>
+<ul>
+<li><code>{error}</code>: why, as paperboatd or Julia said it</li>
+</ul>
+<p>The folder&#39;s Julia session couldn&#39;t start. Julix doesn&#39;t try again on its own.</p>
+<p><strong>What to do:</strong> Read the reason: paperboatd not running or not installed, no Julia runtime, or the folder&#39;s packages failing to install. Fix it, then press Retry.</p>
+<h2 id="paperboatd-has-no-julia-runtime-with-a-session-mode">paperboatd has no Julia runtime with a session mode.</h2>
+<p>Warning</p>
+<p>Paperboat is running, but it has no Julia runtime Julix can start a session on.</p>
+<p><strong>What to do:</strong> Install the Julia runtime in Paperboat Launcher › Runtimes, then restart the session.</p>
+<h2 id="julia-stopped-while-starting-why">Julia stopped while starting{why}</h2>
+<p>Error</p>
+<ul>
+<li><code>{why}</code>: &quot;: &quot; and the runtime&#39;s reason, or nothing</li>
+</ul>
+<p>The Julia runtime ended before the session was ready (Julix tries once more on its own first).</p>
+<p><strong>What to do:</strong> Read the reason. Restart the session; if it stops again, check the runtime in Paperboat Launcher › Runtimes.</p>
+<h2 id="error">{error}</h2>
+<p>Error</p>
+<ul>
+<li><code>{error}</code>: paperboatd&#39;s reason, or &quot;Julia failed to start&quot;</li>
+</ul>
+<p>paperboatd couldn&#39;t start the Julia runtime for this folder.</p>
+<p><strong>What to do:</strong> Read the reason, fix it, then Retry.</p>
+<h2 id="paperboatd-is-not-running-socket">paperboatd is not running ({socket})</h2>
+<p>Error</p>
+<ul>
+<li><code>{socket}</code>: the control socket Julix tried</li>
+</ul>
+<p>Julix starts sessions through paperboatd, Paperboat&#39;s daemon, and it isn&#39;t running.</p>
+<p><strong>What to do:</strong> Start Paperboat (the Launcher starts paperboatd), then Retry.</p>
+<h2 id="paperboatd-not-found-install-paperboat-the-paperboat-cli-package-or-set-paperboatd">paperboatd not found: install Paperboat (the paperboat-cli package) or set PAPERBOATD</h2>
+<p>Error</p>
+<p>Julix couldn&#39;t find paperboatd to start it.</p>
+<p><strong>What to do:</strong> Install Paperboat, or set PAPERBOATD to the paperboatd program, and start Julix again.</p>
+<h2 id="paperboatd-couldn-t-start-path-error-install-paperboat-the-paperboat-cli-package-or-set-paperboatd-to-its-paperboatd">paperboatd couldn&#39;t start ({path}: {error}): install Paperboat (the paperboat-cli package), or set PAPERBOATD to its paperboatd</h2>
+<p>Error</p>
+<ul>
+<li><code>{path}</code>: the paperboatd Julix ran</li>
+<li><code>{error}</code>: why it failed</li>
+</ul>
+<p>Julix found paperboatd but couldn&#39;t run it.</p>
+<p><strong>What to do:</strong> Reinstall Paperboat, or point PAPERBOATD at a working paperboatd.</p>
+<h2 id="paperboatd-did-not-start-error-see-log">paperboatd did not start ({error}); see {log}</h2>
+<p>Error</p>
+<ul>
+<li><code>{error}</code>: the last error</li>
+<li><code>{log}</code>: paperboatd&#39;s log file</li>
+</ul>
+<p>Julix started paperboatd, but it didn&#39;t answer in time.</p>
+<p><strong>What to do:</strong> Read paperboatd&#39;s log for why, fix it, then Retry.</p>
+<h2 id="paperboatd-went-away">paperboatd went away</h2>
+<p>Error</p>
+<p>paperboatd stopped while Julix was waiting for its answer (it was restarted, or it crashed).</p>
+<p><strong>What to do:</strong> Restart the session; Julix starts paperboatd again when it is needed.</p>
+<h2 id="error-2">{error}</h2>
+<p>Error</p>
+<ul>
+<li><code>{error}</code>: paperboatd&#39;s own words</li>
+</ul>
+<p>paperboatd refused what Julix asked (a session, an interrupt, the runtimes).</p>
+<p><strong>What to do:</strong> Read its words; they say what is missing.</p>
+<h2 id="julia-s-package-manager-stopped-output">Julia&#39;s package manager stopped: {output}</h2>
+<p>Error</p>
+<ul>
+<li><code>{output}</code>: the end of what Pkg printed</li>
+</ul>
+<p>Getting the folder&#39;s packages ready (Project.toml, Manifest.toml) failed, so Julia can&#39;t start.</p>
+<p><strong>What to do:</strong> Read Pkg&#39;s output: a package that doesn&#39;t resolve, or no network. Fix Project.toml, or add the package in Paperboat Launcher › Runtimes › julia › Packages, then Retry.</p>
+<h2 id="name-updated-to-version">{name} updated to {version}</h2>
+<p>Done · <em>{by}takes effect after a session restart; the running session keeps {kept} if it loaded it</em></p>
+<ul>
+<li><code>{name}</code>: the package</li>
+<li><code>{version}</code>: its new version</li>
+<li><code>{by}</code>: &quot;from  &lt;package &gt;  &lt;version &gt; · &quot; when a Paperboat package brought it</li>
+<li><code>{kept}</code>: the old versions</li>
+</ul>
+<p>A Julia package was updated elsewhere (the Launcher, the CLI). The running session goes on with the version it loaded.</p>
+<p><strong>What to do:</strong> Press Restart session to use the new version, or Later.</p>
+<h2 id="count-julia-packages-updated">{count} Julia packages updated</h2>
+<p>Done · <em>{by}takes effect after a session restart; the running session keeps {kept} if it loaded it</em></p>
+<ul>
+<li><code>{count}</code>: how many</li>
+<li><code>{by}</code>: as for one package</li>
+<li><code>{kept}</code>: the old versions</li>
+</ul>
+<p>Several Julia packages were updated elsewhere.</p>
+<p><strong>What to do:</strong> Press Restart session to use them, or Later.</p>
+<h2 id="name-is-ready">{name} is ready</h2>
+<p>Done · <em>{by}completions refreshed</em></p>
+<ul>
+<li><code>{name}</code>: the package and its version</li>
+<li><code>{by}</code>: as for an update</li>
+</ul>
+<p>A Julia package was installed elsewhere. The session can use it now:  `using ` finds it, no restart.</p>
+<p><strong>What to do:</strong> Nothing to do.</p>
+<h2 id="count-julia-packages-are-ready">{count} Julia packages are ready</h2>
+<p>Done · <em>{by}completions refreshed: {names}</em></p>
+<ul>
+<li><code>{count}</code>: how many</li>
+<li><code>{by}</code>: as for an update</li>
+<li><code>{names}</code>: their names</li>
+</ul>
+<p>Several Julia packages were installed elsewhere and can be used now.</p>
+<p><strong>What to do:</strong> Nothing to do.</p>
+<h2 id="names-removed">{names} removed</h2>
+<p>Done · <em>{by}a running session keeps what it loaded until it restarts</em></p>
+<ul>
+<li><code>{names}</code>: the packages</li>
+<li><code>{by}</code>: as for an update</li>
+</ul>
+<p>Julia packages were removed elsewhere. A session that loaded one keeps it until it restarts.</p>
+<p><strong>What to do:</strong> Nothing to do; restart the session to drop them.</p>
+<h2 id="name-saved">{name} saved</h2>
+<p>Done</p>
+<ul>
+<li><code>{name}</code>: the script</li>
+</ul>
+<p>A script that failed to save before is saved now.</p>
+<p><strong>What to do:</strong> Nothing to do.</p>
+<h2 id="couldn-t-save-name">Couldn&#39;t save {name}</h2>
+<p>Error · <em>{error} · the text stays in the editor</em></p>
+<ul>
+<li><code>{name}</code>: the script</li>
+<li><code>{error}</code>: why</li>
+</ul>
+<p>Julix couldn&#39;t write the script to disk. What you typed is still in the editor, and autosave tries again after your next pause.</p>
+<p><strong>What to do:</strong> Read the reason: a folder that was moved or deleted, a full disk, or no permission. Fix it; the next save goes through and says so.</p>
+<h2 id="name-is-an-example">{name} is an example</h2>
+<p>Error · <em>Copy it (the banner above) to change it</em></p>
+<ul>
+<li><code>{name}</code>: the script</li>
+</ul>
+<p>The folder is an example opened in place: it runs as it is, and nothing in it can change.</p>
+<p><strong>What to do:</strong> Press Copy on the banner: the copy opens in a new window, yours to change.</p>
+<h2 id="no-new-script-in-folder">No new script in {folder}</h2>
+<p>Error · <em>It is an example: copy it to change it</em></p>
+<ul>
+<li><code>{folder}</code>: the example</li>
+</ul>
+<p>A new script can&#39;t go into an example opened in place.</p>
+<p><strong>What to do:</strong> Copy the example (the banner&#39;s Copy), or open a folder of your own.</p>
+<h2 id="not-into-folder">Not into {folder}</h2>
+<p>Error · <em>It is an example: copy it to change it; save it somewhere else</em></p>
+<ul>
+<li><code>{folder}</code>: the example</li>
+</ul>
+<p>Save as can&#39;t write into an example opened in place.</p>
+<p><strong>What to do:</strong> Choose a folder of your own.</p>
+<h2 id="installing-package">Installing {package}</h2>
+<p>Information · <em>for the example {example}</em></p>
+<ul>
+<li><code>{package}</code>: the package</li>
+<li><code>{example}</code>: the example</li>
+</ul>
+<p>The example is in a Paperboat package you don&#39;t have: Julix installs the package, then opens the example.</p>
+<p><strong>What to do:</strong> Nothing to do: wait for it.</p>
+<h2 id="package-installed">{package} installed</h2>
+<p>Done · <em>opening {example}</em></p>
+<ul>
+<li><code>{package}</code>: the package and its version</li>
+<li><code>{example}</code>: the example</li>
+</ul>
+<p>The package is installed; its example opens in a new window.</p>
+<p><strong>What to do:</strong> Nothing to do.</p>
+<h2 id="package-wasn-t-installed">{package} wasn&#39;t installed</h2>
+<p>Error · <em>{error}</em></p>
+<ul>
+<li><code>{package}</code>: the package</li>
+<li><code>{error}</code>: the CLI&#39;s reason</li>
+</ul>
+<p>Installing the example&#39;s package failed, so the example didn&#39;t open.</p>
+<p><strong>What to do:</strong> Read the reason (often no network, or an index that is unreachable), then open the example again.</p>
+<h2 id="copied-to-path">Copied to {path}</h2>
+<p>Done</p>
+<ul>
+<li><code>{path}</code>: the copy</li>
+</ul>
+<p>The example is copied; the copy opens in a new window and is yours to change.</p>
+<p><strong>What to do:</strong> Nothing to do.</p>
+<h2 id="path-is-an-example-and-can-t-be-changed-copy-it-the-banner-s-copy-to-change-it">{path} is an example and can&#39;t be changed: copy it (the banner&#39;s Copy) to change it</h2>
+<p>Error</p>
+<ul>
+<li><code>{path}</code>: what you tried to change</li>
+</ul>
+<p>The folder is an example opened in place, read-only on every backend, so a script can&#39;t write into it either.</p>
+<p><strong>What to do:</strong> Press Copy on the banner and work in the copy.</p>
+<h2 id="path-not-found">{path} not found</h2>
+<p>Error</p>
+<ul>
+<li><code>{path}</code>: the file</li>
+</ul>
+<p>The file isn&#39;t there any more: moved, renamed or deleted outside Julix.</p>
+<p><strong>What to do:</strong> Look for it in Files; the tree follows the disk.</p>
+<h2 id="no-file-path">no file {path}</h2>
+<p>Error</p>
+<ul>
+<li><code>{path}</code>: a whole path</li>
+</ul>
+<p>There is no file at that path.</p>
+<p><strong>What to do:</strong> Check the path, from / or ~.</p>
+<h2 id="no-folder-path">no folder {path}</h2>
+<p>Error</p>
+<ul>
+<li><code>{path}</code>: a whole path</li>
+</ul>
+<p>There is no folder at that path.</p>
+<p><strong>What to do:</strong> Check the path, from / or ~.</p>
+<h2 id="path-isn-t-a-folder">{path} isn&#39;t a folder</h2>
+<p>Error</p>
+<ul>
+<li><code>{path}</code>: a whole path</li>
+</ul>
+<p>The path is not a folder that is there.</p>
+<p><strong>What to do:</strong> Choose a folder that exists.</p>
+<h2 id="path-exists">{path} exists</h2>
+<p>Error</p>
+<ul>
+<li><code>{path}</code>: a whole path</li>
+</ul>
+<p>A new file would go where a file is already.</p>
+<p><strong>What to do:</strong> Choose another name.</p>
+<h2 id="path-changed-on-disk">{path} changed on disk</h2>
+<p>Error</p>
+<ul>
+<li><code>{path}</code>: the script</li>
+</ul>
+<p>The script was changed outside Julix since you opened it, so Julix didn&#39;t write over that change.</p>
+<p><strong>What to do:</strong> Julix asks which stays: Load from disk, or Keep mine.</p>
+<h2 id="outside-the-folder">outside the folder</h2>
+<p>Error</p>
+<p>The path leads out of the open folder (through .. or a symlink); Julix only touches what is inside it.</p>
+<p><strong>What to do:</strong> Choose a file inside the folder.</p>
+<h2 id="bad-path">bad path</h2>
+<p>Error</p>
+<p>The path is empty or holds a character no path may.</p>
+<p><strong>What to do:</strong> Type the path again.</p>
+<h2 id="a-whole-path-from-or">a whole path: from / or ~</h2>
+<p>Error</p>
+<p>Here Julix needs a whole path, not one in the folder.</p>
+<p><strong>What to do:</strong> Start the path with / or ~.</p>
+<h2 id="the-folder-itself-can-t-move">the folder itself can&#39;t move</h2>
+<p>Error</p>
+<p>The open folder can&#39;t be renamed or moved from inside Julix.</p>
+<p><strong>What to do:</strong> Close it and move it in the file manager.</p>
+<h2 id="the-folder-itself-can-t-go-to-the-trash">the folder itself can&#39;t go to the trash</h2>
+<p>Error</p>
+<p>Move to trash works on what is inside the open folder, not the folder.</p>
+<p><strong>What to do:</strong> Close it and remove it in the file manager.</p>
+<h2 id="error-3">{error}</h2>
+<p>Error</p>
+<ul>
+<li><code>{error}</code>: what is in the way, in Files&#39; words</li>
+</ul>
+<p>Files refused a rename, move, trash or restore: the target is inside itself, outside the folder, or the trash.</p>
+<p><strong>What to do:</strong> Read the reason and choose another place.</p>
+<h2 id="error-4">{error}</h2>
+<p>Error</p>
+<ul>
+<li><code>{error}</code>: which file isn&#39;t there now</li>
+</ul>
+<p>The file isn&#39;t there now: something outside Julix moved or deleted it.</p>
+<p><strong>What to do:</strong> Nothing changed; Files shows what is there.</p>
+<h2 id="error-5">{error}</h2>
+<p>Error</p>
+<ul>
+<li><code>{error}</code>: which file is in the way</li>
+</ul>
+<p>Another file is where this one would go (an undo, a move, a restore).</p>
+<p><strong>What to do:</strong> Rename or move the other file first.</p>
+<h2 id="error-6">{error}</h2>
+<p>Error</p>
+<ul>
+<li><code>{error}</code>: which entry</li>
+</ul>
+<p>The trash entry is gone: emptied, or kept past its time.</p>
+<p><strong>What to do:</strong> Nothing to restore.</p>
+<h2 id="no-folder-open-open-one-first">no folder open: open one first</h2>
+<p>Error</p>
+<p>This needs a folder or hub, and Julix is on its Start page.</p>
+<p><strong>What to do:</strong> Open a folder (Ctrl Shift O) or a hub.</p>
+<h2 id="no-such-hub">no such hub</h2>
+<p>Error</p>
+<p>Malachite doesn&#39;t know that hub any more.</p>
+<p><strong>What to do:</strong> Connect to a hub again and pick it from the list.</p>
+<h2 id="can-t-find-name-s-folder-path">can&#39;t find {name}&#39;s folder ({path})</h2>
+<p>Error</p>
+<ul>
+<li><code>{name}</code>: the hub</li>
+<li><code>{path}</code>: where it was</li>
+</ul>
+<p>The hub&#39;s folder isn&#39;t where Malachite last saw it.</p>
+<p><strong>What to do:</strong> Open the hub in Malachite to find it again, or connect to another.</p>
+<h2 id="a-hub-s-name-has-no-or-quotes">a hub&#39;s name has no /  \ or quotes</h2>
+<p>Error</p>
+<p>A new hub&#39;s name can&#39;t hold /  \ or quotes.</p>
+<p><strong>What to do:</strong> Choose another name.</p>
+<h2 id="hub-opens-in-malachite">{hub} opens in Malachite</h2>
+<p>Done</p>
+<ul>
+<li><code>{hub}</code>: the hub</li>
+</ul>
+<p>Malachite is opening the hub in its own window.</p>
+<p><strong>What to do:</strong> Nothing to do.</p>
+<h2 id="app-is-not-installed-paperboat-app-install-app">{app} is not installed · paperboat app install {app}</h2>
+<p>Error</p>
+<ul>
+<li><code>{app}</code>: the app</li>
+</ul>
+<p>The file belongs to an app you haven&#39;t installed.</p>
+<p><strong>What to do:</strong> Install it (Paperboat Launcher, or the command shown), then open the file again.</p>
+<h2 id="error-7">{error}</h2>
+<p>Error</p>
+<ul>
+<li><code>{error}</code>: the paperboat command&#39;s own words</li>
+</ul>
+<p>A paperboat command Julix ran (hubs, examples, packages, settings, the Launcher) refused or failed.</p>
+<p><strong>What to do:</strong> Read its words: they say what to change.</p>
+<h2 id="saved-name">Saved {name}</h2>
+<p>Done · <em>{where}</em></p>
+<ul>
+<li><code>{name}</code>: the file</li>
+<li><code>{where}</code>: where it went, or how it was drawn</li>
+</ul>
+<p>The figure is saved.</p>
+<p><strong>What to do:</strong> Nothing to do.</p>
+<h2 id="not-saved-as-format">Not saved as {format}</h2>
+<p>Error · <em>{why}</em></p>
+<ul>
+<li><code>{format}</code>: the ending asked for</li>
+<li><code>{why}</code>: what it saves as</li>
+</ul>
+<p>The figure can&#39;t be saved in the format the name asks for.</p>
+<p><strong>What to do:</strong> Save it with one of the endings offered.</p>
+<h2 id="this-figure-saves-as-formats">This figure saves as {formats}</h2>
+<p>Error</p>
+<ul>
+<li><code>{formats}</code>: SVG, PNG</li>
+</ul>
+<p>Each figure saves in the formats it can be drawn in: a JulixPlot figure as SVG or PNG, an image in its own.</p>
+<p><strong>What to do:</strong> Choose one of them.</p>
+<h2 id="only-the-kept-newest-figures-mb-mb-together-save-as-svg-run-the-script-again-to-save-this-one-as-svg">Only the {kept} newest figures, {mb} MB together, save as SVG; run the script again to save this one as SVG</h2>
+<p>Warning</p>
+<ul>
+<li><code>{kept}</code>: how many figures the session keeps</li>
+<li><code>{mb}</code>: how much they may take together</li>
+</ul>
+<p>Julix keeps the newest JulixPlot figures to draw them as SVG; this one is older, so it saves only as the PNG the page drew.</p>
+<p><strong>What to do:</strong> Run the script again to save it as SVG, or save the PNG.</p>
+<h2 id="svg-needs-the-figure-from-the-running-session-run-the-script-again-to-save-it-as-svg">SVG needs the figure from the running session; run the script again to save it as SVG</h2>
+<p>Warning</p>
+<p>The session that made the figure has stopped, so it saves only as the PNG the page drew.</p>
+<p><strong>What to do:</strong> Run the script again to save it as SVG, or save the PNG.</p>
+<h2 id="a-figure-saves-as-svg-or-png">a figure saves as .svg or .png</h2>
+<p>Error</p>
+<p>The file name must end .svg or .png.</p>
+<p><strong>What to do:</strong> Change the ending.</p>
+<h2 id="this-figure-couldn-t-be-drawn-to-save-run-the-script-again">This figure couldn&#39;t be drawn to save; run the script again</h2>
+<p>Error</p>
+<p>Julix keeps the newest figures to save them later; this one is no longer kept (a restart, or more than 20 since).</p>
+<p><strong>What to do:</strong> Run the script again, then save the new figure.</p>
+<h2 id="no-such-figure">no such figure</h2>
+<p>Error</p>
+<p>The figure is gone: a restart or a newer run cleared it.</p>
+<p><strong>What to do:</strong> Run the script again.</p>
+<h2 id="name-isn-t-a-package-name-a-z-0-9-and">{name} isn&#39;t a package name: a-z, 0-9 and -</h2>
+<p>Error</p>
+<ul>
+<li><code>{name}</code>: the name typed</li>
+</ul>
+<p>A package&#39;s name is lower-case letters, digits and dashes.</p>
+<p><strong>What to do:</strong> Change the name.</p>
+<h2 id="no-files-to-make-it-from">no files to make it from</h2>
+<p>Error</p>
+<p>A package needs at least one file.</p>
+<p><strong>What to do:</strong> Choose files in Files first.</p>
+<h2 id="licence-isn-t-a-licence">{licence} isn&#39;t a licence</h2>
+<p>Error</p>
+<ul>
+<li><code>{licence}</code>: what was given</li>
+</ul>
+<p>The licence must be an SPDX id.</p>
+<p><strong>What to do:</strong> Pick one from the list.</p>
+<h2 id="not-in-a-hub-choose-a-folder">not in a hub: choose a folder</h2>
+<p>Error</p>
+<p>Into the hub works only while Julix is in a hub.</p>
+<p><strong>What to do:</strong> Choose a folder to make it into.</p>
+<h2 id="which-folder-one-that-is-there">which folder? one that is there</h2>
+<p>Error</p>
+<p>The folder to make the package into isn&#39;t there.</p>
+<p><strong>What to do:</strong> Choose a folder that exists.</p>
+<h2 id="path-isn-t-a-package-made-here">{path} isn&#39;t a package made here</h2>
+<p>Error</p>
+<ul>
+<li><code>{path}</code>: the folder</li>
+</ul>
+<p>Install and pack take only a package this Julix made.</p>
+<p><strong>What to do:</strong> Make it first, then install it.</p>
+<h2 id="why">{why}</h2>
+<p>Error</p>
+<ul>
+<li><code>{why}</code>: what the request lacked, in the API&#39;s words</li>
+</ul>
+<p>Julix&#39;s server refused a request its page or a script made: a field missing or of the wrong kind. The page never sends one.</p>
+<p><strong>What to do:</strong> Reload the page. If it comes again, report it with what you did.</p>
+
+</article>
+<nav class="site-pn" aria-label="Previous and next"><a rel="prev" href="formats.html"><small>Previous</small> Formats</a><a rel="next" href="../with-other-apps.html"><small>Next</small> With other apps</a></nav>
+<footer class="site-foot"><span>reference/messages.html</span><span>page 32 of 34</span></footer>
+</main>
+</div>
+</body>
+</html>

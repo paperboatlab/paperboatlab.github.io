@@ -589,6 +589,14 @@ ID_ATTR = re.compile(r'\s(?:id|name)="([^"]*)"')
 BASE_TAG = re.compile(r'<base href="([^"]*)"')
 XREF = re.compile(r'<a class="[^"]*\bpb-xref\b[^"]*" href="([^"]*)"')
 XREF_NOTE = " (a :pb: link: a page still to be written)"
+PILOT_NOTE = " (the reader pilot's export: a :pb: link into another section's docs, a page still to be written)"
+
+
+def pilot_xref(page: str, link: str, org_url: str) -> bool:
+    """A link from the reader pilot's export (/docs/<app>/reader/) into another section's docs: what Sphinx's :pb:
+    link was, now a plain link the export wrote, so it can't carry pbxref's class. Never fails, as a :pb: link."""
+    m = re.match(r"docs/([^/]+)/reader/", page)
+    return bool(m) and link.startswith(f"{org_url}docs/") and not link.startswith(f"{org_url}docs/{m.group(1)}/")
 
 
 def check_links(out: Path, org_url: str) -> list[tuple[str, str, str]]:
@@ -631,7 +639,8 @@ def check_links(out: Path, org_url: str) -> list[tuple[str, str, str]]:
                    f"no #{frag} on that page" if frag and target.suffix == ".html" and not has_id(target, urllib.request.url2pathname(frag))
                    else "")
             if why:
-                broken.append((rel_page, link, why + (XREF_NOTE if link in xrefs else "")))
+                note = XREF_NOTE if link in xrefs else PILOT_NOTE if pilot_xref(rel_page, link, org_url) else ""
+                broken.append((rel_page, link, why + note))
     return broken
 
 
@@ -683,6 +692,24 @@ def card(s: dict) -> str:
 
 
 PAGES = HERE / "pages"
+# The reader pilot (reader-pilot/README.md): an app's docs converted to a Malachite hub (docs/site/rst2hub.py) and
+# exported by Malachite reader, committed as exported (CI has no Malachite). reader-pilot/<app>/export/ is served at
+# /docs/<app>/reader/, and reader-pilot/<app>/docs-reader.html, its embed in the site's chrome, at /<app>/docs-reader/.
+# No page links to either: they are for review.
+READER_PILOT = HERE / "reader-pilot"
+
+
+def reader_pilot(out: Path, apps: set[str]) -> list[str]:
+    """Copy each pilot's export and embed page into the site, for the apps it builds; the URLs written."""
+    urls = []
+    for d in sorted(p for p in READER_PILOT.glob("*") if (p / "export" / "index.html").exists() and p.name in apps):
+        shutil.copytree(d / "export", out / "docs" / d.name / "reader", dirs_exist_ok=True)
+        urls.append(f"docs/{d.name}/reader/")
+        if (d / "docs-reader.html").exists():
+            (out / d.name / "docs-reader").mkdir(parents=True, exist_ok=True)
+            shutil.copy(d / "docs-reader.html", out / d.name / "docs-reader" / "index.html")
+            urls.append(f"{d.name}/docs-reader/")
+    return urls
 APPS = ("simplicial", "articula", "julix", "malachite")
 
 
@@ -1108,6 +1135,8 @@ def main() -> int:
         (args.out / app / "index.html").write_text(app_page(app, release))
     shutil.copytree(PAGES / "download", args.out / "download", dirs_exist_ok=True)   # its pictures
     (args.out / "download/index.html").write_text(download_page(release))
+    for url in reader_pilot(args.out, {s["site"].removeprefix("apps/") for s in all_sites if s["kind"] == "app"}):
+        print(f"reader pilot: /{url}")
     (args.out / ".nojekyll").touch()  # Sphinx's _static and _images folders
     print(f"{len(all_sites)} sites, {failed} failed")
     return 0
@@ -1121,7 +1150,7 @@ def links_report(site: Path, org_url: str) -> int:
     loose = tuple(d["url"] for e in (json.loads((site / "sites.json").read_text()) if (site / "sites.json").exists() else [])
                   for d in e.get("docs", []) if d.get("design") is False)
     strict = [b for b in broken if b[0].startswith("docs/") and b[0].count("/") >= 3 and not b[0].startswith(loose)
-              and not b[2].endswith(XREF_NOTE)]
+              and not b[2].endswith((XREF_NOTE, PILOT_NOTE))]
     for page, link, why in broken:
         level = "error" if (page, link, why) in strict else "warning"
         print(f"::{level} title=broken link::{page}: {link}: {why}", file=sys.stderr)

@@ -1,0 +1,225 @@
+{
+  "schema": "malachite-reader-contents/1",
+  "title": "Julix docs",
+  "icon": "reader/icon.png",
+  "contents": {
+    "root": {
+      "id": "index",
+      "title": "Julix",
+      "path": "index.md",
+      "kids": [
+        {
+          "id": "getting-started",
+          "title": "Getting started",
+          "path": "getting-started.md",
+          "number": "1"
+        },
+        {
+          "id": "guides/index",
+          "title": "Guides",
+          "path": "guides/index.md",
+          "number": "2",
+          "kids": [
+            {
+              "id": "guides/new-script",
+              "title": "Make a new script",
+              "path": "guides/new-script.md",
+              "number": "2.1"
+            },
+            {
+              "id": "guides/split-into-cells",
+              "title": "Split a script into cells",
+              "path": "guides/split-into-cells.md",
+              "number": "2.2"
+            },
+            {
+              "id": "guides/run-code",
+              "title": "Run a script, a cell or a line",
+              "path": "guides/run-code.md",
+              "number": "2.3"
+            },
+            {
+              "id": "guides/use-the-console",
+              "title": "Try an expression in the console",
+              "path": "guides/use-the-console.md",
+              "number": "2.4"
+            },
+            {
+              "id": "guides/stop-or-restart",
+              "title": "Stop a run or start Julia afresh",
+              "path": "guides/stop-or-restart.md",
+              "number": "2.5"
+            },
+            {
+              "id": "guides/debug-a-script",
+              "title": "Debug a script",
+              "path": "guides/debug-a-script.md",
+              "number": "2.6"
+            },
+            {
+              "id": "guides/use-a-package",
+              "title": "Use a Julia package",
+              "path": "guides/use-a-package.md",
+              "number": "2.7"
+            },
+            {
+              "id": "guides/inspect-a-variable",
+              "title": "Look at and change a variable",
+              "path": "guides/inspect-a-variable.md",
+              "number": "2.8"
+            },
+            {
+              "id": "guides/look-at-a-figure",
+              "title": "Look at a figure",
+              "path": "guides/look-at-a-figure.md",
+              "number": "2.9"
+            },
+            {
+              "id": "guides/open-a-folder",
+              "title": "Open a folder or a hub",
+              "path": "guides/open-a-folder.md",
+              "number": "2.10"
+            },
+            {
+              "id": "guides/open-an-example",
+              "title": "Open an example",
+              "path": "guides/open-an-example.md",
+              "number": "2.11"
+            },
+            {
+              "id": "guides/manage-files",
+              "title": "Rename, move and undo in Files",
+              "path": "guides/manage-files.md",
+              "number": "2.12"
+            },
+            {
+              "id": "guides/arrange-the-window",
+              "title": "Arrange the panels",
+              "path": "guides/arrange-the-window.md",
+              "number": "2.13"
+            },
+            {
+              "id": "guides/write-files",
+              "title": "Write results into your folder",
+              "path": "guides/write-files.md",
+              "number": "2.14"
+            },
+            {
+              "id": "guides/save-a-figure",
+              "title": "Save a figure",
+              "path": "guides/save-a-figure.md",
+              "number": "2.15"
+            },
+            {
+              "id": "guides/take-a-screenshot",
+              "title": "Take and annotate a screenshot",
+              "path": "guides/take-a-screenshot.md",
+              "number": "2.16"
+            },
+            {
+              "id": "guides/make-a-package",
+              "title": "Make a package from your scripts",
+              "path": "guides/make-a-package.md",
+              "number": "2.17"
+            }
+          ]
+        },
+        {
+          "id": "concepts/index",
+          "title": "Concepts",
+          "path": "concepts/index.md",
+          "number": "3",
+          "kids": [
+            {
+              "id": "concepts/folder-and-session",
+              "title": "The folder and its session",
+              "path": "concepts/folder-and-session.md",
+              "number": "3.1"
+            },
+            {
+              "id": "concepts/cells-and-runs",
+              "title": "Cells and runs",
+              "path": "concepts/cells-and-runs.md",
+              "number": "3.2"
+            },
+            {
+              "id": "concepts/figures",
+              "title": "Figures",
+              "path": "concepts/figures.md",
+              "number": "3.3"
+            },
+            {
+              "id": "concepts/examples",
+              "title": "Examples",
+              "path": "concepts/examples.md",
+              "number": "3.4"
+            }
+          ]
+        },
+        {
+          "id": "reference/index",
+          "title": "Reference",
+          "path": "reference/index.md",
+          "number": "4",
+          "kids": [
+            {
+              "id": "reference/interface",
+              "title": "Interface",
+              "path": "reference/interface.md",
+              "number": "4.1"
+            },
+            {
+              "id": "reference/shortcuts",
+              "title": "Shortcuts",
+              "path": "reference/shortcuts.md",
+              "number": "4.2"
+            },
+            {
+              "id": "reference/settings",
+              "title": "Settings",
+              "path": "reference/settings.md",
+              "number": "4.3"
+            },
+            {
+              "id": "reference/commands",
+              "title": "Commands",
+              "path": "reference/commands.md",
+              "number": "4.4"
+            },
+            {
+              "id": "reference/formats",
+              "title": "Formats",
+              "path": "reference/formats.md",
+              "number": "4.5"
+            },
+            {
+              "id": "reference/messages",
+              "title": "Messages",
+              "path": "reference/messages.md",
+              "number": "4.6"
+            }
+          ]
+        },
+        {
+          "id": "with-other-apps",
+          "title": "With other apps",
+          "path": "with-other-apps.md",
+          "number": "5"
+        },
+        {
+          "id": "release-notes",
+          "title": "Release notes",
+          "path": "release-notes.md",
+          "number": "6"
+        }
+      ]
+    },
+    "other": [
+      {
+        "id": "technical/index",
+        "title": "Working on Julix's docs",
+        "path": "technical/index.md"
+      }
+    ]
+  }
+}

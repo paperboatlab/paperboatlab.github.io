@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-app="malachite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="malachite-reader" content="">
+<title>Getting started · Julix docs</title>
+<link rel="icon" href="reader/icon.png">
+<link rel="stylesheet" href="reader.css">
+<style>.site{display:grid;grid-template-columns:minmax(12rem,18rem) minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 2rem;max-width:72rem;margin:0 auto;padding:1rem}.site-bar{grid-column:1/-1;padding:.5rem 0 1rem}.site-bar a{display:inline-flex;gap:.5rem;align-items:center;font-weight:600;color:inherit;text-decoration:none}.site-contents ol,.site-contents ul{list-style:none;margin:0;padding-left:1rem}.site-contents>ol{padding-left:0}.site-contents a{display:block;padding:.15rem 0;color:inherit}.site-contents a[aria-current]{font-weight:600}.site-contents h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;margin:1rem 0 .25rem}.site-pn{display:flex;justify-content:space-between;gap:1rem;margin:2rem 0 1rem}.site-pn a[rel=next]{margin-left:auto;text-align:right}.site-foot{display:flex;justify-content:space-between;font-size:.8rem;opacity:.7}@media (max-width:640px){.site{grid-template-columns:1fr}}</style>
+<script type="module" src="reader.js"></script>
+</head>
+<body>
+<div class="site">
+<header class="site-bar"><a href="index.html"><img src="reader/icon.png" alt="" width="24" height="24">Julix docs</a></header>
+<nav class="site-contents" aria-label="Contents"><ol><li><a href="index.html">Julix</a></li></ol><ol><li><a href="getting-started.html" aria-current="page"><span class="n">1</span> Getting started</a></li><li><a href="guides/index.html"><span class="n">2</span> Guides</a><ol><li><a href="guides/new-script.html"><span class="n">2.1</span> Make a new script</a></li><li><a href="guides/split-into-cells.html"><span class="n">2.2</span> Split a script into cells</a></li><li><a href="guides/run-code.html"><span class="n">2.3</span> Run a script, a cell or a line</a></li><li><a href="guides/use-the-console.html"><span class="n">2.4</span> Try an expression in the console</a></li><li><a href="guides/stop-or-restart.html"><span class="n">2.5</span> Stop a run or start Julia afresh</a></li><li><a href="guides/debug-a-script.html"><span class="n">2.6</span> Debug a script</a></li><li><a href="guides/use-a-package.html"><span class="n">2.7</span> Use a Julia package</a></li><li><a href="guides/inspect-a-variable.html"><span class="n">2.8</span> Look at and change a variable</a></li><li><a href="guides/look-at-a-figure.html"><span class="n">2.9</span> Look at a figure</a></li><li><a href="guides/open-a-folder.html"><span class="n">2.10</span> Open a folder or a hub</a></li><li><a href="guides/open-an-example.html"><span class="n">2.11</span> Open an example</a></li><li><a href="guides/manage-files.html"><span class="n">2.12</span> Rename, move and undo in Files</a></li><li><a href="guides/arrange-the-window.html"><span class="n">2.13</span> Arrange the panels</a></li><li><a href="guides/write-files.html"><span class="n">2.14</span> Write results into your folder</a></li><li><a href="guides/save-a-figure.html"><span class="n">2.15</span> Save a figure</a></li><li><a href="guides/take-a-screenshot.html"><span class="n">2.16</span> Take and annotate a screenshot</a></li><li><a href="guides/make-a-package.html"><span class="n">2.17</span> Make a package from your scripts</a></li></ol></li><li><a href="concepts/index.html"><span class="n">3</span> Concepts</a><ol><li><a href="concepts/folder-and-session.html"><span class="n">3.1</span> The folder and its session</a></li><li><a href="concepts/cells-and-runs.html"><span class="n">3.2</span> Cells and runs</a></li><li><a href="concepts/figures.html"><span class="n">3.3</span> Figures</a></li><li><a href="concepts/examples.html"><span class="n">3.4</span> Examples</a></li></ol></li><li><a href="reference/index.html"><span class="n">4</span> Reference</a><ol><li><a href="reference/interface.html"><span class="n">4.1</span> Interface</a></li><li><a href="reference/shortcuts.html"><span class="n">4.2</span> Shortcuts</a></li><li><a href="reference/settings.html"><span class="n">4.3</span> Settings</a></li><li><a href="reference/commands.html"><span class="n">4.4</span> Commands</a></li><li><a href="reference/formats.html"><span class="n">4.5</span> Formats</a></li><li><a href="reference/messages.html"><span class="n">4.6</span> Messages</a></li></ol></li><li><a href="with-other-apps.html"><span class="n">5</span> With other apps</a></li><li><a href="release-notes.html"><span class="n">6</span> Release notes</a></li></ol><h2>Other pages</h2><ul><li><a href="technical/index.html">Working on Julix&#39;s docs</a></li></ul></nav>
+<main class="site-page">
+<article class="doc reader-doc" data-page="getting-started.html">
+<div class="callout ink" data-callout="info"><div class="callout-title"><svg class="pb-icon callout-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M8.568 1.031A6.8 6.8 0 0 1 12.76 3.05a7.06 7.06 0 0 1 .46 9.39 6.85 6.85 0 0 1-8.58 1.74 7 7 0 0 1-3.12-3.5 7.12 7.12 0 0 1-.23-4.71 7 7 0 0 1 2.77-3.79 6.8 6.8 0 0 1 4.508-1.149zM9.04 13.88a5.89 5.89 0 0 0 3.41-2.07 6.07 6.07 0 0 0-.4-8.06 5.82 5.82 0 0 0-7.43-.74 6.06 6.06 0 0 0 .5 10.29 5.81 5.81 0 0 0 3.92.58zM7.375 6h1.25V5h-1.25v1zm1.25 1v4h-1.25V7h1.25z"/></svg><span>Pilot · unreleased docs (Julix next)</span></div><div class="callout-body"><p>These docs follow Julix&#39;s main branch, ahead of its next release. <a href="https://paperboatlab.org/apps/julix/" target="_blank" rel="noreferrer">The released Julix&#39;s docs</a></p>
+</div></div><h1>Getting started</h1>
+<p>In this tutorial you install Julix, copy one of its examples into a folder of yours, run it, and change one cell. It takes about fifteen minutes, most of it Julia starting the first time.</p>
+<p>You need Paperboat 0.5.0 or later, installed with podman or docker (Julia runs in a container), and a folder of your own to work in, such as <code>~/work</code>. In this guide, Ctrl is Cmd on a Mac.</p>
+<h2 id="what-you-make">What you make</h2>
+<p>The 02 Notebook example measures a tank&#39;s level after a step, fits a gain and a time constant to it, and draws the fit. At the end you have your own copy of it, run, with one figure you changed.</p>
+<p><img class="rd-media" src="shots/julix-getting-started-window-light.webp" alt="The Julix window after a run of main.jl: Files at the left, the script in the middle with the Figure beside it, the Console below, the Workspace at the right with the variables."></p>
+<ol>
+<li><strong>The menu bar</strong>: File, Edit, View, Kernel and Help.</li>
+<li><strong>The folder&#39;s well</strong>: the folder Julix works in. Its menu opens another folder or closes this one.</li>
+<li><strong>Files</strong>: the scripts and files of the folder.</li>
+<li><strong>The script</strong>: the open scripts as tabs, <strong>Run cell</strong>, and the code. A line that starts with <code>##</code> opens a cell; the cell the cursor is in is tinted.</li>
+<li><strong>The Figure</strong>: the figure shown, with its <strong>Save</strong> key.</li>
+<li><strong>The run controls</strong>: Run, Run cell, Interrupt and Restart, and how the last run went. They open when you point at them, or with <code>Ctrl .</code>.</li>
+<li><strong>The Console</strong>: what each run printed, and a line for Julia expressions.</li>
+<li><strong>The Workspace</strong>: the session&#39;s variables, the debugger and every figure, by run.</li>
+<li><strong>The runtimes key, the notifications and the panels key</strong>: the Julia session, what Julix told you, and which panels show.</li>
+</ol>
+<p><a class="wl" data-wl="reference/interface.md" href="reference/interface.html">Interface</a> describes every part.</p>
+<h2 id="1-install-julix">1. Install Julix</h2>
+<p>Install it from the Launcher&#39;s <strong>Apps</strong> page, or in a terminal:</p>
+<pre><code class="language-sh">paperboat app install julix
+</code></pre>
+<p>Installing Julix pulls the Julia runtime too.</p>
+<h2 id="2-open-julix">2. Open Julix</h2>
+<p>Open it from the Launcher&#39;s <strong>Apps</strong> page, or with <code>paperboat app open julix</code>. With no folder, the window opens on the <strong>Start</strong> page.</p>
+<h2 id="3-open-the-example">3. Open the example</h2>
+<p>Press <code>Ctrl K</code>, type <code>example</code>, and choose <strong>Open example: 02 Notebook</strong>.</p>
+<p>The example opens where it is, in a new window. A line at the top says <em>This example is read-only. Copy it to make changes.</em></p>
+<h2 id="4-copy-it-into-your-folder">4. Copy it into your folder</h2>
+<p>Click <strong>Copy to a folder…</strong> on that line and choose your folder, <code>~/work</code>.</p>
+<p>The copy, <code>~/work/02-notebook</code>, opens in its own window. It is yours: you can change it, and what it writes lands in it. The <strong>Console</strong> says <em>Julia is starting</em>. The first time, Julia gets the folder&#39;s packages ready and loads JulixPlot, Julix&#39;s figures, which takes a few minutes; later starts take seconds. A run you start meanwhile waits.</p>
+<h2 id="5-run-the-script">5. Run the script</h2>
+<p>Click <code>main.jl</code> in <strong>Files</strong>, then press <code>F5</code>.</p>
+<p>The script runs from top to bottom. The <strong>Console</strong> shows what it prints, the <strong>Workspace</strong> lists the variables it made (<code>K̂</code> and <code>τ̂</code>, the fitted gain and time constant, among them), and a value appears at the right end of each line that assigned one. The two figures the script draws with <code>display</code> appear in the <strong>Figure</strong> panel; the last one shows.</p>
+<h2 id="6-run-one-cell">6. Run one cell</h2>
+<p>Scroll to the cell that starts with <code>## The fit, as a figure</code>, click in it, and press <code>Ctrl Enter</code>.</p>
+<p>Only that cell runs. Its last value, a line that draws itself as SVG, becomes a figure, and the <strong>Figure</strong> panel shows the fit with <code>K</code> and <code>τ</code> in its title.</p>
+<h2 id="7-change-it-and-run-it-again">7. Change it and run it again</h2>
+<p>In the next cell, <code>## display() makes a figure too</code>, change <code>20.0</code> to <code>40.0</code>, then press <code>Ctrl Enter</code> with the cursor in that cell.</p>
+<p>Julix saves the script as you pause typing. The cell runs with your change and draws two new figures; the last, titled τ = 40.0 s, shows. The figures of every run stay in the <strong>Workspace</strong>&#39;s <strong>Figures</strong> tab.</p>
+<h2 id="what-you-made">What you made</h2>
+<p>You have a copy of the example in your own folder, a session that holds its variables, and figures from three runs.</p>
+<ul>
+<li><a class="wl" data-wl="concepts/cells-and-runs.md" href="concepts/cells-and-runs.html">Cells and runs</a>: what a cell is, and what each run keeps.</li>
+<li><a class="wl" data-wl="guides/look-at-a-figure.md" href="guides/look-at-a-figure.html">Look at a figure</a>: pan, zoom and save the figures your code draws.</li>
+</ul>
+
+</article>
+<nav class="site-pn" aria-label="Previous and next"><a rel="prev" href="index.html"><small>Previous</small> Julix</a><a rel="next" href="guides/index.html"><small>Next</small> Guides</a></nav>
+<footer class="site-foot"><span>getting-started.html</span><span>page 2 of 34</span></footer>
+</main>
+</div>
+</body>
+</html>
