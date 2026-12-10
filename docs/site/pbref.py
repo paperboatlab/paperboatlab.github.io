@@ -4,22 +4,28 @@ An app's docs/export/ holds what its code exports for the docs (paperboat-ui doc
 commands.json, settings.json, messages.json and help-ids.json, committed with the app.
 
     .. pb-reference:: keys | commands | settings | messages
+       :export: launcher
+       :shared: own
 
-renders the app's own entries from docs/export/<kind>.json: a table of keys, of Ctrl K commands, of settings, or one
+renders the app's own entries from docs/export/<kind>.json (with :export:, docs/export/<name>/<kind>.json: the
+platform exports one folder per program, paperboat/ for the CLI and launcher/ for the Launcher): a table of keys, of Ctrl K commands, of settings, or one
 section per message (its title, exactly as the app shows it, as the heading; what it means; what to do). What every
 app shares (`"from": "kit"`, a setting's `"app": "all"`) is the platform's: the page says so in a line, and links to
-the platform's page when it exists (pb_platform_ref).
+the platform's page when it exists (pb_platform_ref). The platform's own docs document them: :shared: own renders
+them as its own entries, each message with its section and help id.
 
     .. help-id:: julix.panel.figure
 
 right after a section's title says that section documents that help id (several ids: one directive, space-separated).
 A message section from pb-reference carries its message's id. The build writes help/<id>.html, a redirect to the
 section, where the app's F1 and Learn more go (/docs/<app>/<version>/help/<id>.html), and fails when an id in
-export/help-ids.json has no section or a section names an id that isn't there. kit.msg.* ids are the platform's: one
-with no section here is allowed, with a warning, and its redirect goes to the platform's Messages page (or this
-site's, until that exists).
+export/help-ids.json (and every export/<name>/help-ids.json, one set) has no section or a section names an id that
+isn't there. kit.msg.* ids are the platform's: one with no section here is allowed, with a warning, and its redirect
+goes to the platform's Messages page (or this site's, until that exists). The platform's docs (pb_help_partial) mark
+their ids over time: an id with no section there is a warning, and build.py's help_redirects writes its help/<id>.html
+to the best page.
 
-The check runs when the docs use help-id at all and have export/help-ids.json: docs from before the design have
+The check runs when the docs use help-id at all and export help ids: docs from before the design have
 neither, and build as before.
 """
 
@@ -30,6 +36,7 @@ import sys
 from pathlib import Path
 
 from docutils import nodes
+from docutils.parsers.rst import directives
 from sphinx.errors import ExtensionError
 from sphinx.util import logging
 from sphinx.util.docutils import SphinxDirective
@@ -37,7 +44,7 @@ from sphinx.util.docutils import SphinxDirective
 logger = logging.getLogger(__name__)
 
 KINDS = ("keys", "commands", "settings", "messages")
-HELP_PAGES = ("reference/messages", "messages")   # where a kit message without a section of its own is sent, on this site
+HELP_PAGES = ("reference/messages", "user/messages-launcher", "messages")   # where a kit message without a section of its own is sent, on this site
 
 WHERE = {
     "window": "Anywhere in the window",
@@ -113,8 +120,18 @@ def value(v) -> str:
     return f"``{v}``"
 
 
-def load(srcdir: Path, kind: str) -> dict:
-    path = srcdir / "export" / f"{kind}.json"
+def export_dir(srcdir: Path, name: str = "") -> Path:
+    """docs/export/, or the export of one of several programs: docs/export/<name>/."""
+    return srcdir / "export" / name if name else srcdir / "export"
+
+
+def help_id_files(srcdir: Path) -> list[Path]:
+    """export/help-ids.json and every export/<name>/help-ids.json: the docs' help ids are all of them, as one set."""
+    return [p for p in [srcdir / "export/help-ids.json", *sorted((srcdir / "export").glob("*/help-ids.json"))] if p.exists()]
+
+
+def load(srcdir: Path, kind: str, name: str = "") -> dict:
+    path = export_dir(srcdir, name) / f"{kind}.json"
     data = json.loads(path.read_text())
     if not str(data.get("schema", "")).startswith(f"paperboat-{kind}/"):
         raise ValueError(f"{path}: schema {data.get('schema')!r} is not paperboat-{kind}/…")
@@ -125,11 +142,12 @@ def shared(entry: dict, kind: str) -> bool:
     return entry.get("from") == "kit" or (kind == "settings" and entry.get("app") == "all")
 
 
-def render(kind: str, data: dict, app: str, platform_url: str) -> str:
-    """The rst of one pb-reference: the app's own entries, then a line on the shared ones."""
+def render(kind: str, data: dict, app: str, platform_url: str, shared_own: bool = False) -> str:
+    """The rst of one pb-reference: the app's own entries, then a line on the shared ones (with shared_own, the
+    platform's docs: every entry is its own)."""
     entries = data[kind]
-    own = [e for e in entries if not shared(e, kind)]
-    common = [e for e in entries if shared(e, kind)]
+    own = [e for e in entries if shared_own or not shared(e, kind)]
+    common = [e for e in entries if not shared_own and shared(e, kind)]
     out = ""
     if kind == "keys":
         macs = any(e.get("mac") and e["mac"] != mac_of(e["keys"]) for e in own)
@@ -184,25 +202,30 @@ def render(kind: str, data: dict, app: str, platform_url: str) -> str:
 
 
 class PbReference(SphinxDirective):
-    """.. pb-reference:: keys|commands|settings|messages"""
+    """.. pb-reference:: keys|commands|settings|messages [:export: <name>] [:shared: own]"""
     required_arguments = 1
     has_content = False
+    option_spec = {"export": directives.unchanged_required, "shared": lambda arg: directives.choice(arg, ("own",))}
 
     def run(self):
         kind = self.arguments[0]
         if kind not in KINDS:
             raise self.error(f"pb-reference: {kind!r} is not one of {', '.join(KINDS)}")
         srcdir = Path(self.env.srcdir)
-        path = srcdir / "export" / f"{kind}.json"
+        name = self.options.get("export", "")
+        if name and not re.fullmatch(r"[a-z][a-z0-9-]*", name):
+            raise self.error(f"pb-reference {kind}: :export: {name!r} is not a folder name of export/")
+        rel = f"export/{name + '/' if name else ''}{kind}.json"
+        path = srcdir / rel
         if not path.exists():
-            raise self.error(f"pb-reference {kind}: no export/{kind}.json beside the docs (the app's npm run docs:export writes it)")
+            raise self.error(f"pb-reference {kind}: no {rel} beside the docs (the app's npm run docs:export writes it)")
         self.env.note_dependency(str(path))
         try:
-            data = load(srcdir, kind)
+            data = load(srcdir, kind, name)
         except (ValueError, KeyError, json.JSONDecodeError) as e:
             raise self.error(f"pb-reference {kind}: {e}")
         cfg = self.config
-        text = render(kind, data, cfg.project, (cfg.pb_platform_ref or {}).get(kind, ""))
+        text = render(kind, data, cfg.project, (cfg.pb_platform_ref or {}).get(kind, ""), self.options.get("shared") == "own")
         return self.parse_text_to_nodes(text, allow_section_headings=True)
 
 
@@ -265,36 +288,48 @@ def _merge(app, env, docnames, other):
 
 
 def known_ids(srcdir: Path) -> list[dict] | None:
-    path = srcdir / "export" / "help-ids.json"
-    if not path.exists():
+    """Every help id the docs export (help_id_files), each once; None when they export none."""
+    files = help_id_files(srcdir)
+    if not files:
         return None
-    data = json.loads(path.read_text())
-    if not str(data.get("schema", "")).startswith("paperboat-help-ids/"):
-        raise ExtensionError(f"{path}: schema {data.get('schema')!r} is not paperboat-help-ids/…")
-    return data["ids"]
+    out = {}
+    for path in files:
+        data = json.loads(path.read_text())
+        if not str(data.get("schema", "")).startswith("paperboat-help-ids/"):
+            raise ExtensionError(f"{path}: schema {data.get('schema')!r} is not paperboat-help-ids/…")
+        for k in data["ids"]:
+            out.setdefault(k["id"], k)
+    return list(out.values())
 
 
-def problems(env) -> tuple[list[str], list[str]]:
-    """(errors, the kit ids allowed missing) of this site's help ids against export/help-ids.json."""
+def problems(env, partial: bool = False) -> tuple[list[str], list[str], list[str]]:
+    """(errors, the kit ids allowed missing, the others allowed missing) of this site's help ids against its exports.
+    partial (the platform's docs): an id with no section is allowed, and its redirect goes to the best page."""
     known = known_ids(Path(env.srcdir))
     used = env.pb_help_ids
     if known is None or not used:
-        return [], []
+        return [], [], []
     ids = {k["id"] for k in known}
-    errors = [f"{env.doc2path(doc)}:{line}: help-id {i} is not in export/help-ids.json"
+    errors = [f"{env.doc2path(doc)}:{line}: help-id {i} is not in export/help-ids.json or any export/*/help-ids.json"
               for i, (doc, _, line) in sorted(used.items()) if i not in ids]
-    missing = [k for k in known if k["id"] not in used]
+    missing = [k for k in known if k["id"] not in used and not k["id"].startswith("kit.")]
+    kit = [k["id"] for k in known if k["id"] not in used and k["id"].startswith("kit.")]
+    if partial:
+        return errors, kit, [k["id"] for k in missing]
     errors += [f"help id {k['id']} ({k.get('kind')}: {k.get('title')}) has no section: put `.. help-id:: {k['id']}` "
-               f"after the title of the section that documents it" for k in missing if not k["id"].startswith("kit.")]
-    return errors, [k["id"] for k in missing if k["id"].startswith("kit.")]
+               f"after the title of the section that documents it" for k in missing]
+    return errors, kit, []
 
 
 def _check(app, env):
-    errors, kit = problems(env)
+    errors, kit, loose = problems(env, app.config.pb_help_partial)
     for e in errors:
         logger.error(e, type="pb", subtype="help-id")
     if errors:   # a failed build with or without -W: the app's F1 and Learn more would land on no page
         app.statuscode = 1
+    if loose:
+        print(f"warning: {len(loose)} help ids have no section yet ({', '.join(loose[:3])}{', …' if len(loose) > 3 else ''}); "
+              f"their help pages lead to the best page meanwhile", file=sys.stderr)
     if kit:
         print(f"warning: {len(kit)} kit.msg.* help ids have no section here; they belong to the platform's docs "
               f"(and lead to its Messages page meanwhile)", file=sys.stderr)
@@ -330,6 +365,7 @@ def _write(app, exc):
 def setup(app):
     app.setup_extension("helpjson")   # help.json is written first (its build-finished is connected first)
     app.add_config_value("pb_platform_ref", {}, "env")
+    app.add_config_value("pb_help_partial", False, "env")   # the platform's docs: ids marked over time (problems)
     app.add_directive("pb-reference", PbReference)
     app.add_directive("help-id", HelpId)
     app.connect("builder-inited", _init)

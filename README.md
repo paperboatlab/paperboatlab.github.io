@@ -21,6 +21,8 @@ for itself, as a project site would shadow its path here.
 | `/docs/<app>/<version>/` | each release tag on the design (`v0.4.0` at `0.4.0/`, what the app's F1 opens), from the `release` branch for the release it holds |
 | `/docs/julix/reader/`, `/julix/docs-reader/` | the reader pilot: Julix's next docs as a Malachite hub, exported by Malachite reader and embedded in the site's chrome; linked from nowhere, for review (`reader-pilot/README.md`) |
 | `/docs/<app>/` | leads to the newest release on the design (or with help ids, below); until there is one, to `/apps/<app>/`, which stays the default |
+| `/docs/paperboat/<version>/`, `/docs/paperboat/next/` | the platform's docs the same way, from the first version that exports help ids (0.6.0, its `release` branch) and its `main`, beside `/paperboat/`, which stays; older versions stay in the picker at `/paperboat/<tag>/`. The CLI's F1 and Learn more open `help/<id>.html` here |
+| `/docs/launcher/<version>/help/<id>.html` | the Launcher's F1 and Learn more: each of its help ids (`docs/export/launcher/help-ids.json`) leads to the section of `/docs/paperboat/<version>/` that documents it; the Launcher has no docs of its own |
 
 `build.py` reads `toolkits.toml` and `apps.toml` from `paperboat` (the platform's registries), clones the listed
 repositories (and `paperboat` itself, for its own `docs/`), discovers tracked versions directly from git refs (SemVer
@@ -36,16 +38,20 @@ The docs design (one skeleton per app: Getting started, Tutorials, Guides, Conce
 notes) is built by the same `docs/site/` with three Sphinx extensions:
 
 - `.. pb-reference:: keys|commands|settings|messages` (`pbref.py`) renders a reference from the app's committed
-  `docs/export/<kind>.json` (paperboat-ui's `docs/export.md`): a table of the app's own keys, Ctrl K commands or
+  `docs/export/<kind>.json` (paperboat-ui's `docs/export.md`; with `:export: <name>`, `docs/export/<name>/<kind>.json`:
+  the platform exports one folder per program, `paperboat/` for the CLI and `launcher/` for the Launcher): a table of the app's own keys, Ctrl K commands or
   settings, or one section per message, its title as the app shows it as the heading, then what it means and what to
   do. What every app shares (`"from": "kit"`, a setting's `"app": "all"`) is the platform's: the page says so in a
   line, linking the platform's page when its docs have one (`reference/<page>.rst`, or the user manual's `shortcuts`
-  and `settings` meanwhile).
+  and `settings` meanwhile). In the platform's own docs `:shared: own` renders the kit's entries as its own, each message
+  with its section and help id.
 - `.. help-id:: <id>` right after a section's title says that section documents the help id (pb-reference gives each
   message its own). The build writes `help/<id>.html`, a redirect to the section, which the app's F1 and Learn more
   open, and adds `help_ids` to `help.json`. It fails, with `-W` or without, when an id in `export/help-ids.json` has
   no section or a section names one that isn't there; a `kit.msg.*` id is the platform's, allowed missing with a
-  warning, and its redirect goes to the platform's Messages page (this site's until there is one).
+  warning, and its redirect goes to the platform's Messages page (this site's until there is one). The help ids are
+  `export/help-ids.json` and every `export/<name>/help-ids.json`, as one set. The platform's docs mark theirs over time:
+  there an id with no section is a warning, and its `help/<id>.html` leads to the best page (as below).
 - `pbcheck.py`: no key written with `+` (`Ctrl+K`: keys are `:kbd:` with spaces), no `▸` in a menu path (`›`), and
   every screenshot in `_static/shots/` shown, light and dark both (`<app>-<page>-<what>-light.webp` and `-dark.webp`,
   `:class: only-light` and `only-dark`), and present.
@@ -111,8 +117,8 @@ julix#158 with paperboat#430 in paperboat v0.5.0; the Figure panel's Save, julix
 #165; Articula: narrow windows with the Variables sheet in the fit, articula#284 and #285) were released with their
 text, so it went in plainly, with no gate. Malachite's 0.3.0 (a narrow window and the bar's icons only, malachite#265 and #266; the stopped-server card,
 #264; keys typed after New note, #270) was released with its text, so it went in plainly. Its cells writing into the
-hub (malachite#263) need paperboatd's `readonly_paths`, which paperboat's main has and v0.5.0 doesn't: that text is
-gated on `0.6.0`, with the read-only text before it. Malachite's 0.4.0 (Malachite reader, malachite#339; the toctree
+hub (malachite#263) need paperboatd's `readonly_paths`, which is in paperboat v0.6.0: that text shows plainly, saying
+it needs Paperboat 0.6.0, and its `0.6.0` gate and the read-only text before it are gone. Malachite's 0.4.0 (Malachite reader, malachite#339; the toctree
 block and its Contents card, #334 and #337; Settings › Hub › Reader, #335; Export hub as a site and `paperboat hub
 site`, and Export note as HTML, #343; the `<malachite-reader>` element and `?embed`, #342; Reveal in Files and web
 pages, #328; the kit's graph without jitter and the bar's fit at every scale, #306 and #279) was released with its
@@ -133,8 +139,12 @@ old FMU-path `.pst` with `articula export --from-pst` (articula#295), released w
 refusing a station that runs an FMU in check, pack and start, naming that command (simplicial#401), is in its v0.4.1 (v0.4.0
 was tagged, never published), with Screenshot and annotate, F1, the bar's icons only and faster runs: plainly, no
 simplicial gate. Its Board loading the faces of toolkits a module takes from the build image (simplicial#413) needs
-`paperboat module build` to place them (paperboat#452), which paperboat's main has and v0.5.0 doesn't: that text is
-gated on `0.6.0`, with the installed-toolkit text before it.
+`paperboat module build` to place them (paperboat#452), which is in paperboat v0.6.0: that text shows plainly, saying
+it needs Paperboat 0.6.0, over the toolkit-station shot taken at 0.6.0, and its `0.6.0` gate and the installed-toolkit
+text before it are gone. Paperboat 0.6.0's own changes (Node.js for the apps that need it, where each app came from,
+app update installing again the add-ons an app hosts, an index entry's prebuilt plugin, app check) went on
+`/download/` plainly, with their known limits (paperboat#537, #538) where a user meets them. The `.pbr` file type and
+the results format are on paperboat's main after v0.6.0, and the site says nothing of them yet.
 The station host that runs a C++ station from its module (`paperboat-station`, paperboat#301, W4) is in paperboat v0.5.0,
 with the optional toolkits in the build image (paperboat#392), and Simplicial v0.3.0 starts stations with it and needs
 Paperboat 0.5.0: `/download/` and Simplicial's page say so plainly. A station that needs a toolkit the image lacks, or one an

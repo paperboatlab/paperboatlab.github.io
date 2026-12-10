@@ -1,7 +1,12 @@
 <!-- /download/: the Launcher and the packages of the newest paperboat release, then installing the apps and adding
      Paperboat packages (paperboat docs/user/launcher.rst, Packages; docs/technical/packages.rst, docs/runtime.md; the build image, paperboat#300, in v0.4.0; the station host, paperboat#301, the toolkits in
      the build image, paperboat#392, package add at a tag, paperboat#432, and the daemon restarted after an upgrade, paperboat#435,
-     in v0.5.0 (docs/user/tasks.rst, install.rst; simplicial v0.3.0's docs/stations.rst, and v0.4.1's for the FMU refusal)):
+     in v0.5.0 (docs/user/tasks.rst, install.rst; simplicial v0.3.0's docs/stations.rst, and v0.4.1's for the FMU refusal);
+     in v0.6.0 (cb004df): docs/user/install.rst (Node.js, the packages recommending nodejs, paperboat#526, node and brew
+     found on macOS, #527), launcher.rst (where each app came from, its GitHub release, #499), src/cli/messages.toml
+     (app-needs-tool, #501; hosted-stale and hosted-reinstalled, #528), docs/technical/packages.rst and toolkits.rst
+     (plugin = { url, sha256 }, #483; an app's app.toml at packages/<app>/<version>/, #502; check_index's app check,
+     #525); known: paperboat#537 (a toolkit installed under 0.5.0 stays stale), #538 (libgbm, libasound)):
      a since/until wrapper, when there is one, is shown by release (build.py gate_html). build.py (download_page) puts
      this <main> in app.html's chrome. The buttons are filled in the browser from the GitHub API, so a new
      release shows without a rebuild; until then (or offline) they open the releases page. A new target is
@@ -51,19 +56,21 @@
         <div class="acts"><a class="k pri" href="https://github.com/paperboatlab/paperboat/releases">Launcher</a>
           <a class="k qui" href="https://github.com/paperboatlab/paperboat/releases">CLI</a></div></div>
     </div>
+    <p class="note">Malachite and Julix run on Node.js 22.18 or newer, which Paperboat doesn't install: the rpm and the deb recommend nodejs, so dnf and apt install it with them where the system's is new enough. Installing one of them without it says so, and opening it refuses, naming the command that installs it. The <a href="/paperboat/user/install.html">install page</a> has the lines for each system. If the Launcher doesn't start because libgbm.so.1 is missing, on a system installed without weak dependencies, install mesa-libgbm and alsa-lib (Fedora) or libgbm1 (Ubuntu, Debian): the Launcher's packages don't name them yet (<a href="https://github.com/paperboatlab/paperboat/issues/538">paperboat#538</a>).</p>
   </section>
 
   <section aria-labelledby="then"><h2 id="then">Then install the apps</h2>
     <p class="note">The apps install from the Release channel, the default. An app installs with its runtimes, which run in containers, so the host needs podman or docker. A C++ station's module (station.wasm) is built in a container too: since Paperboat 0.4.0, paperboat module build runs Paperboat's build image, pinned by digest, so building and packing a C++ station's module needs no CMake or compiler on the host, and the same sources give the same module on every machine. On macOS, podman runs the same Linux image in its machine. Since Paperboat 0.5.0 a C++ station runs from its module in Paperboat's station host, paperboat-station, which the CLI packages install: Simplicial starts it that way since its 0.3.0, and needs Paperboat 0.5.0 or newer. The build image carries the optional control, optimization and opencv toolkits, so a station that uses them gets them linked into its module. A station that needs a toolkit the image lacks still builds with CMake and a C++ compiler on the host and runs natively, and Simplicial says why. One that runs an FMU, which an Articula older than 0.4.0 made on its FMU path, doesn't run: Simplicial 0.4.1 refuses it and names the command that exports it again, articula export --from-pst.</p>
+    <p class="note">Each app says where it came from, on its card in the Launcher and in paperboat app list: its index, your checkout, a file or folder you installed by hand (unverified), or its GitHub release. Until an index has the apps, they install from their GitHub releases. A toast's Learn more, and F1 in the Launcher, open the Paperboat docs at what it says.</p>
     <h3 class="way">In the Launcher</h3>
     <div class="way-grid">
       <ol class="steps">
         <li><h3>Open the Launcher</h3><p>Paperboat Launcher, in your applications menu.</p></li>
-        <li><h3>Install an app</h3><p>On the Apps page, press Install on its card. The card follows the download, then says installed.</p></li>
+        <li><h3>Install an app</h3><p>On the Apps page, press Install on its card. The card follows the download, then says installed, and From says where it came from.</p></li>
         <li><h3>Open it</h3><p>Press Open on the card: the app starts in its own window, on its Start page, where you pick a folder or a hub.</p></li>
       </ol>
-      <div class="shot"><img class="lt" src="launcher-apps-light.webp" alt="The Launcher's Apps page, an Install key on each app's card">
-        <img class="dk" src="launcher-apps-dark.webp" alt="The Launcher's Apps page, an Install key on each app's card"></div>
+      <div class="shot"><img class="lt" src="launcher-apps-light.webp" alt="The Launcher's Apps page at Paperboat 0.6.0: each card says where its app comes from, its GitHub release; Simplicial installed with Open, the others with Install">
+        <img class="dk" src="launcher-apps-dark.webp" alt="The Launcher's Apps page at Paperboat 0.6.0: each card says where its app comes from, its GitHub release; Simplicial installed with Open, the others with Install"></div>
     </div>
     <h3 class="way">With the CLI</h3>
     <ol class="steps">
@@ -71,6 +78,8 @@
       <li><h3>Open it</h3><pre>paperboat app open julix ~/work</pre><p>Each app's page says what it does: <a href="/simplicial/">Simplicial</a>, <a href="/articula/">Articula</a>, <a href="/julix/">Julix</a>, <a href="/malachite/">Malachite</a>.</p></li>
       <li><h3>Build a C++ station's module</h3><pre>paperboat module build ~/flows/stations/tank</pre><p>In Paperboat's build image, pulled the first time it builds: station.wasm and station.wasm.json (the ABI, the build image, the sources' hash and the module's sha256) land in the station's build-wasm/, or --to. It links the optional toolkits the station names and refuses a toolkit name it doesn't know, naming those it knows. Without podman or docker it refuses and says to install podman.</p></li>
       <li><h3>See a station's toolkits</h3><pre>paperboat module toolkits ~/flows/stations/tank</pre><p>The optional toolkits (control, optimization, opencv) the station's module links from the build image, with their versions, and those it names that the image doesn't carry: such a station has no module yet, and Simplicial starts it natively.</p></li>
+      <li><h3>Update an app</h3><pre>paperboat app update simplicial</pre><p>Installs its newer release, then installs again, for the new version, the toolkits and other add-ons it hosts, and says so. paperboat package doctor says when one went in for another version of the app, and doctor --fix installs it again. A toolkit installed under Paperboat 0.5.0 isn't caught yet (<a href="https://github.com/paperboatlab/paperboat/issues/537">paperboat#537</a>): if paperboat check says a toolkit isn't loaded after Simplicial's update, remove it and install it again, paperboat package remove optimization, then paperboat package install optimization.</p></li>
+      <li><h3>Check an app's folder</h3><pre>paperboat app check ~/myapp</pre><p>Checks an app's app.toml and its commands, and says a missing path, or a launch outside the folder, plainly. In an index an app's app.toml sits beside its package's manifest, at packages/&lt;app&gt;/&lt;version&gt;/app.toml with paperboat-package.toml, and the index's check_index runs this check on each app.</p></li>
       <li><h3>Update Paperboat</h3><pre>paperboat update --install</pre><p>Downloads the newer release's packages, checks each against the release's SHA-256 and installs them with your system's installer; the Launcher's Check for updates does the same. The paperboatd of the version before restarts on its own once nothing runs in it. While a runtime still runs in it, it keeps serving and paperboat says so on each command; paperboat daemon stop restarts it and ends its runtimes.</p></li>
     </ol>
   </section>
@@ -85,12 +94,12 @@
         <li><h3>Keep them current</h3><p>Updates lists the newer versions, and Update all takes them. A package that comes with an app updates with the app.</p></li>
         <li><h3>Make your own</h3><p>Make a package… makes one from your own files, each going to the app or runtime that takes it: a .jl to Julia, a .mo to Modelica. It installs for you, can live in a hub and travel with it, and saves as one .pbpkg file to share. The files are copied, never moved.</p></li>
       </ol>
-      <div class="shot"><img class="lt" src="launcher-packages-light.webp" alt="The Launcher's Packages page: the index's packages, two installed, and the control toolkit's add-on and what it needs">
-        <img class="dk" src="launcher-packages-dark.webp" alt="The Launcher's Packages page: the index's packages, two installed, and the control toolkit's add-on and what it needs"></div>
+      <div class="shot"><img class="lt" src="launcher-packages-light.webp" alt="The Launcher's Packages page: optimization 0.2.3 installed, its toolkit, JulixOptim and three examples, each example named with the app it opens in">
+        <img class="dk" src="launcher-packages-dark.webp" alt="The Launcher's Packages page: optimization 0.2.3 installed, its toolkit, JulixOptim and three examples, each example named with the app it opens in"></div>
     </div>
     <h3 class="way">With the CLI</h3>
     <ol class="steps">
-      <li><h3>Install a package</h3><pre>paperboat package install control</pre><p>The Launcher's Packages page shows it installed too.</p></li>
+      <li><h3>Install a package</h3><pre>paperboat package install control</pre><p>The Launcher's Packages page shows it installed too. A toolkit whose index entry carries its prebuilt WebAssembly plugin installs with no compiler: Paperboat fetches it and checks its SHA-256, and Simplicial builds nothing. The optimization toolkit installs that way from its 0.2.3.</p></li>
       <li><h3>Add one Julia, Python or Modelica package</h3><pre>paperboat package add julia ControlSystems</pre><p>For you, in every folder. An open app takes it in: Julix and Malachite with no restart, an update after a session restart; Articula loads a library into its session; Simplicial offers to restart a station whose toolkit changed.</p></li>
       <li><h3>Add one from git, at a tag</h3><pre>paperboat package add julia https://github.com/paperboatlab/JulixPlot.jl@v0.2.0</pre><p>Paperboat asks the repository which commit the tag is and hands the runtime that commit, never the tag, which can move; @&lt;commit&gt; pins a commit as it is. This installs JulixPlot, Julix's figures, for you and every folder. paperboat addon add julia-package with the same URL does the same.</p></li>
       <li><h3>Make a package from your files</h3><pre>paperboat package make mytools fit.jl Tank.mo</pre><p>Each file goes to what takes it, as the apps and runtimes you have say. With --hub ~/notes it goes in the hub's packages/ and travels with the hub. A file that needs a package says so when it opens in its app, with the install that fits; paperboat package check ~/notes says what a hub needs, what you have, and where an install would come from.</p></li>
@@ -107,12 +116,12 @@
 const TARGETS = [
   { name: "Linux", sub: "x86_64 · Fedora, RHEL (.rpm)", assets: [["Launcher", /^paperboat-launcher-.*\.x86_64\.rpm$/], ["CLI", /^paperboat-cli-.*\.x86_64\.rpm$/], ["Devel", /^paperboat-devel-.*\.rpm$/]],
     how: "sudo dnf install \\\n  ./paperboat-launcher-*.rpm \\\n  ./paperboat-cli-*.rpm \\\n  ./paperboat-devel-*.rpm",
-    note: "The Launcher needs the CLI, and the CLI the devel package: install the three together." },
+    note: "The Launcher needs the CLI, and the CLI the devel package: install the three together. dnf installs Node.js with them, which Malachite and Julix need: Fedora 42 or newer has 22.18; on Fedora 40 and 41 add NodeSource's repository first, as the install page says." },
   { name: "Linux", sub: "x86_64 · Ubuntu, Debian (.deb)", assets: [["Launcher", /^paperboat-launcher_.*_amd64\.deb$/], ["CLI", /^paperboat-cli_.*_amd64\.deb$/], ["Devel", /^paperboat-devel_.*_amd64\.deb$/]],
     how: "sudo apt install \\\n  ./paperboat-cli_*_amd64.deb \\\n  ./paperboat-devel_*_amd64.deb \\\n  ./paperboat-launcher_*_amd64.deb",
-    note: "Ubuntu 24.04 or Debian 13, or newer. Install the three together." },
+    note: "Ubuntu 24.04 or Debian 13, or newer. Install the three together. Malachite and Julix need Node.js 22.18 or newer, which Ubuntu's and Debian's own nodejs isn't: add NodeSource's repository first, as the install page says." },
   { name: "macOS", sub: "Apple silicon (.pkg, .dmg)", assets: [["Launcher", /^paperboat-launcher-.*-arm64\.dmg$/], ["CLI", /^paperboat-.*-Darwin\.pkg$/]],
-    note: "Open the .pkg (the paperboat CLI and paperboatd, into /usr/local), then the .dmg, and drag paperboat-launcher to Applications. They aren't notarized yet: clear the quarantine first, xattr -d com.apple.quarantine on each, or macOS says they can't be opened." },
+    note: "Open the .pkg (the paperboat CLI and paperboatd, into /usr/local), then the .dmg, and drag paperboat-launcher to Applications. They aren't notarized yet: clear the quarantine first, xattr -d com.apple.quarantine on each, or macOS says they can't be opened. Malachite and Julix need Node.js 22.18 or newer: brew install node, or the installer from nodejs.org. Paperboat finds node and brew where Homebrew and the installer put them, also when the Launcher is opened from the Finder or the Dock." },
   { name: "Windows", sub: "x86_64", assets: [["Launcher", /\.(exe|msi)$/]] },
 ];
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };

@@ -52,6 +52,9 @@ DOCS_NAV = json.loads(os.environ.get("PB_DOCS_NAV") or "null") or [
 ]
 # Where the platform's reference pages are, for what every app shares (pbref): {kind: url}; none yet, no link.
 pb_platform_ref = json.loads(os.environ.get("PB_PLATFORM_REF") or "{}")
+# The platform's docs mark their help ids over time (two exports: export/paperboat/, export/launcher/): an id with no
+# section yet is a warning, and its help page leads to the best page (pbref, build.py help_redirects).
+pb_help_partial = SITE == "paperboat"
 # A build of an app's main, not released (/docs/<app>/next/): every page says so, and links to the released docs.
 UNRELEASED = os.environ.get("PB_UNRELEASED", "")
 

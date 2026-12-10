@@ -364,7 +364,7 @@ def sites(
                 "src": docs if (docs / "index.rst").exists() else None,
                 "design": (docs / "index.rst").exists() and on_design(docs),
                 # F1 without the design: help ids exported, no section marked (help_redirects)
-                "help_ids": (docs / "index.rst").exists() and (docs / "export/help-ids.json").exists(),
+                "help_ids": (docs / "index.rst").exists() and bool(help_id_files(docs)),
             })
         out.append({
             "site": f"apps/{name}",
@@ -381,7 +381,11 @@ def sites(
     p_entries = []
     for v in p_versions:
         tree = materialize_ref(platform, v["ref"], trees_root / "platform" / safe_dir_name(v["version"]))
-        p_entries.append({**v, "tree": tree, "src": tree / "docs" if (tree / "docs/index.rst").exists() else None})
+        docs = tree / "docs"
+        p_entries.append({**v, "tree": tree, "src": docs if (docs / "index.rst").exists() else None,
+                          # F1 (/docs/paperboat/<version>/, build_design_docs): the CLI's and the Launcher's help ids
+                          "design": (docs / "index.rst").exists() and on_design(docs),
+                          "help_ids": (docs / "index.rst").exists() and bool(help_id_files(docs))})
     out.append({
         "site": "paperboat",
         "title": "Paperboat",
@@ -457,12 +461,26 @@ def pick_engine(version: str, default_engine: str, engines_dir: Path | None) -> 
     return default_engine
 
 
+def help_id_files(docs: Path) -> list[Path]:
+    """The help ids a docs folder exports: export/help-ids.json, and export/<name>/help-ids.json for each program of a
+    repository that has several (the platform's paperboat/, the CLI, and launcher/, the Launcher), as one set."""
+    return [p for p in [docs / "export/help-ids.json", *sorted((docs / "export").glob("*/help-ids.json"))] if p.exists()]
+
+
+def exported_ids(docs: Path) -> list[dict]:
+    seen = {}
+    for path in help_id_files(docs):
+        for entry in json.loads(path.read_text()).get("ids", []):
+            seen.setdefault(entry["id"], entry)
+    return list(seen.values())
+
+
 def on_design(docs: Path | None) -> bool:
     """Whether a docs folder is written to the docs design (docs-design.md): it exports its help ids
-    (export/help-ids.json) and marks the sections that document them (help-id, or pb-reference's messages). Such a
+    (help_id_files) and marks the sections that document them (help-id, or pb-reference's messages). Such a
     version is published at /docs/<app>/<version>/ too, and its main at /docs/<app>/next/; one from before the design
     is published at /apps/<app>/ only."""
-    if not docs or not (docs / "export/help-ids.json").exists():
+    if not docs or not help_id_files(docs):
         return False
     marks = re.compile(r"^\s*\.\. (help-id::|pb-reference:: *messages)", re.M)
     return any(marks.search(f.read_text(errors="replace")) for f in docs.rglob("*.rst"))
@@ -479,27 +497,33 @@ def heading_key(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip(" .:").lower()
 
 
-def help_redirects(src: Path, out: Path, base: str, messages: str = "") -> int:
-    """F1 for docs not yet on the design: an app whose docs export help ids (export/help-ids.json) but mark no section
+def help_redirects(src: Path, out: Path, base: str, messages: str = "", keep: bool = False) -> int:
+    """F1 for docs not yet on the design: an app whose docs export help ids (help_id_files) but mark no section
     with help-id still gets help/<id>.html, each leading to the best page for its id, so the app's F1 and Learn more
     land in its docs. The best page: a section titled as the id (its title, or its name in words), on a user manual
     page first; else, for a panel, page or dialog, the user manual page; else the start page. Never a page that is
     only a contents list (a toctree page). A kit.msg.* id goes to the platform's Messages page when there is one.
-    help.json gets the map too, as the design's build writes it. Returns the number of redirects written."""
-    ids = json.loads((src / "export/help-ids.json").read_text()).get("ids", [])
+    help.json gets the map too, as the design's build writes it. keep (the platform's docs, which mark their ids
+    over time): the ids the build gave a page already keep it, and only the others are written. Returns the number of
+    redirects written."""
+    ids = exported_ids(src)
+    if keep:
+        ids = [e for e in ids if not (out / "help" / f"{e['id']}.html").exists()]
     pages = []
     for page in sorted(out.rglob("*.html")):
         rel = page.relative_to(out).as_posix()
         if rel.split("/")[0] in {"_static", "_sources", "help", "blocks"} or rel in {"genindex.html", "search.html"}:
             continue
         rst = src / (rel.removesuffix(".html") + ".rst")
-        if not rst.exists() or ".. toctree::" in rst.read_text(errors="replace"):
+        if not rst.exists() or contents_only(rst.read_text(errors="replace")):
             continue
         pages.append((rel, SECTION.findall(page.read_text(errors="replace"))))
     manual = lambda rel: "user" in rel.lower()   # user_manual.html, user/…
     pages.sort(key=lambda p: not manual(p[0]))
-    start = start_page(out) or next((rel for rel, _ in pages), "index.html")
-    manual_page = next((rel for rel, _ in pages if manual(rel)), "")
+    eligible = {rel for rel, _ in pages}
+    start = start_page(out) or ("index.html" if "index.html" in eligible else next((rel for rel, _ in pages), "index.html"))
+    manual_page = next((rel for rel, _ in pages if manual(rel) and rel.endswith("index.html")), "") or \
+        next((rel for rel, _ in pages if manual(rel)), "")
     targets = {}
     for entry in ids:
         hid, title, kind = entry["id"], entry.get("title", ""), entry.get("kind", "")
@@ -522,9 +546,52 @@ def help_redirects(src: Path, out: Path, base: str, messages: str = "") -> int:
     hj = out / "help.json"
     if hj.exists():
         data = json.loads(hj.read_text())
-        data["help_ids"] = {i: h if h.startswith("http") else base + h.removeprefix("../") for i, h in sorted(targets.items())}
+        mine = {i: h if h.startswith("http") else base + h.removeprefix("../") for i, h in targets.items()}
+        data["help_ids"] = dict(sorted(({**data.get("help_ids", {}), **mine} if keep else mine).items()))
         hj.write_text(json.dumps(data, ensure_ascii=False))
     return len(targets)
+
+
+def contents_only(rst: str) -> bool:
+    """Whether a page is only a contents list: its title and a toctree, with no text of its own."""
+    body, in_toc = [], False
+    for line in rst.splitlines():
+        if line.startswith(".. toctree::"):
+            in_toc = True
+        elif in_toc and (not line.strip() or line[:1].isspace()):
+            continue
+        else:
+            in_toc = False
+            body.append(line)
+    text = [ln for ln in body if ln.strip() and not re.fullmatch(r"([=\-~^\"'`#*+])\1+", ln.strip())]
+    return ".. toctree::" in rst and len(text) <= 1
+
+
+HREF = re.compile(r'<meta http-equiv="refresh" content="0; url=([^"]+)"')
+
+
+def launcher_help(src: Path, built: Path, out: Path, url: str, name: str, org_url: str) -> int:
+    """The Launcher's F1 and Learn more open /docs/launcher/<version>/help/<id>.html: the Launcher has no docs site of
+    its own, so each of its help ids (export/launcher/help-ids.json) leads to the section of the Paperboat docs built
+    at `built` (served at `url`) that its help/<id>.html leads to. /docs/launcher/ and /docs/launcher/<version>/ lead
+    to the Paperboat docs. Returns the number of help pages written."""
+    path = src / "export/launcher/help-ids.json"
+    if not path.exists():
+        return 0
+    root = out / "docs/launcher" / name
+    (root / "help").mkdir(parents=True, exist_ok=True)
+    n = 0
+    for entry in json.loads(path.read_text()).get("ids", []):
+        page = built / "help" / f"{entry['id']}.html"
+        if not page.exists():
+            continue
+        m = HREF.search(page.read_text())
+        href = html.unescape(m.group(1)) if m else ""
+        target = href if href.startswith("http") else url + href.removeprefix("../")
+        (root / "help" / f"{entry['id']}.html").write_text(redirect_page(target, entry.get("title") or entry["id"]))
+        n += 1
+    (root / "index.html").write_text(redirect_page(url, "Paperboat docs"))
+    return n
 
 
 def release_name(version: str) -> str:
@@ -553,7 +620,7 @@ def docs_nav(all_sites: list[dict], org_url: str) -> list[dict]:
 # What every app shares is documented once, on the platform's reference pages (pbref's pb_platform_ref): the page
 # for each kind, where the platform's docs have it (the design's reference/, or the user manual's page before it).
 PLATFORM_REF = {"keys": ("reference/shortcuts", "user/shortcuts"), "commands": ("reference/commands",),
-                "settings": ("reference/settings", "user/settings"), "messages": ("reference/messages",)}
+                "settings": ("reference/settings", "user/settings"), "messages": ("reference/messages", "user/messages-launcher")}
 
 
 def platform_ref(all_sites: list[dict], org_url: str) -> dict:
@@ -861,8 +928,10 @@ def build_design_docs(s: dict, versions: list[dict], out: Path, org_url: str, bu
     """An app's docs written to the design, at /docs/<app>/<version>/ (each release tag on the design) and
     /docs/<app>/next/ (its main, marked unreleased), beside today's /apps/<app>/, which stay as they are and stay the
     default: /docs/<app>/ leads to the newest release on the design, else to /apps/<app>/. Records them in s["docs"];
-    returns the number that failed."""
+    returns the number that failed. The platform's docs the same way, at /docs/paperboat/ beside /paperboat/, from
+    0.6.0, whose CLI and Launcher open them on F1; with the Launcher's help pages at /docs/launcher/ (launcher_help)."""
     app = s["site"].removeprefix("apps/")
+    platform = s["kind"] == "platform"
     # on the design, or exporting help ids without it (F1's pages: help_redirects)
     docs = lambda v: v.get("design") or v.get("help_ids")
     nexts = [v for v in versions if docs(v) and v["channel"] == "dev"][:1]
@@ -883,9 +952,9 @@ def build_design_docs(s: dict, versions: list[dict], out: Path, org_url: str, bu
         ok, log = build_version(s, {**v, "version": name}, dest, builder, engine, f"{org_url}{root}{name}/",
                                 json.dumps(picker), env=env)
         status = "ok"
-        if ok and not v.get("design"):
+        if ok and (platform or not v.get("design")):   # the platform marks its ids over time: the rest, to the best page
             help_redirects(v["src"], dest, f"{org_url}{root}{name}/",
-                           json.loads(os.environ.get("PB_PLATFORM_REF") or "{}").get("messages", ""))
+                           json.loads(os.environ.get("PB_PLATFORM_REF") or "{}").get("messages", ""), keep=platform)
         if not ok:
             failed += 1
             print(f"::error title={root}{name} docs failed::{log}", file=sys.stderr)
@@ -902,10 +971,14 @@ def build_design_docs(s: dict, versions: list[dict], out: Path, org_url: str, bu
                           **({} if v.get("design") else {"design": False}),
                           **({"help": f"{root}{name}/help.json"} if (dest / "help.json").exists() else {}),
                           **({"start": start_page(dest)} if dest.exists() else {})})
+        if platform and (dest / "help").is_dir():
+            launcher_help(v["src"], dest, out, f"{org_url}{root}{name}/", name, org_url)
     released = [d for d in s["docs"] if d["channel"] == "release" and d["status"] != "failed"]
     target = f"{org_url}{released[0]['url']}{released[0].get('start', '')}" if released else current
     (out / root).mkdir(parents=True, exist_ok=True)
     (out / root / "index.html").write_text(redirect_page(target, f"{s['title']} docs"))
+    if platform and (out / "docs/launcher").is_dir():
+        (out / "docs/launcher/index.html").write_text(redirect_page(target, f"{s['title']} docs"))
     return failed
 
 
@@ -1087,7 +1160,7 @@ def main() -> int:
             else:
                 print(f"{s['site']:32} readme")
         s["versions"] = built_versions
-        if s["kind"] == "app":
+        if s["kind"] in ("app", "platform"):
             failed += build_design_docs(s, versions, args.out, org_url, fallback_builder,
                                         pick_engine("dev", args.engine, args.engines_dir), args.previous)
 

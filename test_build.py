@@ -469,6 +469,48 @@ class DocsDesign(unittest.TestCase):
             self.assertNotEqual(res.returncode, 0)
             self.assertIn("help-id goes right after a section's title", res.stderr)
 
+    def test_the_platforms_two_exports(self) -> None:
+        """The platform exports one folder per program (export/paperboat/, the CLI; export/launcher/, the Launcher):
+        pb-reference takes it with :export:, and :shared: own gives the kit's messages, the platform's own, their
+        sections. Its help ids are one set, marked over time: an id with no section is a warning, not a failure."""
+        def ex(app, msgs, extra=()):
+            head = {"app": app, "version": "0.6.0"}
+            return {f"export/{app}/messages.json": json.dumps({"schema": "paperboat-messages/1", **head, "messages": msgs}),
+                    f"export/{app}/help-ids.json": json.dumps({"schema": "paperboat-help-ids/1", **head, "ids": [
+                        *({"id": m["id"], "kind": "message", "title": m["title"]} for m in msgs), *extra]})}
+        cli = [{"id": "paperboat.msg.app-needs-tool", "level": "error", "from": "server", "title": "{app} needs {tool}",
+                "meaning": "Missing.", "fix": "Install it."}]
+        launcher = [{"id": "launcher.msg.up-to-date", "level": "done", "from": "page", "title": "Up to date",
+                     "meaning": "Nothing newer.", "fix": "Nothing."},
+                    {"id": "kit.msg.copied", "level": "done", "from": "kit", "title": "{what} copied", "meaning": "Copied.", "fix": "Nothing."}]
+        files = {"index.rst": "Paperboat\n=========\n\nThe platform.\n\n.. toctree::\n\n   user/launcher\n   user/messages-cli\n   user/messages-launcher\n",
+                 "user/launcher.rst": "Launcher\n========\n\nApps\n----\n\n.. help-id:: launcher.page.apps\n\nThe apps.\n",
+                 "user/messages-cli.rst": "CLI messages\n============\n\n.. pb-reference:: messages\n   :export: paperboat\n",
+                 "user/messages-launcher.rst": "Launcher messages\n=================\n\n.. pb-reference:: messages\n   :export: launcher\n   :shared: own\n",
+                 **ex("paperboat", cli), **ex("launcher", launcher, ({"id": "launcher.page.apps", "kind": "page", "title": "Apps"},
+                                                                     {"id": "launcher.dialog.about", "kind": "dialog", "title": "About"}))}
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            res = build_docs(files, out, name="paperboat")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertIn("1 help ids have no section yet (launcher.dialog.about)", res.stderr)
+            self.assertIn('id="paperboat-msg-app-needs-tool"', (out / "user/messages-cli.html").read_text())
+            launcher_page = (out / "user/messages-launcher.html").read_text()
+            self.assertIn('id="kit-msg-copied"', launcher_page)                 # the kit's message: the platform's own
+            self.assertNotIn("every Paperboat app shows the same way", launcher_page)
+            self.assertIn("#kit-msg-copied", (out / "help/kit.msg.copied.html").read_text())
+            self.assertIn("url=../user/launcher.html#launcher-page-apps", (out / "help/launcher.page.apps.html").read_text())
+            self.assertFalse((out / "help/launcher.dialog.about.html").exists())   # build.py's help_redirects writes it
+            # an app's docs are strict: the same id missing fails them
+            res = build_docs(files, Path(tmp) / "app")
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("help id launcher.dialog.about (dialog: About) has no section", res.stderr)
+            # an export that isn't there is said, as the kind's
+            files["user/messages-cli.rst"] = files["user/messages-cli.rst"].replace(":export: paperboat", ":export: tui")
+            res = build_docs(files, Path(tmp) / "none", name="paperboat")
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("no export/tui/messages.json beside the docs", res.stderr)
+
     def test_docs_from_before_the_design_build_as_before(self) -> None:
         """An export without a help-id anywhere: the old docs of an app that already exports (Julix's main before
         its rewrite) build, without the checks."""
@@ -788,6 +830,60 @@ class DesignDocsPaths(unittest.TestCase):
 
 
 
+    def test_the_platforms_docs_and_the_launchers_help(self) -> None:
+        """Paperboat 0.6.0's CLI opens /docs/paperboat/0.6.0/help/<id>.html and its Launcher
+        /docs/launcher/0.6.0/help/<id>.html: the platform's docs are built there too (its release branch, and its main
+        as next) from the version that exports help ids, beside /paperboat/; an older version stays in the picker at
+        /paperboat/<tag>/. The Launcher has no docs of its own: each of its ids leads to the Paperboat docs' section,
+        and an id no section names yet to the best page."""
+        ids = lambda app, entries: json.dumps({"schema": "paperboat-help-ids/1", "app": app, "version": "0.6.0", "ids": entries})
+        docs = {"docs/index.rst": "Paperboat\n=========\n\nThe platform, its manuals.\n\n.. toctree::\n\n   user/index\n",
+                "docs/user/index.rst": "User manual\n===========\n\nFor everyone.\n\n.. toctree::\n\n   launcher\n",
+                "docs/user/launcher.rst": "Launcher\n========\n\nApps\n----\n\n.. help-id:: launcher.page.apps\n\nThe apps.\n",
+                "docs/export/paperboat/help-ids.json": ids("paperboat", [{"id": "paperboat.msg.hosted-stale", "kind": "message", "title": "stale"}]),
+                "docs/export/launcher/help-ids.json": ids("launcher", [{"id": "launcher.page.apps", "kind": "page", "title": "Apps"},
+                                                                     {"id": "launcher.dialog.about", "kind": "dialog", "title": "About"}])}
+        with tempfile.TemporaryDirectory() as tmp_str:
+            tmp = Path(tmp_str)
+            work, out = tmp / "work", tmp / "out"
+            remote = tmp / "remotes/paperboat"
+            init_repo(remote, {"apps.toml": "", "docs/index.rst": "Paperboat\n=========\n\nThe platform.\n"}, branch="main")
+            git(remote, "tag", "v0.5.0")
+            for rel, content in docs.items():
+                (remote / rel).parent.mkdir(parents=True, exist_ok=True)
+                (remote / rel).write_text(content)
+            git(remote, "add", "-A"); git(remote, "commit", "-qm", "0.6.0"); git(remote, "tag", "v0.6.0")
+            git(remote, "branch", "release", "v0.6.0")
+            init_repo(work / "simplicial", {"toolkits.toml": ""}, branch="dev")
+            git(tmp, "clone", "-q", str(remote), str(work / "platform"))
+            old_argv, old_env = sys.argv, dict(__import__("os").environ)
+            try:
+                sys.argv = ["build.py", "--work", str(work), "--out", str(out), "--engine", "unused"]
+                self.assertEqual(build.main(), 0)
+            finally:
+                sys.argv = old_argv
+                __import__("os").environ.clear(); __import__("os").environ.update(old_env)
+            org = build.SITE_ORG_URL
+            self.assertIn(f"url={org}docs/paperboat/0.6.0/", (out / "docs/paperboat/index.html").read_text())
+            self.assertTrue((out / "docs/paperboat/next/user/launcher.html").exists())
+            self.assertFalse((out / "docs/paperboat/0.5.0").exists())
+            page = (out / "docs/paperboat/0.6.0/user/launcher.html").read_text()
+            self.assertIn(f'href="{org}paperboat/v0.5.0/"', page)                   # 0.5.0 in the picker, as it was
+            self.assertTrue((out / "paperboat/user/launcher.html").exists())        # /paperboat/ stays
+            to = lambda f: re.search(r'url=([^"]+)"', f.read_text()).group(1)
+            self.assertEqual(to(out / "docs/paperboat/0.6.0/help/launcher.page.apps.html"), "../user/launcher.html#launcher-page-apps")
+            self.assertEqual(to(out / "docs/paperboat/0.6.0/help/paperboat.msg.hosted-stale.html"), "../index.html")   # the best page
+            self.assertEqual(to(out / "docs/paperboat/0.6.0/help/launcher.dialog.about.html"), "../user/index.html")    # the user manual
+            self.assertEqual(to(out / "docs/launcher/0.6.0/help/launcher.page.apps.html"),
+                             f"{org}docs/paperboat/0.6.0/user/launcher.html#launcher-page-apps")
+            self.assertEqual(to(out / "docs/launcher/0.6.0/help/launcher.dialog.about.html"), f"{org}docs/paperboat/0.6.0/user/index.html")
+            self.assertFalse((out / "docs/launcher/0.6.0/help/paperboat.msg.hosted-stale.html").exists())   # the CLI's
+            self.assertIn(f"url={org}docs/paperboat/0.6.0/", (out / "docs/launcher/index.html").read_text())
+            help_ids = json.loads((out / "docs/paperboat/0.6.0/help.json").read_text())["help_ids"]
+            self.assertEqual(help_ids["launcher.page.apps"], f"{org}docs/paperboat/0.6.0/user/launcher.html#launcher-page-apps")
+            self.assertEqual(help_ids["paperboat.msg.hosted-stale"], f"{org}docs/paperboat/0.6.0/index.html")
+
+
 class AppPages(unittest.TestCase):
     def test_every_page_renders_and_links_its_manual(self) -> None:
         for content in sorted(build.PAGES.glob("*.toml")):
@@ -984,7 +1080,7 @@ class ReleaseGate(unittest.TestCase):
         between guides (#363), the hub-site action (#367 to #369), versions, the Unreleased banner and search across
         guides in reader.js (#365); the 0.4.0 text stays. Known: a wikilink's #heading (malachite#385) and Open in
         browser on an export (paperboat-ui#347). No malachite gate. Cells writing into the hub (#263) need
-        paperboatd's readonly_paths, so that text waits for paperboat 0.6.0, as in 0.3.0."""
+        paperboatd's readonly_paths, which paperboat 0.6.0 has: that text shows plainly, the read-only text is gone."""
         page = build.app_page("malachite")
         self.assertIn("v0.5.0", page)
         self.assertNotIn("v0.4.0", page)
@@ -999,12 +1095,9 @@ class ReleaseGate(unittest.TestCase):
                      "hub-site action", "malachite#385", "paperboat-ui#347"):
             self.assertIn(text, page)
         self.assertNotIn("malachite", build.gated_repos())
-        before, after = (build.app_page("malachite", {"paperboat": t}) for t in ("v0.5.0", "v0.6.0"))
-        self.assertIn("The sessions see the hub read-only", before)
-        self.assertNotIn("A cell also writes into the hub you opened", before)
-        self.assertIn("A cell also writes into the hub you opened", after)
-        self.assertNotIn("The sessions see the hub read-only", after)
-        for t in (before, after):
+        for t in (build.app_page("malachite", {"paperboat": t}) for t in ("v0.5.0", "v0.6.0", None)):
+            self.assertIn("A cell also writes into the hub you opened, beside its note (with Paperboat 0.6.0 or newer)", t)
+            self.assertNotIn("The sessions see the hub read-only", t)
             self.assertEqual(t.count("<h3>Cells that read the other apps&#x27; files</h3>"), 1)
             self.assertIn("a Julix script embedded in it is a run card", t)
         for shot in ("notes", "blocks", "equations", "results", "cells-articula", "reader", "contents", "graph", "hub",
@@ -1015,8 +1108,8 @@ class ReleaseGate(unittest.TestCase):
     def test_simplicial_041(self) -> None:
         """Simplicial 0.4.1 (0.4.0 was tagged, never published): Screenshot and annotate (Alt S), F1, the bar's icons
         only down to 560 px, faster runs, a station that runs an FMU refused with articula export --from-pst (#401),
-        and no simplicial gate. Faces from the build image (simplicial#413) need paperboat#452, so that text waits for
-        paperboat 0.6.0; before it, a toolkit's face loads once the toolkit is installed."""
+        and no simplicial gate. Faces from the build image (simplicial#413) need paperboat#452, which paperboat 0.6.0 has:
+        that text shows plainly, over the toolkit-station shot taken at 0.6.0, and the installed-toolkit text is gone."""
         page = build.app_page("simplicial")
         self.assertIn("v0.4.1", page)
         self.assertNotIn("v0.3.0", page)
@@ -1026,11 +1119,10 @@ class ReleaseGate(unittest.TestCase):
         self.assertIn("articula export --from-pst &lt;file&gt;.pst", page)
         self.assertNotIn("FMU path, whose FMU is native code", page)
         self.assertNotIn("simplicial", build.gated_repos())
-        before, after = (build.app_page("simplicial", {"paperboat": t}) for t in ("v0.5.0", "v0.6.0"))
-        self.assertIn("once the toolkit is installed", before)
-        self.assertNotIn("from the build image, also when they arrive", before)
-        self.assertIn("from the build image, also when they arrive", after)
-        for t in (before, after):
+        for t in (build.app_page("simplicial", {"paperboat": t}) for t in ("v0.5.0", "v0.6.0", None)):
+            self.assertIn("from the build image (Paperboat 0.6.0 or newer), also when they arrive", t)
+            self.assertNotIn("once the toolkit is installed", t)
+            self.assertNotIn("Load again and Install…", t)
             self.assertEqual(t.count("<h3>Toolkit stations</h3>"), 1)
         for shot in ("setup", "run", "flow", "toolkit", "annotate"):
             self.assertIn(f"{shot}-light.webp", page)
@@ -1133,6 +1225,29 @@ class ReleaseGate(unittest.TestCase):
         self.assertNotIn("package install julixplot", page)
         self.assertIn("restarts on its own once nothing runs in it", page)
         self.assertIn("paperboat update --install", page)
+
+    def test_paperboat_060(self) -> None:
+        """Paperboat 0.6.0 (cb004df): Node.js for Malachite and Julix (app install warns, app open refuses, the rpm and
+        deb recommend nodejs; node and brew found on macOS from the Finder), where each app came from (its GitHub
+        release), app update installing again the add-ons an app hosts and doctor saying stale ones, with paperboat#537,
+        an index entry's prebuilt plugin (optimization 0.2.3), an app's app.toml in an index and app check, #538's
+        libraries; the retaken Launcher shots. No page carries a 0.6.0 gate any more, and nothing of the .pbr file type
+        or the results format (after v0.6.0) is said."""
+        page = build.download_page()
+        for text in ("Node.js 22.18 or newer", "the rpm and the deb recommend nodejs", "opening it refuses, naming the command",
+                     "also when the Launcher is opened from the Finder or the Dock", "its GitHub release",
+                     "paperboat app update simplicial", "paperboat package doctor says when one went in for another version",
+                     "paperboat/issues/537", "paperboat package remove optimization", "prebuilt WebAssembly plugin",
+                     "from its 0.2.3", "packages/&lt;app&gt;/&lt;version&gt;/app.toml", "check_index", "paperboat app check",
+                     "mesa-libgbm and alsa-lib", "libgbm1", "paperboat/issues/538", "Paperboat 0.6.0: each card says where"):
+            self.assertIn(text, page)
+        for app in ("simplicial", "malachite"):
+            self.assertNotIn('"0.6.0"', (build.PAGES / f"{app}.toml").read_text())
+        for f in [*build.PAGES.glob("*.toml"), build.PAGES / "download.html"]:
+            self.assertNotIn(".pbr", f.read_text(), f.name)
+        for shot in ("launcher-apps", "launcher-packages"):
+            for theme in ("light", "dark"):
+                self.assertTrue((build.PAGES / "download" / f"{shot}-{theme}.webp").exists())
 
 class ReaderPilot(unittest.TestCase):
     """The reader pilot (reader-pilot/README.md): Julix's next docs as a Malachite hub, exported by Malachite 0.4.0
