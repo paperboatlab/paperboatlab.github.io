@@ -90,7 +90,7 @@ text = "On a page of your own website, load reader.js from an exported hub and p
 
 [[feature]]
 title = "An app's docs as a hub"
-text = "An app's docs can be a hub, its repository's docs/. malachite hub site docs/ out/ --check exports it from a checkout, with no Paperboat home or window, and fails on a link or an embed to nothing, a missing heading or help id, or a problem in the contents (--json lists them). The export writes help/<id>.html for every help id, so the address F1 opens stays put. A …-light picture with its …-dark twin follows the theme, a reference block draws the app's keys, commands, settings or messages from export/*.json, and pb: links reach the other guides. On a docs site reader.js adds the version picker, the Unreleased banner and search across the guides, and the hub-site action does it all in CI. A [[note#heading]] wikilink still loses its heading in the export (malachite#385)."
+text = "An app's docs can be a hub, its repository's docs/. malachite hub site docs/ out/ --check exports it from a checkout, with no Paperboat home or window, and fails on a link or an embed to nothing, a link to a heading the page hasn't, a help id it lacks, or a problem in the contents (--json lists them). The export writes help/<id>.html for every help id, so the address F1 opens stays put. A …-light picture with its …-dark twin follows the theme, a reference block draws the app's keys, commands, settings or messages from export/*.json, and pb: links reach the other guides. On a docs site reader.js adds the version picker, the Unreleased banner and search across the guides, and the hub-site action does it all in CI. A [[note#heading]] wikilink still loses its heading in the export (malachite#385)."
 
 [[feature]]
 title = "See how it connects"
