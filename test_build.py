@@ -1074,16 +1074,17 @@ class ReleaseGate(unittest.TestCase):
             self.assertNotIn("one on Articula's FMU path", page)
             self.assertNotIn("Simplicial refuses", page)
 
-    def test_malachite_050(self) -> None:
-        """Malachite 0.5.0 (2f78beb): an app's docs as a hub, malachite hub site from a checkout with --check and --json
-        (#357, #381), help/<id>.html (#359), light and dark picture pairs (#360), the reference block (#361), pb: links
-        between guides (#363), the hub-site action (#367 to #369), versions, the Unreleased banner and search across
-        guides in reader.js (#365); the 0.4.0 text stays. Known: a wikilink's #heading (malachite#385) and Open in
-        browser on an export (paperboat-ui#347). No malachite gate. Cells writing into the hub (#263) need
-        paperboatd's readonly_paths, which paperboat 0.6.0 has: that text shows plainly, the read-only text is gone."""
+    def test_malachite_051(self) -> None:
+        """Malachite 0.5.1 (50ce533): Files in contents order, its fixes, the renames both ways and the drag (#384);
+        inline code and a code block (#394); a shape's text over several lines (#395); a version after two idle
+        minutes, the rapid edits grouped and what a version would change (#399, #401); the margin presets in the app,
+        in the reader and in an export (#400); the link actions and the renames that rewrite the links (#402); the
+        0.5.0 text stays. Known: a wikilink's #heading (malachite#385) and Open in browser on an export
+        (paperboat-ui#347). No malachite gate. Cells writing into the hub (#263) need paperboatd's readonly_paths,
+        which paperboat 0.6.0 has: that text shows plainly, the read-only text is gone."""
         page = build.app_page("malachite")
-        self.assertIn("v0.5.0", page)
-        self.assertNotIn("v0.4.0", page)
+        self.assertIn("v0.5.1", page)
+        self.assertNotIn("v0.5.0", page)
         for text in ("Ctrl K › Open in reader", "Ctrl K › Export hub as a site…",
                      "paperboat hub site &lt;hub&gt; &lt;folder&gt;", "Ctrl K › Export note as HTML…",
                      "&lt;malachite-reader&gt;", "?embed", "Settings › Hub › Reader", "a Contents card",
@@ -1092,7 +1093,11 @@ class ReleaseGate(unittest.TestCase):
                      "F1 opens the docs", "<h3>An app&#x27;s docs as a hub</h3>", "malachite hub site docs/ out/ --check",
                      "--json", "help/&lt;id&gt;.html", "…-light picture with its …-dark twin", "reference block",
                      "export/*.json", "pb: links", "version picker", "Unreleased banner", "search across the guides",
-                     "hub-site action", "malachite#385", "paperboat-ui#347"):
+                     "hub-site action", "malachite#385", "paperboat-ui#347",
+                     "<h3>Act on a link</h3>", "Rewrite links to this note", "A backtick makes the text after it code",
+                     "<h3>Files in contents order</h3>", "the sort key at the head of Files",
+                     "Settings › Malachite › Margin", "Zen, Normal or Fill", "Unified or Split view",
+                     "3 rapid edits"):
             self.assertIn(text, page)
         self.assertNotIn("malachite", build.gated_repos())
         for t in (build.app_page("malachite", {"paperboat": t}) for t in ("v0.5.0", "v0.6.0", None)):
@@ -1101,7 +1106,8 @@ class ReleaseGate(unittest.TestCase):
             self.assertEqual(t.count("<h3>Cells that read the other apps&#x27; files</h3>"), 1)
             self.assertIn("a Julix script embedded in it is a run card", t)
         for shot in ("notes", "blocks", "equations", "results", "cells-articula", "reader", "contents", "graph", "hub",
-                     "history", "chain", "with-simplicial", "with-julix", "with-articula", "with-launcher"):
+                     "history", "chain", "with-simplicial", "with-julix", "with-articula", "with-launcher",
+                     "link-actions", "files-order"):
             self.assertIn(f"{shot}-light.webp", page)
             self.assertIn(f"{shot}-dark.webp", page)
 

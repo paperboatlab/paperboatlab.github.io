@@ -127,7 +127,12 @@ text, so it went in plainly. Malachite's 0.5.0 (an app's docs as a hub: `malachi
 reference block, #361; `pb:` links between guides, #363; the hub-site action, #367 to #369; versions, the Unreleased
 banner and search across guides in `reader.js`, #365; the kit's thin accent selection in diagrams, #371) was released
 with its text, so it went in plainly, with its known limits (a wikilink's `#heading`, malachite#385; Open in browser
-on an export, paperboat-ui#347) where an author meets them. Simplicial's Make a package from these… (simplicial#337, #339 and #342) is in
+on an export, paperboat-ui#347) where an author meets them. Malachite's 0.5.1 (Files in contents order, its fixes,
+the renames both ways and the drag, malachite#384; inline code and a code block, #394; a shape's text over several
+lines, #395; a version after two idle minutes, the rapid edits grouped and what a version would change, #399 and
+#401; the margin presets in the app, in the reader and in an export, #400; the link actions and the renames that
+rewrite the links, #402; the kit's diff viewer and action menu, paperboat-ui#349 and #352) was released with its text,
+so it went in plainly. Simplicial's Make a package from these… (simplicial#337, #339 and #342) is in
 its v0.3.0, its first release after v0.2.0 (there was no 0.2.1), and shows plainly; a `.pss`'s needs were in 0.2.0.
 
 A C++ station's module built in Paperboat's build image (`paperboat module build`, paperboat#300 and #381), so a
