@@ -406,6 +406,23 @@
   --file-folder: #cdb98e; --file-amber: #d6bd7a; --file-green: #a8c98f; --file-steel: #a9b8ca; --file-rose: #d6a2b7; --file-slate: #b0b0b5;
 }
 
+/* Diff (src/diff/, paperboat-ui#349): what a diff means, in its own roles. An added line is teal, a removed one
+   amber, in both themes: red stays for what failed, in every app. Each ink reads at 4.5:1 or better on its ground. */
+:root {
+  --diff-add-bg: #e3f1ea; --diff-add-ink: #1c6b51;
+  --diff-del-bg: #fbf0dd; --diff-del-ink: #7a5312;
+}
+:root[data-theme="dark"] {
+  --diff-add-bg: #16302a; --diff-add-ink: #93d6b9;
+  --diff-del-bg: #33291a; --diff-del-ink: #e2b768;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --diff-add-bg: #16302a; --diff-add-ink: #93d6b9;
+    --diff-del-bg: #33291a; --diff-del-ink: #e2b768;
+  }
+}
+
 /* Modelica domains (canvas/icon.ts, ui-example.html §07 "Tokens"): a block's icon ink, its ports and its wires, lightly
    after OpenModelica; light, then dark (set and System). Signal is a causal block's in- and outputs. */
 :root {
@@ -520,6 +537,7 @@
   --file-slate: #66666b;
   --dom-signal: #1e3a8a; --dom-electrical: #2563eb; --dom-rotational: #6b7280; --dom-translational: #15803d;
   --dom-multibody: #4b5563; --dom-thermal: #b91c1c; --dom-fluid: #0284c7; --dom-magnetic: #c2410c;
+  --diff-add-bg: #e3f1ea; --diff-add-ink: #1c6b51; --diff-del-bg: #fbf0dd; --diff-del-ink: #7a5312;
   --split-grip: var(--line-strong); --split-grip-active: var(--line-ink);
 }
 .theme-dark {
@@ -557,5 +575,6 @@
   --file-slate: #b0b0b5;
   --dom-signal: #8da2f0; --dom-electrical: #5b9bff; --dom-rotational: #9ca3af; --dom-translational: #4ade80;
   --dom-multibody: #a1a1aa; --dom-thermal: #f87171; --dom-fluid: #38bdf8; --dom-magnetic: #fb923c;
+  --diff-add-bg: #16302a; --diff-add-ink: #93d6b9; --diff-del-bg: #33291a; --diff-del-ink: #e2b768;
   --split-grip: var(--line-strong); --split-grip-active: var(--line-ink);
 }
