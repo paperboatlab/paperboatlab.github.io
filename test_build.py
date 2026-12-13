@@ -1284,19 +1284,20 @@ class ReleaseGate(unittest.TestCase):
         deb recommend nodejs; node and brew found on macOS from the Finder), where each app came from (its GitHub
         release), app update installing again the add-ons an app hosts and doctor saying stale ones, with paperboat#537,
         an index entry's prebuilt plugin (optimization 0.2.3), an app's app.toml in an index and app check, #538's
-        libraries; the retaken Launcher shots. No page carries a 0.6.0 gate any more, and nothing of the .pbr file type
-        or the results format (after v0.6.0) is said, but Simplicial's page, which has it from 0.5.0."""
+        libraries; the retaken Launcher shots. No page carries a 0.6.0 gate any more, and the .pbr file type is said on
+        /download/ (Paperboat 0.7.0) and on Simplicial's page, which has it from 0.5.0."""
         page = build.download_page()
         for text in ("Node.js 22.18 or newer", "the rpm and the deb recommend nodejs", "opening it refuses, naming the command",
                      "also when the Launcher is opened from the Finder or the Dock", "its GitHub release",
                      "paperboat app update simplicial", "paperboat package doctor says when one went in for another version",
                      "paperboat/issues/537", "paperboat package remove optimization", "prebuilt WebAssembly plugin",
                      "from its 0.2.3", "packages/&lt;app&gt;/&lt;version&gt;/app.toml", "check_index", "paperboat app check",
-                     "mesa-libgbm and alsa-lib", "libgbm1", "paperboat/issues/538", "Paperboat 0.6.0: each card says where"):
+                     "mesa-libgbm and alsa-lib", "libgbm1", "paperboat/issues/538", "Paperboat 0.7.0: each card says where"):
             self.assertIn(text, page)
         for app in ("simplicial", "malachite"):
             self.assertNotIn('"0.6.0"', (build.PAGES / f"{app}.toml").read_text())
-        for f in [*build.PAGES.glob("*.toml"), build.PAGES / "download.html"]:
+        self.assertIn("A results file (.pbr) opens in the app that wrote it", page)   # from 0.7.0, on /download/
+        for f in build.PAGES.glob("*.toml"):
             if f.name != "simplicial.toml":
                 self.assertNotIn(".pbr", f.read_text(), f.name)
         for shot in ("launcher-apps", "launcher-packages"):

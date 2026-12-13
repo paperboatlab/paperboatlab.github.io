@@ -2,6 +2,8 @@
      Paperboat packages (paperboat docs/user/launcher.rst, Packages; docs/technical/packages.rst, docs/runtime.md; the build image, paperboat#300, in v0.4.0; the station host, paperboat#301, the toolkits in
      the build image, paperboat#392, package add at a tag, paperboat#432, and the daemon restarted after an upgrade, paperboat#435,
      in v0.5.0 (docs/user/tasks.rst, install.rst; simplicial v0.3.0's docs/stations.rst, and v0.4.1's for the FMU refusal);
+     in v0.7.0 (2735af7): docs/user/launcher.rst (a .pbr handed to the Launcher opens in the app that wrote it), docs/apps.md
+     (views in apps.toml);
      in v0.6.0 (cb004df): docs/user/install.rst (Node.js, the packages recommending nodejs, paperboat#526, node and brew
      found on macOS, #527), launcher.rst (where each app came from, its GitHub release, #499), src/cli/messages.toml
      (app-needs-tool, #501; hosted-stale and hosted-reinstalled, #528), docs/technical/packages.rst and toolkits.rst
@@ -69,9 +71,10 @@
         <li><h3>Install an app</h3><p>On the Apps page, press Install on its card. The card follows the download, then says installed, and From says where it came from.</p></li>
         <li><h3>Open it</h3><p>Press Open on the card: the app starts in its own window, on its Start page, where you pick a folder or a hub.</p></li>
       </ol>
-      <div class="shot"><img class="lt" src="launcher-apps-light.webp" alt="The Launcher's Apps page at Paperboat 0.6.0: each card says where its app comes from, its GitHub release; Simplicial installed with Open, the others with Install">
-        <img class="dk" src="launcher-apps-dark.webp" alt="The Launcher's Apps page at Paperboat 0.6.0: each card says where its app comes from, its GitHub release; Simplicial installed with Open, the others with Install"></div>
+      <div class="shot"><img class="lt" src="launcher-apps-light.webp" alt="The Launcher's Apps page at Paperboat 0.7.0: each card says where its app comes from, its GitHub release, and its version; Simplicial 0.5.0 installed with Open, the others with Install">
+        <img class="dk" src="launcher-apps-dark.webp" alt="The Launcher's Apps page at Paperboat 0.7.0: each card says where its app comes from, its GitHub release, and its version; Simplicial 0.5.0 installed with Open, the others with Install"></div>
     </div>
+    <p class="note">A results file (.pbr) opens in the app that wrote it. Hand one to the Launcher, with <code>paperboat-launcher runs/motor-step.pbr</code> or Open with Paperboat in your file manager, and it opens the file on its folder in that app: a script's results in Julix, else the first installed app that shows results files. With none installed, a notification says so (from Paperboat 0.7.0).</p>
     <h3 class="way">With the CLI</h3>
     <ol class="steps">
       <li><h3>Install an app</h3><pre>paperboat app install julix</pre><p>The Launcher's Apps page shows it installed too.</p></li>
