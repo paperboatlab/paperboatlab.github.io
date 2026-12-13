@@ -993,13 +993,11 @@ class ReleaseGate(unittest.TestCase):
     def test_preview_tabs_in_each_apps_release(self) -> None:
         """Preview tabs are in Julix's 0.2.0 (julix#120), Malachite's 0.2.1 (malachite#212) and Articula's 0.2.0
         (articula#219): each page shows them with no release known, with only what that app does."""
-        for app in ("julix", "malachite"):
-            page = build.app_page(app)
-            self.assertIn("one preview tab", page, app)
-            self.assertIn("Settings › Editor › Preview tabs", page, app)
-            self.assertEqual(page, build.app_page(app, {app: None}), app)
-        self.assertIn("a debug stop", build.app_page("julix"))
-        self.assertIn("a node of the graph", build.app_page("malachite"))
+        julix = build.app_page("julix")   # Malachite's page is the owner's draft, with no card for them
+        self.assertIn("one preview tab", julix)
+        self.assertIn("Settings › Editor › Preview tabs", julix)
+        self.assertEqual(julix, build.app_page("julix", {"julix": None}))
+        self.assertIn("a debug stop", julix)
         articula = build.app_page("articula")
         self.assertIn("one preview tab", articula)
         self.assertNotIn("backlink", articula)
@@ -1009,13 +1007,9 @@ class ReleaseGate(unittest.TestCase):
         """Undo history is in Julix's 0.2.0 (julix#121), Malachite's 0.2.1 (malachite#208/#209) and Articula's 0.2.0
         (articula#218/#220), each with only what it does: Articula's Files undo has no new or Duplicate steps and no
         100-file question."""
-        for app, title in (("julix", "Undo in scripts and in Files"), ("malachite", "Undo in notes and in Files")):
-            self.assertIn(f"<h3>{title}</h3>", build.app_page(app), app)
+        self.assertIn("<h3>Undo in scripts and in Files</h3>", build.app_page("julix"))
         julix = build.app_page("julix")
         self.assertIn("Duplicate and Move to trash are steps", julix)
-        malachite = build.app_page("malachite")
-        self.assertIn("its key at the head of Files", malachite)
-        self.assertNotIn("Duplicate", malachite.split("Undo in notes and in Files", 1)[1].split("</p>", 1)[0])
         articula = build.app_page("articula").split("<h3>Undo in the text and in Files</h3>", 1)[1]
         articula = articula.split("</p>", 1)[0]
         self.assertNotIn("100 files", articula)
@@ -1028,8 +1022,6 @@ class ReleaseGate(unittest.TestCase):
         name-taken warning (articula#227, julix#129)."""
         for title in ("A model says what it needs", "Make a package from your models"):
             self.assertIn(f"<h3>{title}</h3>", build.app_page("articula"))
-        for title in ("A hub says what it needs", "Make a package from the hub's files", "New note from a template"):
-            self.assertIn(f"<h3>{html.escape(title)}</h3>", build.app_page("malachite"))
         self.assertIn("<h3>Make a package from your scripts</h3>", build.app_page("julix"))
         self.assertIn("<h3>Make a package from your subsystems</h3>", build.app_page("simplicial"))   # simplicial 0.3.0
         articula = build.app_page("articula").split("Make a package from your models", 1)[1]
@@ -1039,7 +1031,6 @@ class ReleaseGate(unittest.TestCase):
         self.assertNotIn("needs", build.app_page("julix").split("Make a package from your scripts", 1)[1]
                          .split("</p>", 1)[0])
         self.assertIn("A subsystem file says what it needs", build.app_page("simplicial"))
-        self.assertIn("Blank note and From a template…", build.app_page("malachite"))
         page = build.download_page()
         self.assertIn("<h3>Make your own</h3>", page)
         self.assertIn("paperboat package make mytools", page)
@@ -1103,7 +1094,6 @@ class ReleaseGate(unittest.TestCase):
         coming = page.split('<h2 id="coming">Coming</h2>', 1)[1].split("</section>", 1)[0]
         for text in ("A result in a note: with the .pbr file standard", "Cloud hub.", "LaTeX conversion.", "Self-hosted server."):
             self.assertIn(text, coming)
-        self.assertLess(page.index('id="coming"'), page.index('id="differs"'))
         visible = re.sub(r"<(script|style)[^>]*>.*?</\1>", "", page, flags=re.S)
         self.assertIsNone(re.search(r"\bv?\d+\.\d+\.\d+\b", re.sub(r"<[^>]+>", " ", visible)))   # no version
         self.assertIsNone(re.search(r"[a-z-]+#\d+", visible))   # no issue number
@@ -1112,37 +1102,33 @@ class ReleaseGate(unittest.TestCase):
                       "exactly the showcase"):   # the page says what is, not what changed
             self.assertNotIn(dated, page)
         self.assertIn("such as its settings, is in one hidden .malachite folder", page)
-        for text in ("Ctrl K › Open in reader", "Ctrl K › Export hub as a site…",
-                     "paperboat hub site &lt;hub&gt; &lt;folder&gt;", "Ctrl K › Export note as HTML…",
-                     "&lt;malachite-reader&gt;", "?embed", "Settings › Hub › Reader", "a Contents card",
-                     "Reveal in Files", "This is a web page.", "a node you drag follows the pointer.",
-                     "at Compact a window wide enough keeps its labels", "Screenshot and annotate… (Alt S)",
-                     "F1 opens the docs", "<h3>An app&#x27;s docs as a hub</h3>", "malachite hub site docs/ out/ --check",
-                     "help/&lt;id&gt;.html", "…-light picture with its …-dark twin", "reference block",
-                     "<h3>Act on a link</h3>", "Rewrite links to this note", "a Markdown link or picture",
-                     "A backtick makes the text after it code", "<h3>Files in contents order</h3>",
-                     "Settings › Malachite › Margin", "Unified or Split view", "3 rapid edits",
-                     "too old to have the package command", "Tab and Shift Tab never take the focus out of the note",
-                     "Backspace in an empty list item", "Pick Image, Video or Audio from the / menu".replace("Pick ", "pick "),
-                     "A cell also writes into the hub you opened, beside its note",
-                     "a Julix script embedded in it is a run card"):
+        for text in ("a node you drag follows the pointer.", "Unified or Split view", "3 rapid edits",
+                     "pick Image, Video or Audio from the / menu"):
             self.assertIn(text, page)
-        self.assertEqual(page.count("<h3>Cells that read the other apps&#x27; files</h3>"), 1)
+        for gone in ("Compared with other tools", "What it runs", "What you do with it", "Get started", "With the other apps",
+                     "Where it stands", "Link your files together", "Undo in notes", "Make it a station", "Reveal in Files"):
+            self.assertNotIn(gone, page)   # the page holds the owner's draft and nothing else
+        self.assertNotIn('class="feat"', page)   # no cards
+        self.assertEqual(page.count('<div class="shot">'), len(titles) + 1)   # and the hero
+        self.assertIn('<a class="k qui" href="/apps/malachite/getting_started.html">Read the docs</a>', page)
+        self.assertIn("<i>Markdown</i>", page)
+        c = tomllib.loads((build.PAGES / "malachite.toml").read_text())
+        for key in ("runs", "status", "compare", "step", "together", "connect"):
+            self.assertNotIn(key, c)
         self.assertNotIn("Screenshot to come", page)
         self.assertNotIn("malachite", build.gated_repos())
         for shot in ("hub", "syntax", "equations", "media", "housekeeping", "graph", "views", "apps-in-a-note", "cells",
-                     "restore", "toctree", "export-site", "chain", "with-simplicial", "with-julix", "with-articula",
-                     "with-launcher"):
+                     "restore", "toctree", "export-site"):
             self.assertIn(f"{shot}-light.webp", page)
             self.assertIn(f"{shot}-dark.webp", page)
         for shot in ("syntax", "cells", "restore"):   # animated: frames of the real window
             for theme in ("light", "dark"):
                 self.assertIn(b"ANIM", (build.PAGES / "malachite" / f"{shot}-{theme}.webp").read_bytes()[:64])
+        # chain-light/dark.webp and connect.svg stay in the folder for the pendulum example's move to the Paperboat page
         self.assertEqual(sorted(p.name for p in (build.PAGES / "malachite").glob("*.webp")),
                          sorted([f"{n}-{t}.webp" for n in ("hub", "syntax", "equations", "media", "housekeeping", "graph",
                                                          "views", "apps-in-a-note", "cells", "restore", "toctree",
-                                                         "export-site", "chain", "with-simplicial", "with-julix",
-                                                         "with-articula", "with-launcher") for t in ("light", "dark")]
+                                                         "export-site", "chain") for t in ("light", "dark")]
                                 + ["dark.webp", "light.webp"]))
 
     def test_coming_list_is_any_pages(self) -> None:
@@ -1226,7 +1212,7 @@ class ReleaseGate(unittest.TestCase):
     def test_packages_text_needs_no_release(self) -> None:
         """P5 to P7 are out (paperboat v0.3.1): the packages text shows with no release known, and the text it
         replaced (a folder's --project, the until-0.2.9 Toolkits) is gone."""
-        for app in ("articula", "julix", "malachite", "simplicial"):
+        for app in ("articula", "julix", "simplicial"):
             self.assertIn("Packages page", build.app_page(app), app)
         self.assertNotIn("--project", build.app_page("articula"))
         self.assertEqual(build.app_page("simplicial").count("<h3>Toolkits</h3>"), 1)
@@ -1276,10 +1262,10 @@ class ReleaseGate(unittest.TestCase):
         self.assertNotIn("Rebuild a station&#x27;s module once", page)
         self.assertNotIn("build_station_module.sh", page)
         self.assertNotIn("For now a C++ station is compiled", page)
-        for app, title in (("articula", "Export to the other apps"), ("malachite", "Make it a station")):
-            page = build.app_page(app)
-            self.assertEqual(page.count(f"<h3>{title}</h3>" if app == "articula" else title), 1, app)
-            self.assertIn("podman or docker", page.split(title, 1)[1].split("</p>", 1)[0], app)
+        title = "Export to the other apps"
+        page = build.app_page("articula")
+        self.assertEqual(page.count(f"<h3>{title}</h3>"), 1)
+        self.assertIn("podman or docker", page.split(title, 1)[1].split("</p>", 1)[0])
         export = build.app_page("articula").split("Export to the other apps", 1)[1].split("</p>", 1)[0]
         self.assertIn("writes no .pst", export)
         self.assertNotIn("without a module", export)
