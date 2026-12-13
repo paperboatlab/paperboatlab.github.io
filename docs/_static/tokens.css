@@ -454,7 +454,8 @@
   --toast-width: 320px;
   --toast-gap: 10px;                   /* between stacked toasts */
   --toast-rise: 8px;                   /* rises this far as it fades in on --glide */
-  --toast-stay: 5s;                    /* a done toast leaves after this; working and failed stay */
+  --toast-stay: 5s;                    /* a done toast leaves after this; working stays */
+  --toast-stay-long: 10s;              /* failed, warning, or one with a key: leaves after this (10 s at most) */
 }
 
 /* Layers: what floats over the page, lowest first. A surface fixed to the page, or one that must go over the panels,
