@@ -148,8 +148,8 @@ simplicial gate. Its Board loading the faces of toolkits a module takes from the
 it needs Paperboat 0.6.0, over the toolkit-station shot taken at 0.6.0, and its `0.6.0` gate and the installed-toolkit
 text before it are gone. Paperboat 0.6.0's own changes (Node.js for the apps that need it, where each app came from,
 app update installing again the add-ons an app hosts, an index entry's prebuilt plugin, app check) went on
-`/download/` plainly, with their known limits (paperboat#537, #538) where a user meets them. The `.pbr` file type and
-the results format are on paperboat's main after v0.6.0, and the site says nothing of them yet.
+`/download/` plainly, with their known limits (paperboat#537, #538) where a user meets them. Paperboat 0.7.0's `.pbr` file type (`views` in `apps.toml`, the Launcher opening a results file in the app that wrote it, paperboat#536) is on
+`/download/` plainly, with the Launcher shots retaken at 0.7.0.
 The station host that runs a C++ station from its module (`paperboat-station`, paperboat#301, W4) is in paperboat v0.5.0,
 with the optional toolkits in the build image (paperboat#392), and Simplicial v0.3.0 starts stations with it and needs
 Paperboat 0.5.0: `/download/` and Simplicial's page say so plainly. A station that needs a toolkit the image lacks, or one an
