@@ -1108,10 +1108,14 @@ class ReleaseGate(unittest.TestCase):
         self.assertIsNone(re.search(r"\bv?\d+\.\d+\.\d+\b", re.sub(r"<[^>]+>", " ", visible)))   # no version
         self.assertIsNone(re.search(r"[a-z-]+#\d+", visible))   # no issue number
         self.assertNotIn("Paperboat 0.6.0", page)
+        for dated in ("no longer", "an older Malachite", "without jitter", "now reads", "still makes", "its settings and its history",
+                      "exactly the showcase"):   # the page says what is, not what changed
+            self.assertNotIn(dated, page)
+        self.assertIn("such as its settings, is in one hidden .malachite folder", page)
         for text in ("Ctrl K › Open in reader", "Ctrl K › Export hub as a site…",
                      "paperboat hub site &lt;hub&gt; &lt;folder&gt;", "Ctrl K › Export note as HTML…",
                      "&lt;malachite-reader&gt;", "?embed", "Settings › Hub › Reader", "a Contents card",
-                     "Reveal in Files", "This is a web page.", "without jitter",
+                     "Reveal in Files", "This is a web page.", "a node you drag follows the pointer.",
                      "at Compact a window wide enough keeps its labels", "Screenshot and annotate… (Alt S)",
                      "F1 opens the docs", "<h3>An app&#x27;s docs as a hub</h3>", "malachite hub site docs/ out/ --check",
                      "help/&lt;id&gt;.html", "…-light picture with its …-dark twin", "reference block",

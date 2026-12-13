@@ -5,6 +5,9 @@
 # support; Portability), and its Coming list ([[coming]]). A product page: no version, release or issue number in
 # what a visitor reads; what waits for a release is gated with since/until. The cards after the showcase keep the
 # page's earlier facts the owner's text doesn't replace.
+# Two sentences differ from the hub's text until they are true: .malachite holds the hub's settings, not its history
+# (that is under $PAPERBOAT_HOME/hubs/<id>/), and the docs-as-the-showcase sentence of Portability waits for the docs to
+# move to the reader.
 # Facts from malachite's released docs at v0.6.2 (7e44f26; the release branch holds v0.6.1, 4e2d741): getting_started
 # (the Start page, Open a hub… and New hub…, the window, focus mode, a narrow window, the Files panel and the contents
 # order), notes (Blocks and Edit source, the / menu's Image, Video, Audio and Note or file, to-dos, Links and embeds,
@@ -30,7 +33,7 @@ status = "Where it stands: the first app on the new platform. Parts of its manua
 
 [[feature]]
 title = "A hub for your research"
-text = "A hub is a folder of your work: notes, data, scripts, models and results, which Malachite keeps linked to each other. Your files stay plain files, in any layout you choose. Everything Malachite writes for the hub itself, its settings and its history, is in one hidden .malachite folder, so the hub still reads without Malachite. Unlike a plain folder of Markdown, a hub works with every Paperboat app: Julix, Articula and Simplicial open the same hub, and Malachite links what each of them makes. A link to any file in the hub opens it in its app, a rename rewrites every link that named it, and the hub's history keeps every version of the notes, scripts and data."
+text = "A hub is a folder of your work: notes, data, scripts, models and results, which Malachite keeps linked to each other. Your files stay plain files, in any layout you choose. Everything Malachite writes for the hub itself, such as its settings, is in one hidden .malachite folder, so the hub still reads without Malachite. Unlike a plain folder of Markdown, a hub works with every Paperboat app: Julix, Articula and Simplicial open the same hub, and Malachite links what each of them makes. A link to any file in the hub opens it in its app, a rename rewrites every link that named it, and the hub's history keeps every version of the notes, scripts and data."
 shot = "hub"
 
 [[feature]]
@@ -56,7 +59,7 @@ shot = "housekeeping"
 
 [[feature]]
 title = "A graph of the whole hub"
-text = "A graph of the whole hub: every note, the files they link and the links between them. Each file shows its type's icon and colour as in Files; the Links panel draws only the notes around the one you are reading. It settles into place and then holds still, and a node you drag follows the pointer without jitter."
+text = "A graph of the whole hub: every note, the files they link and the links between them. Each file shows its type's icon and colour as in Files; the Links panel draws only the notes around the one you are reading. It settles into place and then holds still, and a node you drag follows the pointer."
 shot = "graph"
 
 [[feature]]
@@ -76,7 +79,7 @@ shot = "cells"
 
 [[feature]]
 title = "Traceability"
-text = "Every change is kept in the hub's history; Restore shows a diff of what you would bring back. A version of the hub is made once its files have been still for two minutes, and at once when you switch to another note or save. History lists them, newest first; the diff of the version beside the copy now reads in Unified or Split view, and Restore this version brings back one file, a folder or the whole hub, and keeps the current one too. Versions made seconds apart by an older Malachite are grouped in the list as 3 rapid edits."
+text = "Every change is kept in the hub's history; Restore shows a diff of what you would bring back. A version of the hub is made once its files have been still for two minutes, and at once when you switch to another note or save. History lists them, newest first; the diff of the version beside the copy reads in Unified or Split view, and Restore this version brings back one file, a folder or the whole hub, and keeps the current one too. Versions made seconds apart are grouped in the list as 3 rapid edits."
 shot = "restore"
 
 [[feature]]
@@ -86,7 +89,7 @@ shot = "toctree"
 
 [[feature]]
 title = "Portability"
-text = "Share your Malachite hub everywhere: you can export your hub as a portable HTML site. Our documentation and help (F1) are exactly the showcase of this feature. With reader.toml, you can configure the output reader however you want."
+text = "Share your Malachite hub everywhere: you can export your hub as a portable HTML site. With reader.toml, you can configure the output reader however you want."
 shot = "export-site"
 
 [[coming]]
@@ -166,7 +169,7 @@ text = "A note or file you only look at opens in one preview tab, its name in it
 
 [[feature]]
 title = "Undo in notes and in Files"
-text = "Each note and file keeps its own undo while you look at others, and a change made on disk (git, another app) comes in as one step that Ctrl Z takes back. In Files, a rename, a move (a drag included), Move to trash and a new note, file or folder are steps too: Ctrl Z and Ctrl Shift Z in the tree, and Edit › Undo names the step (\"Undo move of fit.jl\"). The links a rename rewrote go back with it. Undo checks the disk first; when something is in the way it says why and changes nothing. Move to trash no longer asks: the trash, from its key at the head of Files, lists what went there and restores it. A drag of a folder of over 100 files still asks first."
+text = "Each note and file keeps its own undo while you look at others, and a change made on disk (git, another app) comes in as one step that Ctrl Z takes back. In Files, a rename, a move (a drag included), Move to trash and a new note, file or folder are steps too: Ctrl Z and Ctrl Shift Z in the tree, and Edit › Undo names the step (\"Undo move of fit.jl\"). The links a rename rewrote go back with it. Undo checks the disk first; when something is in the way it says why and changes nothing. Move to trash doesn't ask: the trash, from its key at the head of Files, lists what went there and restores it. A drag of a folder of over 100 files asks first."
 
 
 [[feature]]
@@ -196,7 +199,7 @@ text = "Make a package… in the Note menu, Settings › Hub › Packages or Ctr
 
 [[feature]]
 title = "New note from a template"
-text = "New note still makes a blank note, and what you type right after its name's Enter, before the note shows, goes into the new note's title, never into the note you were in. Its caret (▾) has Blank note and From a template…, as do the Note menu and Ctrl K. The templates are notes that packages brought, the same in every hub, listed by package with a look at how each starts. The new note goes where New note puts it, with the template's properties and body, its own id, time and author, and the template's first heading as its title. With no templates installed, the item is greyed and says that Make a package from these… makes some."
+text = "New note makes a blank note, and what you type right after its name's Enter, before the note shows, goes into the new note's title, never into the note you were in. Its caret (▾) has Blank note and From a template…, as do the Note menu and Ctrl K. The templates are notes that packages brought, the same in every hub, listed by package with a look at how each starts. The new note goes where New note puts it, with the template's properties and body, its own id, time and author, and the template's first heading as its title. With no templates installed, the item is greyed and says that Make a package from these… makes some."
 
 
 [[feature]]
