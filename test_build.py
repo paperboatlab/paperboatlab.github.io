@@ -934,6 +934,7 @@ class ReleaseGate(unittest.TestCase):
             build.released({"since": "soon"}, "v0.2.8")
 
     def test_gate_drops_list_tables_only(self) -> None:
+        from unittest import mock
         c = {"label": "X", "step": [{"title": "a", "until": "0.3.0"}, {"title": "b", "since": "0.3.0"}, {"title": "c"}],
              "tags": ["t"], "works": {"apps": ["Y"]}}
         self.assertEqual([x["title"] for x in build.gate(c, "v0.2.8")["step"]], ["a", "c"])
@@ -1086,55 +1087,73 @@ class ReleaseGate(unittest.TestCase):
             self.assertNotIn("one on Articula's FMU path", page)
             self.assertNotIn("Simplicial refuses", page)
 
-    def test_malachite_061(self) -> None:
-        """Malachite 0.6.0 and 0.6.1 (0.6.1 is 4e2d741): a Paperboat with no package command is said, in its own
-        toast (malachite#386); the editor's Tab and Backspace keys (0.5.1's docs); the status says v0.6.1; no malachite
-        gate; no screenshot left to come."""
+    def test_malachite_product_page(self) -> None:
+        """Malachite's page is the owner's product page (design hub, Product pages/Malachite.md): its promise, its
+        sections in order as the showcased features, the bells and whistles named over the first of theirs, and what
+        isn't shipped in Coming; no version, release or issue number in what a visitor reads. The earlier facts the
+        owner's text doesn't replace stay as cards (0.5.1 to 0.6.2's docs). No malachite gate."""
         page = build.app_page("malachite")
-        self.assertIn("Where it stands: v0.6.1", page)
-        for text in ("too old to have the package command", "Tab and Shift Tab never take the focus out of the note",
-                     "Backspace in an empty list item"):
-            self.assertIn(text, page)
-        self.assertNotIn("v0.5.1", page)
-        self.assertNotIn("Screenshot to come", page)
-        self.assertNotIn("malachite", build.gated_repos())
-
-    def test_malachite_051(self) -> None:
-        """Malachite 0.5.1 (50ce533): Files in contents order, its fixes, the renames both ways and the drag (#384);
-        inline code and a code block (#394); a shape's text over several lines (#395); a version after two idle
-        minutes, the rapid edits grouped and what a version would change (#399, #401); the margin presets in the app,
-        in the reader and in an export (#400); the link actions and the renames that rewrite the links (#402); the
-        0.5.0 text stays. Known: a wikilink's #heading (malachite#385) and Open in browser on an export
-        (paperboat-ui#347). No malachite gate. Cells writing into the hub (#263) need paperboatd's readonly_paths,
-        which paperboat 0.6.0 has: that text shows plainly, the read-only text is gone."""
-        page = build.app_page("malachite")
-        self.assertIn("v0.6.1", page)
-        self.assertNotIn("v0.5.0", page)
+        self.assertIn("<p>Everything is now in one place.</p>", page)
+        titles = ["A hub for your research", "Standard syntax", "Equations", "Media", "Notes housekeeping",
+                  "A graph of the whole hub", "Views of your notes", "Integration", "Scripts that run in a note",
+                  "Traceability", "Indexing support", "Portability"]
+        shows = page.split('<div class="feats">', 1)[0]
+        self.assertEqual(re.findall(r'<div class="show"><div class="txt">(?:<p class="part">[^<]*</p>)?<h3>([^<]*)</h3>', shows), titles)
+        self.assertIn('<p class="part">All the bells and whistles of a Markdown editor</p><h3>Equations</h3>', page)
+        coming = page.split('<h2 id="coming">Coming</h2>', 1)[1].split("</section>", 1)[0]
+        for text in ("A result in a note: with the .pbr file standard", "Cloud hub.", "LaTeX conversion.", "Self-hosted server."):
+            self.assertIn(text, coming)
+        self.assertLess(page.index('id="coming"'), page.index('id="differs"'))
+        visible = re.sub(r"<(script|style)[^>]*>.*?</\1>", "", page, flags=re.S)
+        self.assertIsNone(re.search(r"\bv?\d+\.\d+\.\d+\b", re.sub(r"<[^>]+>", " ", visible)))   # no version
+        self.assertIsNone(re.search(r"[a-z-]+#\d+", visible))   # no issue number
+        self.assertNotIn("Paperboat 0.6.0", page)
+        for dated in ("no longer", "an older Malachite", "without jitter", "now reads", "still makes", "its settings and its history",
+                      "exactly the showcase"):   # the page says what is, not what changed
+            self.assertNotIn(dated, page)
+        self.assertIn("such as its settings, is in one hidden .malachite folder", page)
         for text in ("Ctrl K › Open in reader", "Ctrl K › Export hub as a site…",
                      "paperboat hub site &lt;hub&gt; &lt;folder&gt;", "Ctrl K › Export note as HTML…",
                      "&lt;malachite-reader&gt;", "?embed", "Settings › Hub › Reader", "a Contents card",
-                     "Reveal in Files", "This is a web page.", "without jitter",
+                     "Reveal in Files", "This is a web page.", "a node you drag follows the pointer.",
                      "at Compact a window wide enough keeps its labels", "Screenshot and annotate… (Alt S)",
                      "F1 opens the docs", "<h3>An app&#x27;s docs as a hub</h3>", "malachite hub site docs/ out/ --check",
-                     "--json", "help/&lt;id&gt;.html", "…-light picture with its …-dark twin", "reference block",
-                     "export/*.json", "pb: links", "version picker", "Unreleased banner", "search across the guides",
-                     "hub-site action", "malachite#385", "paperboat-ui#347",
-                     "<h3>Act on a link</h3>", "Rewrite links to this note", "A backtick makes the text after it code",
-                     "<h3>Files in contents order</h3>", "the sort key at the head of Files",
-                     "Settings › Malachite › Margin", "Zen, Normal or Fill", "Unified or Split view",
-                     "3 rapid edits"):
+                     "help/&lt;id&gt;.html", "…-light picture with its …-dark twin", "reference block",
+                     "<h3>Act on a link</h3>", "Rewrite links to this note", "a Markdown link or picture",
+                     "A backtick makes the text after it code", "<h3>Files in contents order</h3>",
+                     "Settings › Malachite › Margin", "Unified or Split view", "3 rapid edits",
+                     "too old to have the package command", "Tab and Shift Tab never take the focus out of the note",
+                     "Backspace in an empty list item", "Pick Image, Video or Audio from the / menu".replace("Pick ", "pick "),
+                     "A cell also writes into the hub you opened, beside its note",
+                     "a Julix script embedded in it is a run card"):
             self.assertIn(text, page)
+        self.assertEqual(page.count("<h3>Cells that read the other apps&#x27; files</h3>"), 1)
+        self.assertNotIn("Screenshot to come", page)
         self.assertNotIn("malachite", build.gated_repos())
-        for t in (build.app_page("malachite", {"paperboat": t}) for t in ("v0.5.0", "v0.6.0", None)):
-            self.assertIn("A cell also writes into the hub you opened, beside its note (with Paperboat 0.6.0 or newer)", t)
-            self.assertNotIn("The sessions see the hub read-only", t)
-            self.assertEqual(t.count("<h3>Cells that read the other apps&#x27; files</h3>"), 1)
-            self.assertIn("a Julix script embedded in it is a run card", t)
-        for shot in ("notes", "blocks", "equations", "results", "cells-articula", "reader", "contents", "graph", "hub",
-                     "history", "chain", "with-simplicial", "with-julix", "with-articula", "with-launcher",
-                     "link-actions", "files-order"):
+        for shot in ("hub", "syntax", "equations", "media", "housekeeping", "graph", "views", "apps-in-a-note", "cells",
+                     "restore", "toctree", "export-site", "chain", "with-simplicial", "with-julix", "with-articula",
+                     "with-launcher"):
             self.assertIn(f"{shot}-light.webp", page)
             self.assertIn(f"{shot}-dark.webp", page)
+        for shot in ("syntax", "cells", "restore"):   # animated: frames of the real window
+            for theme in ("light", "dark"):
+                self.assertIn(b"ANIM", (build.PAGES / "malachite" / f"{shot}-{theme}.webp").read_bytes()[:64])
+        self.assertEqual(sorted(p.name for p in (build.PAGES / "malachite").glob("*.webp")),
+                         sorted([f"{n}-{t}.webp" for n in ("hub", "syntax", "equations", "media", "housekeeping", "graph",
+                                                         "views", "apps-in-a-note", "cells", "restore", "toctree",
+                                                         "export-site", "chain", "with-simplicial", "with-julix",
+                                                         "with-articula", "with-launcher") for t in ("light", "dark")]
+                                + ["dark.webp", "light.webp"]))
+
+    def test_coming_list_is_any_pages(self) -> None:
+        """[[coming]] is generic: a page without it has no Coming section, and an entry is gated like any table."""
+        self.assertNotIn('id="coming"', build.app_page("julix"))
+        from unittest import mock
+        c = {"label": "X", "line": "x", "tags": [], "runs": "", "step": [], "feature": [{"title": "t", "text": "x"}],
+             "coming": [{"text": "Soon.", "until": "0.9.0"}, {"text": "Later."}]}
+        with mock.patch.object(build.tomllib, "loads", return_value=c):
+            self.assertIn("<li>Soon.</li><li>Later.</li>", build.app_page("julix", {"paperboat": "v0.8.0"}))
+            self.assertNotIn("Soon.", build.app_page("julix", {"paperboat": "v0.9.0"}))
 
     def test_simplicial_050(self) -> None:
         """Simplicial 0.5.0, over 0.4.1 (0.4.0 was tagged, never published): every run's results file (.pbr, run
@@ -1285,7 +1304,8 @@ class ReleaseGate(unittest.TestCase):
         release), app update installing again the add-ons an app hosts and doctor saying stale ones, with paperboat#537,
         an index entry's prebuilt plugin (optimization 0.2.3), an app's app.toml in an index and app check, #538's
         libraries; the retaken Launcher shots. No page carries a 0.6.0 gate any more, and the .pbr file type is said on
-        /download/ (Paperboat 0.7.0) and on Simplicial's page, which has it from 0.5.0."""
+        /download/ (Paperboat 0.7.0) and on Simplicial's page, which has it from 0.5.0; Malachite's names it only in its Coming
+        list, as a .pbr in a note isn't shipped."""
         page = build.download_page()
         for text in ("Node.js 22.18 or newer", "the rpm and the deb recommend nodejs", "opening it refuses, naming the command",
                      "also when the Launcher is opened from the Finder or the Dock", "its GitHub release",
@@ -1298,8 +1318,11 @@ class ReleaseGate(unittest.TestCase):
             self.assertNotIn('"0.6.0"', (build.PAGES / f"{app}.toml").read_text())
         self.assertIn("A results file (.pbr) opens in the app that wrote it", page)   # from 0.7.0, on /download/
         for f in build.PAGES.glob("*.toml"):
-            if f.name != "simplicial.toml":
+            if f.name not in ("simplicial.toml", "malachite.toml"):
                 self.assertNotIn(".pbr", f.read_text(), f.name)
+        mal = tomllib.loads((build.PAGES / "malachite.toml").read_text())   # a .pbr in a note: Malachite's Coming only
+        self.assertNotIn(".pbr", json.dumps({k: v for k, v in mal.items() if k != "coming"}))
+        self.assertIn(".pbr", json.dumps(mal["coming"]))
         for shot in ("launcher-apps", "launcher-packages"):
             for theme in ("light", "dark"):
                 self.assertTrue((build.PAGES / "download" / f"{shot}-{theme}.webp").exists())

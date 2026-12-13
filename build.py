@@ -838,7 +838,8 @@ def app_page(app: str, release=None) -> str:
         "status": f'<p class="status">{esc(c["status"])}</p>' if c.get("status") else "",
         # a feature with a shot is shown large over its picture; one with todo, over an empty frame saying so
         "showcase": "".join(
-            f'<div class="show"><div class="txt"><h3>{esc(f["title"])}</h3><p>{esc(f["text"])}</p></div>'
+            f'<div class="show"><div class="txt">' + (f'<p class="part">{esc(f["part"])}</p>' if f.get("part") else "")
+            + f'<h3>{esc(f["title"])}</h3><p>{esc(f["text"])}</p></div>'
             + (f'<div class="shot"><img class="lt" src="{esc(f["shot"])}-light.webp" alt="{esc(f["title"])}" loading="lazy">'
                f'<img class="dk" src="{esc(f["shot"])}-dark.webp" alt="{esc(f["title"])}" loading="lazy"></div></div>' if f.get("shot") else
                f'<div class="shot empty todo" role="img" aria-label="Screenshot to come"><span>Screenshot to come: {esc(f["todo"])}</span></div></div>')
@@ -854,6 +855,10 @@ def app_page(app: str, release=None) -> str:
                          f'<div class="shot empty todo" role="img" aria-label="Screenshot to come"><span>Screenshot to come: {esc(x["todo"])}</span></div></div>')
                       for x in c["together"])
             + '</div></section>'),
+        # what isn't there yet, after what it does: a [[coming]] list (text), each gated like any table
+        "coming": "" if not c.get("coming") else (
+            '<section aria-labelledby="coming"><h2 id="coming">Coming</h2><ul class="coming">'
+            + "".join(f'<li>{esc(x["text"])}</li>' for x in c["coming"]) + '</ul></section>'),
         "features": "".join(f'<div class="feat"><h3>{esc(f["title"])}</h3><p>{esc(f["text"])}</p></div>' for f in c["feature"] if not (f.get("shot") or f.get("todo"))),
         "tags": "".join(f"<i>{esc(t)}</i>" for t in c["tags"]),
         "runs": esc(c["runs"]),
