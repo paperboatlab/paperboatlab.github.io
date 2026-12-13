@@ -834,8 +834,14 @@ def app_page(app: str, release=None) -> str:
         "shot": shot,
         "about": "".join(f"<p>{esc(p)}</p>" for p in c.get("about", [])),
         # how it differs from the tools people usually use for this: one card per tool, then where it stands
-        "compare": "".join(f'<div class="feat"><h3>{esc(x["with"])}</h3><p>{esc(x["text"])}</p></div>' for x in c.get("compare", [])),
-        "status": f'<p class="status">{esc(c["status"])}</p>' if c.get("status") else "",
+        # a section a page has nothing for (no compare and no status, no runs line and no tags, no steps) isn't there
+        "differs": "" if not (c.get("compare") or c.get("status")) else (
+            '<section aria-labelledby="differs"><h2 id="differs">Compared with other tools</h2><div class="feats cmp">'
+            + "".join(f'<div class="feat"><h3>{esc(x["with"])}</h3><p>{esc(x["text"])}</p></div>' for x in c.get("compare", []))
+            + '</div>' + (f'<p class="status">{esc(c["status"])}</p>' if c.get("status") else "") + '</section>'),
+        # the heading over the intro and the showcase: "What you do with it", or heading = "" for none
+        "does_h": f'<h2 id="does">{esc(c.get("heading", "What you do with it"))}</h2>' if c.get("heading", "x") else "",
+        "does_label": ' aria-labelledby="does"' if c.get("heading", "x") else "",
         # a feature with a shot is shown large over its picture; one with todo, over an empty frame saying so
         "showcase": "".join(
             f'<div class="show"><div class="txt">' + (f'<p class="part">{esc(f["part"])}</p>' if f.get("part") else "")
@@ -860,10 +866,15 @@ def app_page(app: str, release=None) -> str:
             '<section aria-labelledby="coming"><h2 id="coming">Coming</h2><ul class="coming">'
             + "".join(f'<li>{esc(x["text"])}</li>' for x in c["coming"]) + '</ul></section>'),
         "features": "".join(f'<div class="feat"><h3>{esc(f["title"])}</h3><p>{esc(f["text"])}</p></div>' for f in c["feature"] if not (f.get("shot") or f.get("todo"))),
-        "tags": "".join(f"<i>{esc(t)}</i>" for t in c["tags"]),
-        "runs": esc(c["runs"]),
-        "note": f'<p class="note">{esc(c["note"])}</p>' if c.get("note") else "",
-        "steps": "".join(f'<li><h3>{esc(x["title"])}</h3><pre>{esc(x["code"])}</pre><p>{esc(x["text"])}</p></li>' for x in c["step"]),
+        "runs": "" if not (c.get("runs") or c.get("tags")) else (
+            '<section' + (' aria-labelledby="runs"><h2 id="runs">What it runs</h2>' if c.get("runs") else ' aria-label="Tags">')
+            + '<div class="runs"><div class="tags">' + "".join(f"<i>{esc(t)}</i>" for t in c.get("tags", [])) + '</div>'
+            + (f'<p>{esc(c["runs"])}</p>' if c.get("runs") else "") + '</div></section>'),
+        "start": "" if not c.get("step") else (
+            '<section aria-labelledby="start"><h2 id="start">Get started</h2>' + (f'<p class="note">{esc(c["note"])}</p>' if c.get("note") else "")
+            + f'<p class="note">Apps install into Paperboat: <a href="/download/">download the Launcher</a>, then press Install on {esc(c["label"])}\'s card on its Apps page, or use the commands below.</p><ol class="steps">'
+            + "".join(f'<li><h3>{esc(x["title"])}</h3><pre>{esc(x["code"])}</pre><p>{esc(x["text"])}</p></li>' for x in c["step"])
+            + f'</ol>\n    <a class="more" href="/apps/{app}/{esc(c.get("getting_started", ""))}">Read the getting started</a></section>'),
         "getting_started": esc(c.get("getting_started", "")),
     }
     out = (PAGES / "app.html").read_text()

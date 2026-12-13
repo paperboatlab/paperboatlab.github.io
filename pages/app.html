@@ -197,12 +197,11 @@ section>.shot{margin:0 0 clamp(32px,4vw,48px)}
     </div>
   </div>
   {{shot}}
-  <section aria-labelledby="does"><h2 id="does">What you do with it</h2><div class="intro">{{about}}</div>{{showcase}}<div class="feats">{{features}}</div></section>
+  <section{{does_label}}>{{does_h}}<div class="intro">{{about}}</div>{{showcase}}<div class="feats">{{features}}</div></section>
   {{coming}}
-  <section aria-labelledby="differs"><h2 id="differs">Compared with other tools</h2><div class="feats cmp">{{compare}}</div>{{status}}</section>
-  <section aria-labelledby="runs"><h2 id="runs">What it runs</h2><div class="runs"><div class="tags">{{tags}}</div><p>{{runs}}</p></div></section>
-  <section aria-labelledby="start"><h2 id="start">Get started</h2>{{note}}<p class="note">Apps install into Paperboat: <a href="/download/">download the Launcher</a>, then press Install on {{label}}'s card on its Apps page, or use the commands below.</p><ol class="steps">{{steps}}</ol>
-    <a class="more" href="/apps/{{app}}/{{getting_started}}">Read the getting started</a></section>
+  {{differs}}
+  {{runs}}
+  {{start}}
   {{together}}
   <section aria-labelledby="more"><h2 id="more">More</h2><nav class="links" aria-label="More">
     <a href="/apps/{{app}}/{{getting_started}}">Docs</a><a href="https://github.com/paperboatlab/{{app}}">GitHub</a>
