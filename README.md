@@ -132,7 +132,7 @@ the renames both ways and the drag, malachite#384; inline code and a code block,
 lines, #395; a version after two idle minutes, the rapid edits grouped and what a version would change, #399 and
 #401; the margin presets in the app, in the reader and in an export, #400; the link actions and the renames that
 rewrite the links, #402; the kit's diff viewer and action menu, paperboat-ui#349 and #352) was released with its text,
-so it went in plainly. Simplicial's Make a package from these… (simplicial#337, #339 and #342) is in
+so it went in plainly. Malachite's 0.6.0 and 0.6.1 (a Paperboat with no package command said in its own toast, malachite#386 and #387; test fixes and docs markers, #408) were released with their text, so it went in plainly (0.6.1 is what the page names). Simplicial's Make a package from these… (simplicial#337, #339 and #342) is in
 its v0.3.0, its first release after v0.2.0 (there was no 0.2.1), and shows plainly; a `.pss`'s needs were in 0.2.0.
 
 A C++ station's module built in Paperboat's build image (`paperboat module build`, paperboat#300 and #381), so a
