@@ -186,7 +186,7 @@ text = "With the note at the hub's root and the CSV in data/, run the cell: it r
 svg = "connect.svg"
 intro = "Every Paperboat app opens the same hub, so a model, a flow and a script made in one are files the others can use. Malachite is where they meet: a note links each file, draws it in place, and opens it in its own app with one click."
 example = "An example: from a pendulum model to a note"
-limits = "What isn't there yet: a Simplicial run isn't kept as a file, so a note plots Articula's results or a Julix figure, not the flow's run. A run card's output and figures are kept in the hub's .malachite folder and show again when the note opens, but they aren't written into the note itself. Julix's variables reach Simplicial only while Julix is open, and aren't saved in the flow."
+limits = "What isn't there yet: a Simplicial run is kept as a results file, but no note reads one yet, so a note plots Articula's results or a Julix figure, not the flow's run. A run card's output and figures are kept in the hub's .malachite folder and show again when the note opens, but they aren't written into the note itself. Julix's variables reach Simplicial only while Julix is open, and aren't saved in the flow."
 shot = "chain"
 
 [[connect.edge]]

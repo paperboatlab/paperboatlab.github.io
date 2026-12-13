@@ -1123,14 +1123,22 @@ class ReleaseGate(unittest.TestCase):
             self.assertIn(f"{shot}-light.webp", page)
             self.assertIn(f"{shot}-dark.webp", page)
 
-    def test_simplicial_041(self) -> None:
-        """Simplicial 0.4.1 (0.4.0 was tagged, never published): Screenshot and annotate (Alt S), F1, the bar's icons
+    def test_simplicial_050(self) -> None:
+        """Simplicial 0.5.0, over 0.4.1 (0.4.0 was tagged, never published): every run's results file (.pbr, run
+        --results) and the canvas selection drawn from the kit, with no simplicial gate and the 0.4.1 text kept:
+        Screenshot and annotate (Alt S), F1, the bar's icons
         only down to 560 px, faster runs, a station that runs an FMU refused with articula export --from-pst (#401),
         and no simplicial gate. Faces from the build image (simplicial#413) need paperboat#452, which paperboat 0.6.0 has:
         that text shows plainly, over the toolkit-station shot taken at 0.6.0, and the installed-toolkit text is gone."""
         page = build.app_page("simplicial")
-        self.assertIn("v0.4.1", page)
+        self.assertIn("v0.5.0", page)
+        self.assertNotIn("v0.4.1", page)
         self.assertNotIn("v0.3.0", page)
+        self.assertIn("read only the folder you have open", page)
+        self.assertIn("Every run keeps its results", page)
+        self.assertIn("paperboat run &lt;flow&gt;.psf --results run.pbr", page)
+        self.assertIn("Ctrl-drag on the canvas selects blocks", page)
+        self.assertNotIn("Screenshot to come", page)
         self.assertIn("Screenshot and annotate… (Alt S)", page)
         self.assertIn("F1 opens the docs", page)
         self.assertIn("down to 560 px", page)
@@ -1142,12 +1150,12 @@ class ReleaseGate(unittest.TestCase):
             self.assertNotIn("once the toolkit is installed", t)
             self.assertNotIn("Load again and Install…", t)
             self.assertEqual(t.count("<h3>Toolkit stations</h3>"), 1)
-        for shot in ("setup", "run", "flow", "toolkit", "annotate"):
+        for shot in ("setup", "run", "flow", "toolkit", "annotate", "solver", "articula", "julix"):
             self.assertIn(f"{shot}-light.webp", page)
             for theme in ("light", "dark"):
                 self.assertTrue((build.PAGES / "simplicial" / f"{shot}-{theme}.webp").exists())
         download = build.download_page()
-        self.assertIn("Simplicial 0.4.1 refuses it", download)
+        self.assertIn("Simplicial, from 0.4.1, refuses it", download)
         self.assertNotIn("or one an Articula older than 0.4.0 made on its FMU path, still builds", download)
 
     def test_julix_030(self) -> None:
@@ -1250,7 +1258,7 @@ class ReleaseGate(unittest.TestCase):
         release), app update installing again the add-ons an app hosts and doctor saying stale ones, with paperboat#537,
         an index entry's prebuilt plugin (optimization 0.2.3), an app's app.toml in an index and app check, #538's
         libraries; the retaken Launcher shots. No page carries a 0.6.0 gate any more, and nothing of the .pbr file type
-        or the results format (after v0.6.0) is said."""
+        or the results format (after v0.6.0) is said, but Simplicial's page, which has it from 0.5.0."""
         page = build.download_page()
         for text in ("Node.js 22.18 or newer", "the rpm and the deb recommend nodejs", "opening it refuses, naming the command",
                      "also when the Launcher is opened from the Finder or the Dock", "its GitHub release",
@@ -1262,7 +1270,8 @@ class ReleaseGate(unittest.TestCase):
         for app in ("simplicial", "malachite"):
             self.assertNotIn('"0.6.0"', (build.PAGES / f"{app}.toml").read_text())
         for f in [*build.PAGES.glob("*.toml"), build.PAGES / "download.html"]:
-            self.assertNotIn(".pbr", f.read_text(), f.name)
+            if f.name != "simplicial.toml":
+                self.assertNotIn(".pbr", f.read_text(), f.name)
         for shot in ("launcher-apps", "launcher-packages"):
             for theme in ("light", "dark"):
                 self.assertTrue((build.PAGES / "download" / f"{shot}-{theme}.webp").exists())
