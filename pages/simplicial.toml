@@ -11,16 +11,18 @@
 # its release notes, docs/user_manual.rst (Screenshots, Alt S), docs/stations.rst (a station that runs an FMU refused,
 # naming articula export --from-pst, #401) and technical_manual.rst (toolkit faces loaded by the page, #409, #413, #431;
 # a picture as a picture, #399), the bar folding to icons only down to 560 px (#392, #423), F1 and help ids (#403);
-# paperboat v0.6.0's module build placing the faces of the toolkits a module links (paperboat#452).
+# paperboat v0.6.0's module build placing the faces of the toolkits a module links (paperboat#452); at v0.5.0 (git history
+# since v0.4.1, the release notes are one-liners): docs/user_manual.rst (Run results, Selecting, the scratchpad's folder),
+# technical_manual.rst (results files, the engine's names) and the canvas selection drawn from the kit (#482, #484, #444, #450).
 label = "Simplicial"
 line = "Visual flow, station and block-diagram simulation: a C++20 engine, stations in C++, Python or Julia, and toolkits of blocks."
 screenshot = ""   # the showcased features show the app
 tags = ["C++", "Python", "Julia"]
 runs = "The engine is C++20; C++ stations run as WebAssembly modules in Paperboat's station host, and Python and Julia stations in Paperboat's runtimes, in containers."
 getting_started = "getting_started.html"
-note = "v0.4 runs on Linux x86_64: Ubuntu 24.04, Fedora 40 or newer. It needs Paperboat 0.5.0 or newer."
+note = "v0.5 runs on Linux x86_64: Ubuntu 24.04, Fedora 40 or newer. It needs Paperboat 0.5.0 or newer."
 about = ["A station is the equipment you simulate; a flow is the process you run on it. Simplicial keeps the two apart, gives you controls and plots for them without any interface to build, and runs them while you watch."]
-status = "Where it stands: v0.4.1, from the first stable line (v0.1.0), Linux x86_64 only, rebuilt on the new platform. Parts of its manual are not written yet."
+status = "Where it stands: v0.5.0, from the first stable line (v0.1.0), Linux x86_64 only, rebuilt on the new platform. Parts of its manual are not written yet."
 
 [[feature]]
 title = "Keep the equipment apart from the process"
@@ -34,17 +36,21 @@ shot = "run"
 
 [[feature]]
 title = "Wire a flow"
-text = "Drag from an output to an input to wire blocks; Arrange lays them out along their wires. Add block opens the library, grouped by toolkit and searchable, and / searches for a block at the pointer. A number setting takes a number, a variable's name or a formula such as kp / 5."
+text = "Drag from an output to an input to wire blocks; Arrange lays them out along their wires. Add block opens the library, grouped by toolkit and searchable, and / searches for a block at the pointer. A number setting takes a number, a variable's name or a formula such as kp / 5. Ctrl-drag on the canvas selects blocks: a thin accent outline on each block and on the wires that run to it, no box round the group, and a bar above to Comment, Group or Delete."
 shot = "flow"
 
 [[feature]]
 title = "Solvers and sample times"
 text = "Run settings choose how a run integrates: a fixed step (Euler, RK2, RK4) or an adaptive solver (RK45, CVODE, IDA) with its tolerances. Every block has a sample time: continuous, discrete on the clock, discrete at a rate and offset of its own, or constant, and View › Sample times colours each block by it on the Flow. A step ends exactly where a Step jumps, a Pulse has an edge or a Relay switches, so nothing is smeared across it."
-todo = "pages/simplicial/solver-light.webp and -dark: the Run settings dialog with RK45 and its tolerances, and the Flow behind it with View › Sample times on, blocks outlined by sample time"
+shot = "solver"
 
 [[feature]]
 title = "Run and replay"
 text = "Ctrl R runs the flow as fast as it can; then the replay plays it back: play, pause, scrub, a speed from 0.1× to 100×, and loop. The Board, the Station page and the 3D view follow the playhead. Pace a run at 1× to watch it as it goes. Esc cancels."
+
+[[feature]]
+title = "Every run keeps its results"
+text = "As a run goes, the engine writes its results file (.pbr, Paperboat's results format) into its cache and keeps the last three runs. It holds every sample the Scopes, Graphs and instruments took, nothing thinned, one table to a time base, and what made the run: the flow's variables, every block's params and the run's settings, the events, what the Console said, the seed each Random Number and Random Boolean drew from (give it back and the run draws the same numbers), the versions and hashes of the toolkits and the station's module, and copies of the flow and the station's text files. paperboat run <flow>.psf --results run.pbr runs a saved flow once, headless, and writes the file where you say; load_results(\"run.pbr\") in Julia reads it, and unzipped, a spreadsheet opens each table."
 
 [[feature]]
 title = "Continuous and discrete blocks built in"
@@ -102,17 +108,17 @@ text = "F1 opens the docs' page for the panel, page or dialog you are in, and a 
 
 [[feature]]
 title = "Toolkits"
-text = "Optional packages of blocks: control, optimisation, OpenCV and mesh operations. Install one from Run › Toolkits… or the Launcher's Packages page, once, for you: every folder has it. Installing one that is built on this computer names a missing CMake or C++ compiler first, with the command that installs it. Each shows its version, and Update when a newer release is out. When a toolkit changes while a station that uses it runs, Simplicial offers Restart station, which loads its blocks."
+text = "Optional packages of blocks: control, optimisation, OpenCV and mesh operations. Install one from Run › Toolkits… or the Launcher's Packages page, once, for you: every folder has it. Installing one that is built on this computer names a missing CMake or C++ compiler first, with the command that installs it. Each shows its version, and Update when a newer release is out. When a toolkit changes while a station that uses it runs, Simplicial offers Restart station, which loads its blocks. A toolkit that ships a WebAssembly plugin installs with no compiler, and in the scratchpad its blocks read only the folder you have open, read-only, and a file outside it is refused with a message that names the folder."
 
 [[feature]]
 title = "Bring in a model from Articula"
 text = "Build the physical model in Articula, in Modelica, then press Start in Simplicial, or Export station… to keep the .pst in your folder or hub. You get a station: the model's parameters are properties of its object on the Station page, its inputs and outputs are a block on the Flow, and a model with MultiBody bodies and joints moves in the 3D view as it runs. The station runs the model's equations, events included: Articula 0.4.0 has no FMU path, and a model the equations path can't take yet isn't a station yet, with the reason said. Linear station exports it linearised at an operating point, as one state-space block."
-todo = "pages/simplicial/articula-light.webp and -dark: Simplicial on a station exported from Articula: the model's object and its parameters on the Station page, its block on the Flow"
+shot = "articula"
 
 [[feature]]
 title = "Use Julix's variables in a flow"
 text = "While Julix is open on this computer, the variables of its session show in the Variables card under From Julix, as they were when its last run ended: numbers, booleans, one-line text, and arrays of up to 4096 values as a matrix. A block's setting binds to one as to any other variable, so a gain worked out in a Julix script drives the flow, and each run takes the value Julix has at that moment. The flow's own variables come first, and Julix fills in only the names the flow leaves free. Nothing from Julix is saved in the flow file, and its variables go when Julix closes."
-todo = "pages/simplicial/julix-light.webp and -dark: Simplicial's Variables card with rows under From Julix, a block's setting bound to one of them, and Julix beside it with the script that computed it"
+shot = "julix"
 
 [[compare]]
 with = "A scene beside the diagram"
