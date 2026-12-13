@@ -1,4 +1,4 @@
-# Malachite's page at /malachite/ (pages/app.html). Facts from malachite at v0.5.1 (50ce533): README, its release notes,
+# Malachite's page at /malachite/ (pages/app.html). Facts from malachite at v0.6.1 (4e2d741; 0.6.0 is 708ea5a): README, its release notes,
 # docs/ (getting_started: the window, focus mode, a narrow window, the keys, Screenshots, the Files panel and the
 # contents order; notes: Tabs and previews, Undo and redo, New note from a template, Blocks and Edit source (inline
 # code and a code block), A hub's contents: the toctree block and its Contents card, the fixes in the card,
@@ -17,9 +17,10 @@
 # paperboat 0.6.0), and the kit it pins (paperboat-ui 6de72dc, 0.2.0: the thin accent selection, #340; the bar's fit
 # at every scale, 2fa77b0, malachite#279; the graph settling and dragging without jitter, 5507002, #306; the diff
 # viewer, #349; the action menu, #352; the reader's margin presets, #351; the files' ghost rows and a drop between
-# rows, #344; Funnel Display for the wordmark and note headings). Known in 0.5.1: a [[note#heading]] wikilink loses
+# rows, #344; Funnel Display for the wordmark and note headings). Known in 0.6.1 (as in 0.5.1): a [[note#heading]] wikilink loses
 # its anchor in an export (malachite#385); Open in browser on an exported page shows it without script
-# (paperboat-ui#347).
+# (paperboat-ui#347). 0.6.0 and 0.6.1: a Paperboat with no package command is said in its own toast, not as a list that can't be
+# read (malachite#386, #387, docs/hubs.rst); the rest is the release's test fixes and docs markers (#408).
 # [[together]] and [connect] from those, articula v0.1.1 docs/export.rst, julix v0.1.7 docs/workbench.rst, simplicial
 # v0.1.5 docs/user_manual.rst, and paperboat v0.2.6 apps.toml (opens) and docs/user/launcher.rst.
 label = "Malachite"
@@ -29,7 +30,7 @@ tags = ["Markdown", "Julia", "Python"]
 runs = "Cells run in Paperboat's Julia and Python runtimes, in containers: nothing to install on the host but Paperboat and the app."
 getting_started = "getting_started.html"
 about = ["Malachite keeps a piece of research in one folder, a hub: the notes, the data, the scripts and models, and the results and plots, linked to each other so the trail from a question to its answer is easy to follow later. On its own it is also a plain Markdown notes app."]
-status = "Where it stands: v0.5.1, from the first stable line (v0.1.0), and the first app on the new platform. Parts of its manual are not written yet."
+status = "Where it stands: v0.6.1, from the first stable line (v0.1.0), and the first app on the new platform. Parts of its manual are not written yet."
 
 [[feature]]
 title = "Link your files together"
@@ -43,7 +44,7 @@ shot = "link-actions"
 
 [[feature]]
 title = "Write in blocks"
-text = "The note you read is the note you edit. Type / for a block: a heading, a list, a to-do (a check box or a task), a quote, a table, a code cell, an equation, a diagram, or a note or file to embed. # , - , [] and > at the start of a line do the same, and [[ picks a file to link. A backtick makes the text after it code, and three backticks at the start of a line make a code block, with its language in the field above it. A block's handle drags it, and its menu duplicates it, moves it or turns it into another kind. The file stays plain Markdown: Ctrl K › Edit source shows it. Focus mode (Ctrl Shift F, or View › Focus mode) folds the files and the links away so the note has the window; the same key brings them back as they were."
+text = "The note you read is the note you edit. Type / for a block: a heading, a list, a to-do (a check box or a task), a quote, a table, a code cell, an equation, a diagram, or a note or file to embed. # , - , [] and > at the start of a line do the same, and [[ picks a file to link. A backtick makes the text after it code, and three backticks at the start of a line make a code block, with its language in the field above it. A block's handle drags it, and its menu duplicates it, moves it or turns it into another kind. The file stays plain Markdown: Ctrl K › Edit source shows it. Tab and Shift Tab never take the focus out of the note: a list's item nests with Tab and lifts with Shift Tab, a table's Tab goes to the next cell. Backspace in an empty list item takes the item away and puts the caret at the end of the line before it. Focus mode (Ctrl Shift F, or View › Focus mode) folds the files and the links away so the note has the window; the same key brings them back as they were."
 shot = "blocks"
 
 [[feature]]
@@ -129,7 +130,7 @@ text = "F1 opens the docs' page for the panel, page or dialog you are in, and a 
 
 [[feature]]
 title = "A hub says what it needs"
-text = "A hub lists the packages it relies on in its settings: from an index, or kept in the hub's own packages/ folder. When it opens, a hub you trust installs its own packages for you; any other hub asks first, naming who made it, and opens either way. What still isn't met shows in a line at the top, a row per package with its install, and Install all. Settings › Hub › Packages shows what the hub wants and what you have, adds a package you have to the hub, takes one off without uninstalling it, and has Trust this hub. Removing a hub from your list offers to remove what only it brought."
+text = "A hub lists the packages it relies on in its settings: from an index, or kept in the hub's own packages/ folder. When it opens, a hub you trust installs its own packages for you; any other hub asks first, naming who made it, and opens either way. What still isn't met shows in a line at the top, a row per package with its install, and Install all. Settings › Hub › Packages shows what the hub wants and what you have, adds a package you have to the hub, takes one off without uninstalling it, and has Trust this hub. Removing a hub from your list offers to remove what only it brought. If the hub's list can't be read, or the Paperboat you run is too old to have the package command (a Paperboat before 0.6.0), a toast says which: the hub opens without them, and an old Paperboat is told to update, not the list fixed."
 
 [[feature]]
 title = "Make a package from the hub's files"

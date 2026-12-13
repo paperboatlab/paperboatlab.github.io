@@ -1086,6 +1086,19 @@ class ReleaseGate(unittest.TestCase):
             self.assertNotIn("one on Articula's FMU path", page)
             self.assertNotIn("Simplicial refuses", page)
 
+    def test_malachite_061(self) -> None:
+        """Malachite 0.6.0 and 0.6.1 (0.6.1 is 4e2d741): a Paperboat with no package command is said, in its own
+        toast (malachite#386); the editor's Tab and Backspace keys (0.5.1's docs); the status says v0.6.1; no malachite
+        gate; no screenshot left to come."""
+        page = build.app_page("malachite")
+        self.assertIn("Where it stands: v0.6.1", page)
+        for text in ("too old to have the package command", "Tab and Shift Tab never take the focus out of the note",
+                     "Backspace in an empty list item"):
+            self.assertIn(text, page)
+        self.assertNotIn("v0.5.1", page)
+        self.assertNotIn("Screenshot to come", page)
+        self.assertNotIn("malachite", build.gated_repos())
+
     def test_malachite_051(self) -> None:
         """Malachite 0.5.1 (50ce533): Files in contents order, its fixes, the renames both ways and the drag (#384);
         inline code and a code block (#394); a shape's text over several lines (#395); a version after two idle
@@ -1095,7 +1108,7 @@ class ReleaseGate(unittest.TestCase):
         (paperboat-ui#347). No malachite gate. Cells writing into the hub (#263) need paperboatd's readonly_paths,
         which paperboat 0.6.0 has: that text shows plainly, the read-only text is gone."""
         page = build.app_page("malachite")
-        self.assertIn("v0.5.1", page)
+        self.assertIn("v0.6.1", page)
         self.assertNotIn("v0.5.0", page)
         for text in ("Ctrl K › Open in reader", "Ctrl K › Export hub as a site…",
                      "paperboat hub site &lt;hub&gt; &lt;folder&gt;", "Ctrl K › Export note as HTML…",
