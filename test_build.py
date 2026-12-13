@@ -1053,12 +1053,24 @@ class ReleaseGate(unittest.TestCase):
         self.assertIn("narrow-light.webp", page)
         self.assertNotIn("articula", build.gated_repos())
 
+    def test_articula_051(self) -> None:
+        """Articula 0.5.1 (0.5.0 was tagged, never published): turned and flipped parts with their wires, Screenshot and
+        annotate, F1 on panels, the Modelica Standard Library offer; every screenshot taken, none waiting."""
+        page = build.app_page("articula")
+        for title in ("Turn and flip parts", "Screenshot and annotate", "Help where you are",
+                      "The Modelica Standard Library, offered"):
+            self.assertIn(f"<h3>{title}</h3>", page)
+        for shot in ("turned", "resimulate", "3d", "export"):
+            self.assertIn(f"{shot}-light.webp", page)
+        self.assertNotIn("Screenshot to come", page)
+        self.assertNotIn("v0.5.0", page.replace("v0.5.0 was tagged, never published", ""))
+
     def test_articula_040(self) -> None:
         """Articula 0.4.0: no FMU path (articula#291), export --from-pst keeping the old package and never writing over
         one it kept (articula#295), the bar's icons only (articula#288); every page that named the FMU path says an
         older Articula made it. Simplicial refusing an FMU .pst is not released: no page says it does."""
         page = build.app_page("articula")
-        self.assertIn("v0.4.0", page)
+        self.assertIn("v0.5.1", page)
         self.assertNotIn("v0.3.0", page)
         export = page.split("Export to the other apps", 1)[1].split("</p>", 1)[0]
         self.assertIn("there is no FMU path", export)
@@ -1212,7 +1224,7 @@ class ReleaseGate(unittest.TestCase):
         self.assertNotIn("For now a C++ station is compiled", page)
         for app, title in (("articula", "Export to the other apps"), ("malachite", "Make it a station")):
             page = build.app_page(app)
-            self.assertEqual(page.count(title), 1, app)
+            self.assertEqual(page.count(f"<h3>{title}</h3>" if app == "articula" else title), 1, app)
             self.assertIn("podman or docker", page.split(title, 1)[1].split("</p>", 1)[0], app)
         export = build.app_page("articula").split("Export to the other apps", 1)[1].split("</p>", 1)[0]
         self.assertIn("writes no .pst", export)
