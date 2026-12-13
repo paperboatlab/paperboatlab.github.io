@@ -1,167 +1,226 @@
-# Malachite's page at /malachite/ (pages/app.html). Facts from malachite at v0.6.1 (4e2d741; 0.6.0 is 708ea5a): README, its release notes,
-# docs/ (getting_started: the window, focus mode, a narrow window, the keys, Screenshots, the Files panel and the
-# contents order; notes: Tabs and previews, Undo and redo, New note from a template, Blocks and Edit source (inline
-# code and a code block), A hub's contents: the toctree block and its Contents card, the fixes in the card,
-# malachite#334, #337, Light and dark pictures, #360, An app's reference: the reference block, #361; Links and embeds:
-# Actions on a link, a rename or a move rewrites the links that named the file; Diagrams, a shape's text over several
-# lines; Files in contents order, the fixes, the renames both ways, the drag; Margin; cells: the run keys, where a
-# cell's files go, malachite#263, the other apps' files in a note; hubs: a hub's packages, Make a package, How
-# Malachite reader shows the hub, its margin, malachite#335; reader: the reader page and Ctrl K › Open in reader, #339,
-# Export hub as a site and paperboat hub site, Export note as HTML, #343, the <malachite-reader> element and ?embed,
-# #342, Help ids and help/<id>.html, #359, Exporting docs from a checkout: malachite hub site with --check and --json,
-# #357, #381, the hub-site action, #367 to #369, the toolkits' docs, #370, Links between guides (pb:), #363, Versions
-# and search across guides, #365; history: a version after two idle minutes, what a version would change, the rapid
-# edits grouped), client/ (App.tsx, Reveal in Files and the web page bar, malachite#328; help.ts, F1, #268; Screenshot
-# and annotate, #280; Diagram: the canvas selection from the kit, #371), shared/reader/embeds.ts (each embed's static
-# form in the reader and an export), server/sessions.ts (a writable hub only where paperboatd keeps readonly_paths,
-# paperboat 0.6.0), and the kit it pins (paperboat-ui 6de72dc, 0.2.0: the thin accent selection, #340; the bar's fit
-# at every scale, 2fa77b0, malachite#279; the graph settling and dragging without jitter, 5507002, #306; the diff
-# viewer, #349; the action menu, #352; the reader's margin presets, #351; the files' ghost rows and a drop between
-# rows, #344; Funnel Display for the wordmark and note headings). Known in 0.6.1 (as in 0.5.1): a [[note#heading]] wikilink loses
-# its anchor in an export (malachite#385); Open in browser on an exported page shows it without script
-# (paperboat-ui#347). 0.6.0 and 0.6.1: a Paperboat with no package command is said in its own toast, not as a list that can't be
-# read (malachite#386, #387, docs/hubs.rst); the rest is the release's test fixes and docs markers (#408).
-# [[together]] and [connect] from those, articula v0.1.1 docs/export.rst, julix v0.1.7 docs/workbench.rst, simplicial
-# v0.1.5 docs/user_manual.rst, and paperboat v0.2.6 apps.toml (opens) and docs/user/launcher.rst.
+# Malachite's page at /malachite/ (pages/app.html). The text is the owner's product page, written and approved in the
+# design hub (Product pages/Malachite.md): its promise (line), intro (about), sections in order as the showcased
+# features (A hub for your research; Standard syntax; All the bells and whistles of a Markdown editor: equations,
+# media, housekeeping, the graph, views; Integration: the apps' cards, then scripts that run; Traceability; Indexing
+# support; Portability), and its Coming list ([[coming]]). A product page: no version, release or issue number in
+# what a visitor reads; what waits for a release is gated with since/until. The cards after the showcase keep the
+# page's earlier facts the owner's text doesn't replace.
+# Facts from malachite's released docs at v0.6.2 (7e44f26; the release branch holds v0.6.1, 4e2d741): getting_started
+# (the Start page, Open a hub… and New hub…, the window, focus mode, a narrow window, the Files panel and the contents
+# order), notes (Blocks and Edit source, the / menu's Image, Video, Audio and Note or file, to-dos, Links and embeds,
+# Actions on a link, a rename rewriting [[links]], and from 0.6.2 Markdown links and pictures too, Views, The graph:
+# every file a note links in its file type's colour, the toctree block, Diagrams, Tabs and previews, Undo, the trash,
+# New note from a template), cells (cells and run cards, the other apps' files in a note, where a cell's files go),
+# history (a version after two idle minutes, Restore's diff in Unified or Split view), hubs (.malachite/, reader.toml,
+# a hub's packages, cloud folders) and reader (Malachite reader, Export hub as a site, paperboat hub site, Export note
+# as HTML, <malachite-reader>, docs hubs). Known in 0.6.2: a [[note#heading]] wikilink loses its heading in an export
+# (malachite#385); Open in browser on an export shows it without script (paperboat-ui#347). The pictures are the
+# released Malachite 0.6.2 with Julix 0.4.1, Articula 0.5.1 and Simplicial 0.5.1 on a scratch hub; syntax, cells and
+# restore are animated (frames of the real window); chain and with-* are 0.6.1's, still the app as it is.
+# [[together]] and [connect] from articula's docs/export.rst, julix's docs/workbench.rst, simplicial's
+# docs/user_manual.rst, and paperboat's apps.toml (opens) and docs/user/launcher.rst.
 label = "Malachite"
-line = "The hub of your work: notes, models, flows, scripts and results in one folder that every Paperboat app opens, with Julia and Python cells in the notes."
-screenshot = ""   # the showcased features show the app
+line = "Everything is now in one place."
+screenshot = "hero"   # light.webp, dark.webp: a hub open, a note with links, a run card and a flow card
 tags = ["Markdown", "Julia", "Python"]
 runs = "Cells run in Paperboat's Julia and Python runtimes, in containers: nothing to install on the host but Paperboat and the app."
 getting_started = "getting_started.html"
-about = ["Malachite keeps a piece of research in one folder, a hub: the notes, the data, the scripts and models, and the results and plots, linked to each other so the trail from a question to its answer is easy to follow later. On its own it is also a plain Markdown notes app."]
-status = "Where it stands: v0.6.1, from the first stable line (v0.1.0), and the first app on the new platform. Parts of its manual are not written yet."
+about = ["A traceable, interconnected Markdown editor designed specifically to be a lab notebook. Malachite keeps a piece of research in one hub: the notes, the data, the scripts and models, and the results and plots, linked to each other so the trail from a question to its answer is easy to follow later. On its own it is also a plain Markdown notes app."]
+status = "Where it stands: the first app on the new platform. Parts of its manual are not written yet."
+
+[[feature]]
+title = "A hub for your research"
+text = "A hub is a folder of your work: notes, data, scripts, models and results, which Malachite keeps linked to each other. Your files stay plain files, in any layout you choose. Everything Malachite writes for the hub itself, its settings and its history, is in one hidden .malachite folder, so the hub still reads without Malachite. Unlike a plain folder of Markdown, a hub works with every Paperboat app: Julix, Articula and Simplicial open the same hub, and Malachite links what each of them makes. A link to any file in the hub opens it in its app, a rename rewrites every link that named it, and the hub's history keeps every version of the notes, scripts and data."
+shot = "hub"
+
+[[feature]]
+title = "Standard syntax"
+text = "Malachite's syntax is like any other app's, compatible with Obsidian, Logseq and other Markdown apps. Paperboat's components are a visual layer built only on the classic Markdown syntax."
+shot = "syntax"
+
+[[feature]]
+part = "All the bells and whistles of a Markdown editor"
+title = "Equations"
+text = "Equations with KaTeX, inline and as a block, edited in place. Pick Equation from / or type $$: the LaTeX goes on top and the equation is drawn under it as you type. Click away and only the equation stays; click it to change it. $ in a sentence writes a formula in the line, in a small field above it."
+shot = "equations"
+
+[[feature]]
+title = "Media"
+text = "Media: pictures, videos and sounds in a note. Drop or paste a file, or pick Image, Video or Audio from the / menu, from this computer or from the hub's files."
+shot = "media"
+
+[[feature]]
+title = "Notes housekeeping"
+text = "Simple notes housekeeping. A rename or a move rewrites every link, embed and contents line that named the file, Markdown links and pictures included, and the Rename dialog says how many before you do it. A link to a note not written yet makes it in one click, and the trash keeps what you remove until you restore it."
+shot = "housekeeping"
+
+[[feature]]
+title = "A graph of the whole hub"
+text = "A graph of the whole hub: every note, the files they link and the links between them. Each file shows its type's icon and colour as in Files; the Links panel draws only the notes around the one you are reading. It settles into place and then holds still, and a node you drag follows the pointer without jitter."
+shot = "graph"
+
+[[feature]]
+title = "Views of your notes"
+text = "Several views of your notes, by their properties (front matter): a Board, a List or a Timeline, grouped and filtered by any property. Moving a card to another column sets that property on the note, and a saved view is a file in the hub."
+shot = "views"
+
+[[feature]]
+title = "Integration"
+text = "Multi-domain analysis is easier than ever. A note brings together what the other apps make in the hub, each as a card: a Julix script's run card, an Articula model's card and a Simplicial flow's card, each opened in its own app with one click."
+shot = "apps-in-a-note"
+
+[[feature]]
+title = "Scripts that run in a note"
+text = "Scripts can be run in Malachite, in the form of a code snippet (a cell: a fenced julia or python block in the note), or a file bang link, ![[models/tank_step.jl]] (a run card). Unlike a Python notebook, it is still Markdown."
+shot = "cells"
+
+[[feature]]
+title = "Traceability"
+text = "Every change is kept in the hub's history; Restore shows a diff of what you would bring back. A version of the hub is made once its files have been still for two minutes, and at once when you switch to another note or save. History lists them, newest first; the diff of the version beside the copy now reads in Unified or Split view, and Restore this version brings back one file, a folder or the whole hub, and keeps the current one too. Versions made seconds apart by an older Malachite are grouped in the list as 3 rapid edits."
+shot = "restore"
+
+[[feature]]
+title = "Indexing support"
+text = "Organise your notes with an index file, just like in reStructuredText. No special control, just a snippet. It also puts your notes in the order that makes the most sense to you."
+shot = "toctree"
+
+[[feature]]
+title = "Portability"
+text = "Share your Malachite hub everywhere: you can export your hub as a portable HTML site. Our documentation and help (F1) are exactly the showcase of this feature. With reader.toml, you can configure the output reader however you want."
+shot = "export-site"
+
+[[coming]]
+text = "A result in a note: with the .pbr file standard, a result is shared and viewed between the apps, with the same UI engine to cut the overhead. Drag or insert a .pbr into a note, and a run card's results show in it."
+
+[[coming]]
+text = "Cloud hub."
+
+[[coming]]
+text = "LaTeX conversion."
+
+[[coming]]
+text = "Self-hosted server."
 
 [[feature]]
 title = "Link your files together"
 text = "[[name]] links any file in the hub: a note, a script, a model, a station, a data file; a click opens it in its app. ![[name]] draws it in the note instead: a picture, a video or a sound, another note or one of its sections, a CSV as a plot, and the other apps' files as cards. A link to a file that doesn't exist yet makes it in one click, from a starter. Beside each note are its backlinks, each with its line, its outgoing links and the notes around it."
-shot = "notes"
 
 [[feature]]
 title = "Act on a link"
-text = "Hovering a link or an embed in a note shows a ⋯ beside it, and a right-click opens the same menu at the pointer: open it, rename it, copy the link, edit it, or move it to the trash. A rename rewrites every link, embed and contents line in the hub that named the file, so they name it where it is now; the dialog says how many links it would rewrite, and Undo puts them back with the file. A file renamed outside Malachite leaves the links that named it by its old name alone: Rewrite links to this note finds them and rewrites them in one step."
-shot = "link-actions"
+text = "Hovering a link or an embed in a note shows a ⋯ beside it, and a right-click opens the same menu at the pointer: open it, rename it, copy the link, edit it, or move it to the trash. A rename rewrites every link, embed and contents line in the hub that named the file, so they name it where it is now; a Markdown link or picture, [text](path) or ![](path), follows too, written back the way it was written. The dialog says how many links it would rewrite, and Undo puts them back with the file. A file renamed outside Malachite leaves the links that named it by its old name alone: Rewrite links to this note (to this file, for a picture) finds them and rewrites them in one step."
 
 [[feature]]
 title = "Write in blocks"
-text = "The note you read is the note you edit. Type / for a block: a heading, a list, a to-do (a check box or a task), a quote, a table, a code cell, an equation, a diagram, or a note or file to embed. # , - , [] and > at the start of a line do the same, and [[ picks a file to link. A backtick makes the text after it code, and three backticks at the start of a line make a code block, with its language in the field above it. A block's handle drags it, and its menu duplicates it, moves it or turns it into another kind. The file stays plain Markdown: Ctrl K › Edit source shows it. Tab and Shift Tab never take the focus out of the note: a list's item nests with Tab and lifts with Shift Tab, a table's Tab goes to the next cell. Backspace in an empty list item takes the item away and puts the caret at the end of the line before it. Focus mode (Ctrl Shift F, or View › Focus mode) folds the files and the links away so the note has the window; the same key brings them back as they were."
-shot = "blocks"
+text = "The note you read is the note you edit. Type / for a block: a heading, a list, a to-do (a check box or a task), a quote, a table, a code cell, an equation, a diagram, or a note or file to embed. # , - , [] and > at the start of a line do the same, and [[ picks a file to link. A backtick makes the text after it code, and three backticks at the start of a line make a code block, with its language in the field above it. A block's handle drags it, and its menu duplicates it, moves it or turns it into another kind. The file stays plain Markdown: Ctrl K › Edit source shows it. Tab and Shift Tab never take the focus out of the note: a list's item nests with Tab and lifts with Shift Tab, a table's Tab goes to the next cell. Backspace in an empty list item takes the item away and puts the caret at the end of the line before it. Callouts such as > [!tip] draw as boxes. Focus mode (Ctrl Shift F, or View › Focus mode) folds the files and the links away so the note has the window; the same key brings them back as they were."
+
 
 [[feature]]
 title = "A narrow window"
 text = "The note keeps at least 360 px. In a window too narrow for Files and Links beside it, they fold to their slim bars, Links first, the one you opened last kept while it fits. A folded panel opened again lies over the note without squeezing it, and Escape or a click in the note folds it again. Below 860 px the rail's pages and tools move to a bar along the bottom. When the bar's keys don't fit, they show their icons only: the menus become one Menu key (Alt or F10), and a key showing only its icon names itself in a tooltip. The bar measures its room at every interface scale, so at Compact a window wide enough keeps its labels. Widen the window and the panels come back as you left them. Settings › Malachite › Margin sets the width of the note's column: Zen, a narrow and calm one, Normal, or Fill, which takes the pane."
 
-[[feature]]
-title = "Equations where you write them"
-text = "Pick Equation from / or type $$: the LaTeX goes on top and the equation is drawn under it as you type. Click away and only the equation stays; click it to change it. $ in a sentence writes a formula in the line, in a small field above it."
-shot = "equations"
 
 [[feature]]
 title = "Results that stay with their data and code"
 text = "A cell in a note runs in the note's folder, so it can read the data file the note links, work out the number the next paragraph discusses, and draw the plot, all under the text that explains them. Running it again recomputes them from the same file and code. Julix works in the same hub, so the scripts behind a result sit beside the note that links them, and the hub's history keeps each version of the notes, scripts and data."
-shot = "results"
+
 
 [[feature]]
 title = "Cells that read the other apps' files"
-text = "A note brings together what the other apps make in the hub: a Julix script embedded in it is a run card that runs in the note, in the script's folder as Julix runs it; an Articula model shows the classes it declares and a Simplicial flow its blocks and wires, read-only, each opened in its own app to run. A cell runs in the note's folder, so it reads what those apps keep in the hub: Articula's exported run.csv or linear model, a Julix script it includes to use the values it works out, a Simplicial flow file, which is JSON. Cells run in the hub's own Julia and Python sessions, apart from Julix's: a cell has what a script sets once it has run that script, not what Julix's session holds. A cell also writes into the hub you opened, beside its note (with Paperboat 0.6.0 or newer): a figure or a CSV it saves shows in Files at once, and the hub's history keeps it. It never writes the hub's own .malachite folder, and an example stays read-only: copy it to make a hub of your own."
-shot = "cells-articula"
+text = "A note brings together what the other apps make in the hub: a Julix script embedded in it is a run card that runs in the note, in the script's folder as Julix runs it; an Articula model shows the classes it declares and a Simplicial flow its blocks and wires, read-only, each opened in its own app to run. A cell runs in the note's folder, so it reads what those apps keep in the hub: Articula's exported run.csv or linear model, a Julix script it includes to use the values it works out, a Simplicial flow file, which is JSON. Cells run in the hub's own Julia and Python sessions, apart from Julix's: a cell has what a script sets once it has run that script, not what Julix's session holds. A cell also writes into the hub you opened, beside its note: a figure or a CSV it saves shows in Files at once, and the hub's history keeps it. It never writes the hub's own .malachite folder, and an example stays read-only: copy it to make a hub of your own."
+
 
 [[feature]]
 title = "Read a hub as a book"
 text = "Malachite reader shows a hub as a book: its notes in the order its contents give, with the contents at the left, the page's headings at the right, previous and next at the foot, and search (Ctrl K) over titles, headings and words. Ctrl K › Open in reader opens it in a window of its own, at the note you are on. Nothing in it edits and no cell runs: a cell shows its code and its saved output, a Julix script its run card's output, a Simplicial flow is drawn and an Articula model shows the classes it declares. It reads the hub live, so a note saved in Malachite shows there at once. Settings › Hub › Reader sets its title and icon, the note it starts from, whether the notes in no contents are listed under Other pages, and the width of the page's column: Zen, Normal or Fill, kept in the hub's reader.toml."
-shot = "reader"
+
 
 [[feature]]
 title = "A hub's contents"
 text = "A toctree block lists notes in reading order, one link a line, and by convention ends each folder's index.md: the hub's index.md is the root, and a line naming a folder's index.md makes that folder a chapter. In the editor the block is a Contents card, each line numbered and showing the note's title. A line that names no note, or a note listed twice, says so, and under the last one each note of the folder in no contents gets Add here. A row that names no note has its fixes at its right: Change the line, Create, Pick… and Remove, each but Create one step of Undo. GitHub and other Markdown viewers show the block as a list of links."
-shot = "contents"
+
 
 [[feature]]
 title = "Files in contents order"
 text = "The Files tree follows the hub's contents, the same walk the reader makes: the start note first, then each note where its contents line stands. A line that names no note is a dashed row saying no such note, one naming a note listed twice says listed twice, and one naming a folder says a folder. Press a dashed row for its menu: create the note, pick the note it meant, change the line, remove the line, or show the line. Renaming a note the contents list asks to change its line too, and changing a line in the Contents card to a name no note has asks to rename that note. A drag between two rows moves the note's line there, and the sort key at the head of Files switches the tree back to by name."
-shot = "files-order"
+
 
 [[feature]]
 title = "Export a hub as a site, or a note as one page"
-text = "Ctrl K › Export hub as a site… writes the hub as a folder of pages any static server shows, from any path: one page per note, the files they show, the contents, and search. Each page reads without script, its links relative, and nothing else of the hub goes out. The hub's margin goes with it: the exported pages keep the same column. The next export of the hub goes to the same folder, replacing the last one and keeping a file you added beside it. paperboat hub site <hub> <folder> does the same without a window. Open in browser on an exported page shows it as it reads without script (paperboat-ui#347). Ctrl K › Export note as HTML… saves the note shown as one file with its pictures, plots, flows, cells' outputs and fonts inside it, to open offline in any browser or send as a report."
+text = "Ctrl K › Export hub as a site… writes the hub as a folder of pages any static server shows, from any path: one page per note, the files they show, the contents, and search. Each page reads without script, its links relative, and nothing else of the hub goes out. The hub's margin goes with it: the exported pages keep the same column. The next export of the hub goes to the same folder, replacing the last one and keeping a file you added beside it. paperboat hub site <hub> <folder> does the same without a window. Open in browser on an exported page shows it as it reads without script. Ctrl K › Export note as HTML… saves the note shown as one file with its pictures, plots, flows, cells' outputs and fonts inside it, to open offline in any browser or send as a report."
+
 
 [[feature]]
 title = "The reader on your website"
 text = "On a page of your own website, load reader.js from an exported hub and put a <malachite-reader> element where it goes: it draws the whole reader, its contents, search and pages, inside your page, light or dark as the system is, and your page's styles don't reach into it. page opens it at a note, chapter limits it to one chapter's folder, and title and icon replace the hub's. Where a page can't run a script, an iframe of an exported page with ?embed shows the same reader."
 
+
 [[feature]]
 title = "An app's docs as a hub"
-text = "An app's docs can be a hub, its repository's docs/. malachite hub site docs/ out/ --check exports it from a checkout, with no Paperboat home or window, and fails on a link or an embed to nothing, a link to a heading the page hasn't, a help id it lacks, or a problem in the contents (--json lists them). The export writes help/<id>.html for every help id, so the address F1 opens stays put. A …-light picture with its …-dark twin follows the theme, a reference block draws the app's keys, commands, settings or messages from export/*.json, and pb: links reach the other guides. On a docs site reader.js adds the version picker, the Unreleased banner and search across the guides, and the hub-site action does it all in CI. A [[note#heading]] wikilink still loses its heading in the export (malachite#385)."
+text = "An app's docs can be a hub, its repository's docs/. malachite hub site docs/ out/ --check exports it from a checkout, with no Paperboat home or window, and fails on a link or an embed to nothing, a link to a heading the page hasn't, a help id it lacks, or a problem in the contents (--json lists them). The export writes help/<id>.html for every help id, so the address F1 opens stays put. A …-light picture with its …-dark twin follows the theme, a reference block draws the app's keys, commands, settings or messages from export/*.json, and pb: links reach the other guides. On a docs site reader.js adds the version picker, the Unreleased banner and search across the guides, and the hub-site action does it all in CI. A [[note#heading]] wikilink still loses its heading in the export."
 
-[[feature]]
-title = "See how it connects"
-text = "The graph draws every note in the hub and the links between them, or only the notes around the one you are reading. It settles into place and then holds still, and a node you drag follows the pointer without jitter."
-shot = "graph"
-
-[[feature]]
-title = "Everyday Markdown notes"
-text = "Notes are plain .md files in any folder layout you choose, with their properties in a front matter and callouts such as > [!tip]. Everything Paperboat writes for the hub is in one hidden .malachite folder, so the files stay readable without it."
-shot = "hub"
-
-[[feature]]
-title = "Go back to an earlier version"
-text = "A version of the hub is made once its files have been still for two minutes, and at once when you switch to another note or save. History lists them, newest first; Restore shows first what it would change, as a diff of the version beside the copy now, read in Unified or Split view, and Restore this version brings back one file, a folder or the whole hub, and keeps the current one too. Versions made seconds apart by an older Malachite are grouped in the list as 3 rapid edits."
-shot = "history"
 
 [[feature]]
 title = "Look at a note without keeping it"
 text = "A note or file you only look at opens in one preview tab, its name in italic: a click in Files, a search result, a followed link, a backlink, a node of the graph, a row in Views. The next one takes its place, so following links leaves one tab, not one per note. Typing in it, running its cells, a double click, Pin or Keep open (also in Ctrl K) keeps it. Up to twelve kept tabs stay open; the preview doesn't count. Settings › Editor › Preview tabs turns it off."
 
+
 [[feature]]
 title = "Undo in notes and in Files"
 text = "Each note and file keeps its own undo while you look at others, and a change made on disk (git, another app) comes in as one step that Ctrl Z takes back. In Files, a rename, a move (a drag included), Move to trash and a new note, file or folder are steps too: Ctrl Z and Ctrl Shift Z in the tree, and Edit › Undo names the step (\"Undo move of fit.jl\"). The links a rename rewrote go back with it. Undo checks the disk first; when something is in the way it says why and changes nothing. Move to trash no longer asks: the trash, from its key at the head of Files, lists what went there and restores it. A drag of a folder of over 100 files still asks first."
+
 
 [[feature]]
 title = "Reveal in Files, and web pages"
 text = "Reveal in Files, in a tab's menu, opens the Files panel, in a narrow window too where it was folded, unfolds the folders down to the file, selects it and scrolls to it. An .html file shows \"This is a web page.\" with Open in browser above its source, and its menu in Files has Open in browser too."
 
+
 [[feature]]
 title = "Screenshot and annotate"
 text = "View › Screenshot and annotate… (Alt S) takes a picture of the window, a panel or a region, light, dark or both, to mark up with numbers, boxes, arrows and notes, then Copy it, or Save… it into the hub's screenshots/: the light and dark pictures, and a scene file that Shots reads to take them again. A name saved again replaces its files, and the old ones go to the hub's trash."
+
 
 [[feature]]
 title = "F1 for help"
 text = "F1 opens the docs' page for the panel, page or dialog you are in, and a message's Learn more opens what it means and what to do."
 
+
 [[feature]]
 title = "A hub says what it needs"
-text = "A hub lists the packages it relies on in its settings: from an index, or kept in the hub's own packages/ folder. When it opens, a hub you trust installs its own packages for you; any other hub asks first, naming who made it, and opens either way. What still isn't met shows in a line at the top, a row per package with its install, and Install all. Settings › Hub › Packages shows what the hub wants and what you have, adds a package you have to the hub, takes one off without uninstalling it, and has Trust this hub. Removing a hub from your list offers to remove what only it brought. If the hub's list can't be read, or the Paperboat you run is too old to have the package command (a Paperboat before 0.6.0), a toast says which: the hub opens without them, and an old Paperboat is told to update, not the list fixed."
+text = "A hub lists the packages it relies on in its settings: from an index, or kept in the hub's own packages/ folder. When it opens, a hub you trust installs its own packages for you; any other hub asks first, naming who made it, and opens either way. What still isn't met shows in a line at the top, a row per package with its install, and Install all. Settings › Hub › Packages shows what the hub wants and what you have, adds a package you have to the hub, takes one off without uninstalling it, and has Trust this hub. Removing a hub from your list offers to remove what only it brought. If the hub's list can't be read, or the Paperboat you run is too old to have the package command, a toast says which: the hub opens without them, and an old Paperboat is told to update, not the list fixed."
+
 
 [[feature]]
 title = "Make a package from the hub's files"
 text = "Make a package… in the Note menu, Settings › Hub › Packages or Ctrl K, or Make a package from these… in the menu of a file, a folder or a tab, makes one from the hub's files: notes become Malachite templates, .pss files Simplicial subsystems, .jl files a Julia package. A file nothing takes is greyed, and the dialog warns when a package of that name is installed already. It goes in the hub's packages/ and its settings, so everyone who opens the hub is offered it, or in a folder you pick, and is installed for you. The files are copied, never moved. Save as .pbpkg… makes one file to share."
 
+
 [[feature]]
 title = "New note from a template"
 text = "New note still makes a blank note, and what you type right after its name's Enter, before the note shows, goes into the new note's title, never into the note you were in. Its caret (▾) has Blank note and From a template…, as do the Note menu and Ctrl K. The templates are notes that packages brought, the same in every hub, listed by package with a look at how each starts. The new note goes where New note puts it, with the template's properties and body, its own id, time and author, and the template's first heading as its title. With no templates installed, the item is greyed and says that Make a package from these… makes some."
+
 
 [[feature]]
 title = "Diagrams and tables"
 text = "/ Diagram draws boxes, decisions and arrows that snap into place, kept as a .diagram.svg picture beside the note. A shape's text may run over several lines, and the shape grows with them. A table edits as a grid, takes a spreadsheet's rows pasted in, and stays a Markdown table."
 
-[[feature]]
-title = "Views of your notes"
-text = "Views lists the hub's notes by their properties as a board, a list or a timeline. Moving a card to another column sets that property on the note."
 
 [[feature]]
 title = "Seal a note"
 text = "Seal freezes a note's text and records its hash, so a result stays as it was written. Corrections go in a new note."
 
+
 [[feature]]
 title = "One session per language"
 text = "Julia and Python cells run in Paperboat's runtimes, one session per language that every note in the hub shares. Ctrl Enter runs the cell the caret is in; Ctrl Shift Enter (Note › Run all cells) runs every cell of the note, from the top, as the same keys run a cell and the whole script in Julix."
+
 
 [[feature]]
 title = "When Malachite stops"
 text = "A window whose Malachite stopped, with nothing or another server answering at its address, says so at once and holds: no key, menu or search runs, so nothing of the hub is shown or sent elsewhere. It offers Reload and, in a Paperboat window, Close window."
 
+
 [[feature]]
-title = "Cloud hubs"
+title = "A hub in a cloud folder"
 text = "Keep a hub in a cloud folder you already sync; Malachite syncs nothing itself and marks the conflict copies the sync leaves."
 
 [[compare]]
