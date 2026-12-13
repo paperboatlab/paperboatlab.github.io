@@ -1,5 +1,5 @@
-# Articula's page at /articula/ (pages/app.html). Facts from articula at v0.4.0: README, docs/getting_started.rst,
-# the v0.3.0 and v0.4.0 release notes, docs/workbench.rst (a narrow window with the Variables sheet in the fit, articula#284 and
+# Articula's page at /articula/ (pages/app.html). Facts from articula at v0.5.1 (v0.5.0 was tagged, never published): README, docs/getting_started.rst,
+# the v0.3.0, v0.4.0 and v0.5.1 release notes, docs/workbench.rst (a narrow window with the Variables sheet in the fit, articula#284 and
 # #285; the bar's icons only, articula#288; focus mode, simulate, re-simulate, plots, a stopped run, preview tabs, undo, a model's needs, Make a
 # package from these…), docs/export.rst (export and import, the equations path, the station module, articula#200,
 # #255; no FMU path and export --from-pst, articula#291, #295), src/popover/ComponentDialog.tsx (the component dialog) and
@@ -7,12 +7,12 @@
 label = "Articula"
 line = "Acausal modelling: an OpenModelica editor with a library browser, a diagram, the model's text, a model check, and Simulate with a plot and a variables browser."
 screenshot = ""   # none: the showcased features show the app
-note = "v0.4 runs on Linux x86_64."
+note = "v0.5 runs on Linux x86_64."
 tags = ["Modelica", "OpenModelica"]
 runs = "OpenModelica's omc runs as Paperboat's omc runtime, in a container: nothing to install on the host but Paperboat and the app."
 getting_started = "getting_started.html"
 about = ["You build a physical model from parts, as you would draw its schematic, and simulate it. Modelica connects parts by equations, so you wire a motor to a load without choosing which way each signal flows; OpenModelica's compiler, omc, works out the rest."]
-status = "Where it stands: v0.4.0, from the first stable line (v0.1.0), Linux x86_64 only, rebuilt on the new platform from Squero Studio OM."
+status = "Where it stands: v0.5.1 (v0.5.0 was tagged, never published), from the first stable line (v0.1.0), Linux x86_64 only, rebuilt on the new platform from Squero Studio OM."
 
 [[feature]]
 title = "Find parts in the library"
@@ -23,6 +23,11 @@ shot = "library"
 title = "Wire a diagram, check the model"
 text = "Connect the parts' ports on the canvas, or edit the .mo as text. Every edit goes through omc, so the file stays standard Modelica that OpenModelica reads, and the bar under the diagram counts equations and unknowns as you go. Check (Model › Check) lists omc's messages in the Console. Focus mode (Ctrl Shift F, or View › Focus mode) folds both side cards and the Variables sheet away so the model has the window; the same key brings them back as they were."
 shot = "diagram"
+
+[[feature]]
+title = "Turn and flip parts"
+text = "Select a part and press R to turn it a quarter clockwise (Shift R, the other way), F to flip it left to right, Shift F top to bottom. A turned or flipped part's wires follow its ports and leave from the side each is on, and its labels stay upright. The wires are routed together, round the parts in their way and off each other, and a wire you bent keeps its bends. The .mo keeps standard Modelica: a turn is the part's rotation, a flip its mirrored extent."
+shot = "turned"
 
 [[feature]]
 title = "Simulate and plot"
@@ -37,17 +42,17 @@ shot = "narrow"
 [[feature]]
 title = "Change a parameter, run again"
 text = "After a run the model's parameters head the variables browser. Type a new value and Re-simulate runs the model again without compiling it, the run before dashed beside the new one. Revert drops the change; Keep in model writes it into the .mo."
-todo = "pages/articula/resimulate-light.webp and -dark: the variables browser after a run with one parameter changed (its old value struck through), the run notch saying Re-simulate · 1 changed, and the plot with the earlier run dashed"
+shot = "resimulate"
 
 [[feature]]
 title = "Watch a 3D model move"
 text = "A Modelica.Mechanics.MultiBody model that has been simulated also shows in 3D, its shapes played back against the run's time. Ctrl K, Open example: 05 Double pendulum shows one."
-todo = "pages/articula/3d-light.webp and -dark: the 3d stage playing back the 05 Double pendulum example"
+shot = "3d"
 
 [[feature]]
 title = "Export to the other apps"
 text = "Model › Export… (Ctrl E) writes the model as a Simplicial station (its parameters become the station's settings) or a linear station, a linear model (A, B, C and D as Julia, Python or Modelica code) for Julix, an FMU (FMI 2.0 or 3.0) for another FMI tool, the flat model, its equations, or the last run's results as CSV. The equations path, which a station is built on, takes torn sets, linear and nonlinear, initial equations, relations and when-clauses as events, external C functions and the MSL's tables. A Station or Linear station export builds the station's module (station.wasm) with paperboat module build, in Paperboat's build image, and packs it: that needs podman or docker, which omc uses already, and no CMake or compiler on the computer. When the module can't be built, the export fails, says why in Paperboat's words, and writes no .pst. A station is always on the equations path (Auto is the equations path): there is no FMU path, as a station runs as WebAssembly and an FMU is native code. A model the equations path can't take yet isn't a station yet, and the export says why. A .pst an older Articula made on the FMU path converts with articula export --from-pst stations/Ends.pst: it exports the model the package carries on the equations path and writes the new .pst in its place, keeping the old one beside it as Ends.old.pst. A package it kept is never written over: run in place again, it stops, and with --replace it converts again and sets the current one aside as Ends.old-2.pst, then Ends.old-3.pst. --out writes the new .pst elsewhere and leaves the old one as it is. Each export also shows the same articula export command for a terminal. Import brings parameters in from a .toml or .json, a .csv as a data table, or a gain designed in Julix as a block."
-todo = "pages/articula/export-light.webp and -dark: the Export dialog (Ctrl E), its kinds down the left with Station chosen, Where and In a terminal on the right"
+shot = "export"
 
 [[feature]]
 title = "Look at a model without keeping it"
@@ -74,8 +79,20 @@ title = "When a run stops"
 text = "A model that builds but stops running gets a card that says when and why: the assert's own words, its line as a link, and a plot of the variables in its condition up to the stop."
 
 [[feature]]
+title = "Screenshot and annotate"
+text = "View › Screenshot and annotate… (Alt S, or Ctrl K) takes a screenshot of the window, a panel or a region, light, dark or both, to mark up and then Copy or Save…. Save… writes <name>-light.webp, <name>-dark.webp and a <name>.scene.toml into the folder's screenshots/, the scene Shots reads to take it again."
+
+[[feature]]
+title = "Help where you are"
+text = "F1 on a panel or a dialog opens its page in these docs, and a toast's Learn more opens its message. On a part, F1 still reads its class's documentation. Reveal in Files (a tab's menu) opens the tree down to the model, chooses it and scrolls to it, even in a package you had shut."
+
+[[feature]]
+title = "The Modelica Standard Library, offered"
+text = "On its first run Articula offers the index's Modelica Standard Library: Install when you have none, or Replace when a Modelica of your own is in its way, naming yours. Not now and Keep mine are kept, and a first model never installs it behind your back."
+
+[[feature]]
 title = "Folders and hubs"
-text = "Work in a folder or a Malachite hub; omc sees only that workspace."
+text = "Work in a folder or a Malachite hub; omc sees only that workspace. Open in Malachite and Switch app turn the window into the other app, or open a new one, as Settings › General › Other apps says."
 
 [[compare]]
 with = "Standard Modelica"
