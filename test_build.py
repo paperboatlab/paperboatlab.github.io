@@ -1166,7 +1166,7 @@ class ReleaseGate(unittest.TestCase):
         page = build.app_page("julix")
         self.assertIn("Focus mode (Ctrl Shift F", page)
         self.assertIn("F5 or Ctrl Shift Enter runs the whole script", page)
-        self.assertIn("v0.3.0", page)
+        self.assertIn("v0.4.1", page)
         self.assertIn("An example opened in place stays read-only", page)
         self.assertIn("Save key, at the right of its header", page)
         self.assertNotIn("Export…", page)
@@ -1175,6 +1175,20 @@ class ReleaseGate(unittest.TestCase):
         self.assertNotIn("package install julixplot", page)
         for shot in ("save", "narrow"):
             self.assertIn(f"{shot}-light.webp", page)
+        self.assertNotIn("julix", build.gated_repos())
+
+    def test_julix_041(self) -> None:
+        """Julix 0.4.1 (0.4.0 was tagged, never published): Screenshot and annotate (julix#183), F1 opening the docs
+        (julix#171), Reveal in Files and Open in browser (julix#220), the debugger and the hub shown, plainly, no julix
+        gate, no screenshot left to come."""
+        page = build.app_page("julix")
+        for text in ("Alt S (View › Screenshot and annotate…)", "F1 on a panel or a dialog", "Reveal in Files",
+                     "Open in browser", "Julix says when its server is gone", "Where it stands: v0.4.1"):
+            self.assertIn(text, page)
+        for shot in ("annotate", "debug", "hub"):
+            for theme in ("light", "dark"):
+                self.assertTrue((build.PAGES / "julix" / f"{shot}-{theme}.webp").exists())
+        self.assertNotIn("Screenshot to come", page)
         self.assertNotIn("julix", build.gated_repos())
 
     def test_packages_text_needs_no_release(self) -> None:
