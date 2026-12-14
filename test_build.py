@@ -1355,6 +1355,33 @@ class HubDocs(unittest.TestCase):
             sys.argv = old_argv
             __import__("os").environ.clear(); __import__("os").environ.update(old_env)
 
+    def test_the_platform_main_a_hub(self) -> None:
+        """The platform's main as a hub: /docs/paperboat/next/ is its export, the Launcher's help pages lead into it,
+        and /paperboat/dev/, no longer built by Sphinx, leads each page to it (apps' released docs link it)."""
+        with tempfile.TemporaryDirectory() as tmp_str:
+            tmp = Path(tmp_str)
+            work, out = tmp / "work", tmp / "out"
+            malachite = tmp / "malachite"
+            malachite.write_text(FAKE_MALACHITE)
+            malachite.chmod(0o755)
+            ids = lambda app, *i: json.dumps({"schema": "paperboat-help-ids/1", "app": app, "ids": [{"id": x} for x in i]})
+            init_repo(work / "simplicial", {"toolkits.toml": ""}, branch="dev")
+            init_repo(work / "platform", {"apps.toml": "", "docs/.malachite/hub.toml": 'name = "Paperboat docs"\n',
+                                          "docs/index.md": "# Paperboat\n",
+                                          "docs/export/launcher/help-ids.json": ids("launcher", "demo.panel.figure"),
+                                          "docs/export/paperboat/help-ids.json": ids("paperboat")}, branch="main")
+            self.build(work, out, malachite)
+            org = build.SITE_ORG_URL
+            called = json.loads((out / "docs/paperboat/next/args.json").read_text())
+            self.assertIn("--unreleased", called["args"])
+            self.assertIn(f'url={org}docs/paperboat/next/getting-started.html#run-it',
+                          (out / "docs/launcher/next/help/demo.panel.figure.html").read_text())
+            self.assertIn(f'url={org}docs/paperboat/next/getting-started.html"',
+                          (out / "paperboat/dev/getting-started.html").read_text())
+            self.assertIn(f'url={org}docs/paperboat/next/"', (out / "paperboat/dev/index.html").read_text())
+            self.assertFalse((out / "paperboat/dev/help").exists())
+            self.assertFalse((out / "paperboat/dev/reader").exists())
+
     def test_next_from_the_hub_releases_from_sphinx(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_str:
             tmp = Path(tmp_str)
