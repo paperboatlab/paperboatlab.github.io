@@ -19,7 +19,6 @@ line = "Visual flow, station and block-diagram simulation: a C++20 engine, stati
 screenshot = ""   # the showcased features show the app
 tags = ["C++", "Python", "Julia"]
 runs = "The engine is C++20; C++ stations run as WebAssembly modules in Paperboat's station host, and Python and Julia stations in Paperboat's runtimes, in containers."
-getting_started = "getting_started.html"
 note = "v0.5 runs on Linux x86_64: Ubuntu 24.04, Fedora 40 or newer. It needs Paperboat 0.5.0 or newer."
 about = ["A station is the equipment you simulate; a flow is the process you run on it. Simplicial keeps the two apart, gives you controls and plots for them without any interface to build, and runs them while you watch."]
 status = "Where it stands: v0.5.0, from the first stable line (v0.1.0), Linux x86_64 only, rebuilt on the new platform. Parts of its manual are not written yet."

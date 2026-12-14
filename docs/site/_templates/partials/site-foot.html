@@ -6,14 +6,14 @@
    <p>An engineering environment for modelling, simulation and analysis.</p>
   </div>
   <div><h4>Apps</h4><ul>
-   {#- the apps of the top bar: their docs, on Getting started; an app with no docs is left out #}
-   {%- for link in pb_docs_nav if link.key not in ("paperboat", "develop") %}
+   {#- the apps of the top bar: their guides; an app with no guide is left out #}
+   {%- for link in pb_docs_nav if link.key != "paperboat" %}
    <li><a href="{{ link.url }}">{{ link.title }}</a></li>
    {%- endfor %}
   </ul></div>
   <div><h4>Platform</h4><ul>
    <li><a href="https://github.com/paperboatlab/paperboat/releases">Download</a></li>
-   <li><a href="{{ pb_org }}paperboat/">The paperboat CLI</a></li><li><a href="{{ pb_org }}docs/">All docs</a></li>
+   <li><a href="{{ pb_org }}docs/paperboat/">The paperboat CLI</a></li><li><a href="{{ pb_org }}docs/">All docs</a></li>
   </ul></div>
   <div><h4>Project</h4><ul>
    <li><a href="https://github.com/paperboatlab">GitHub</a></li>

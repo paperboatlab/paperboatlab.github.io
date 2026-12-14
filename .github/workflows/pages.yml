@@ -1,4 +1,5 @@
-# Builds every repository's docs across tracked git versions into one site and deploys to https://paperboatlab.org/.
+# Builds the site (the guides' Malachite exports, the toolkits' docs across tracked git versions, the landing and the
+# apps' pages) and deploys to https://paperboatlab.org/.
 # Pushes to `dev` and PRs verify the build; pushes to `release`, nightly runs, manual runs, and upstream
 # `docs` / `release` dispatches deploy the site. Repositories come from paperboat's toolkits.toml and apps.toml.
 # Content can wait for a release, paperboat's or an app's own (`since`/`until`, README): an hourly run rebuilds and
@@ -74,8 +75,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # The docs' tokens.css is generated from the kit's. A PR or a push to dev fails when the kit has moved on
-      # without it; a deploy only warns, so a kit change never holds back the nightly site.
+      # The tokens.css of the toolkits' docs and the site's own pages is generated from the kit's. A PR or a push to
+      # dev fails when the kit has moved on without it; a deploy only warns, so a kit change never holds back the site.
       - name: Check the docs' tokens match the kit
         env:
           DEPLOYS: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/release' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'repository_dispatch') }}
@@ -90,7 +91,7 @@ jobs:
           apt_opts=(-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
           sudo apt-get "${apt_opts[@]}" update
           sudo apt-get "${apt_opts[@]}" install -y --no-install-recommends ninja-build ccache libopencv-dev coinor-libipopt-dev
-          pip install sphinx shibuya
+          pip install sphinx shibuya   # the toolkits' docs (docs/site/build.py)
       - uses: actions/cache@v4
         with:
           path: .ccache
@@ -108,8 +109,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}   # build.py reads paperboat's and the gated apps' latest releases (the release gate)
           CMAKE_BUILD_PARALLEL_LEVEL: 4   # every core of the runner; site.sh defaults to 2
-      # Every link between the built pages, with its #anchor: one broken on a page written to the docs design
-      # (/docs/<app>/…) fails a PR or a push to dev and only warns on a deploy; one on a page from before it warns.
+      # Every link between the built pages, with its #anchor: one broken on a guide's page (/docs/<app>/…) fails a PR
+      # or a push to dev and only warns on a deploy; one elsewhere (the toolkits' docs, the site's own pages) warns.
       - name: Check the links across the site
         env:
           DEPLOYS: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/release' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'repository_dispatch') }}

@@ -13,7 +13,6 @@ label = "Malachite"
 line = "Everything is now in one place."
 screenshot = "hero"   # light.webp, dark.webp: a hub open, a note with links, a run card and a flow card
 tags = ["Markdown", "Julia", "Python"]
-getting_started = "getting_started.html"
 heading = ""   # no heading over the intro and the sections: the owner's page has none
 about = ["A traceable, interconnected Markdown editor designed specifically to be a lab notebook. Malachite keeps a piece of research in one hub: the notes, the data, the scripts and models, and the results and plots, linked to each other so the trail from a question to its answer is easy to follow later. On its own it is also a plain Markdown notes app."]
 

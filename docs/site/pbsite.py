@@ -1,13 +1,11 @@
-# The Sphinx settings every Paperboat docs site shares: the engine's (docs/api), each toolkit's
-# (<toolkit>/docs) and each program's (<repo>/docs). build.py passes the site's own values in the
-# environment. A docs folder with no conf.py is built with docs/site/conf.py (just this); one that
-# needs more (the engine's top-bar menus) keeps a conf.py that imports this and adds them.
+# The Sphinx settings every toolkit's docs share (<toolkit>/docs, built into /toolkits/<name>/). build.py passes the
+# site's own values in the environment. A docs folder with no conf.py is built with docs/site/conf.py (just this); one
+# that needs more keeps a conf.py that imports this and adds them.
 #
-#   python3 docs/site/build.py <docs dir> <out dir> --name control --title "control toolkit"
+#   python3 docs/site/build.py <docs dir> <out dir> --name toolkits/control --title control
 
 import json
 import os
-import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -17,18 +15,14 @@ ORG = os.environ.get("PB_ORG_URL", "https://paperboatlab.org/")
 
 project = os.environ.get("PB_TITLE", SITE)
 
-# The rebrand: an app's site takes its accent and tile (tokens.css picks the accent from data-app on <html>);
-# the platform, the toolkits and anything else stay on the umbrella's slate and the paperboat tile.
-APPS = {"simplicial": "Simplicial", "articula": "Articula", "julix": "Julix", "malachite": "Malachite"}
-PB_APP = SITE.removeprefix("apps/") if SITE.removeprefix("apps/") in APPS else ""
-TILE = f"_static/tiles/{PB_APP or 'paperboat'}.png"
+# The umbrella's slate and the paperboat tile (an app's guide, with its accent, is its hub's export: build.py).
+TILE = "_static/tiles/paperboat.png"
 author = "Paperboat"
 release = os.environ.get("PB_VERSION", "")
 version = release
 
-# help.json, the apps' Help bundle; an app's docs open on Getting started; the reference generated from an app's export
-# and its help ids (pb-reference, help-id); the design's checks (notation, screenshots); :pb: links between sections
-extensions = ["helpjson", "pbstart", "pbref", "pbcheck", "pbxref"]
+# help.json, the search bundle of the site's top bar and of the apps' Help (helpjson)
+extensions = ["helpjson"]
 pb_site = SITE
 exclude_patterns = ["_build"]
 templates_path = [str(HERE / "_templates")]
@@ -44,19 +38,13 @@ html_show_sphinx = False
 highlight_language = "none"
 primary_domain = None
 
-# The docs' top bar (docs-design §2): Paperboat · Malachite · Julix · Articula · Simplicial · Develop, each to its docs'
-# start. build.py passes the ones that exist (PB_DOCS_NAV); a site built alone links to today's sites.
+# The docs' top bar (docs-design §2): Paperboat · Malachite · Julix · Articula · Simplicial, each to its guide.
+# build.py passes the ones that exist (PB_DOCS_NAV); a site built alone links to all of them.
 DOCS_NAV = json.loads(os.environ.get("PB_DOCS_NAV") or "null") or [
-    {"key": "paperboat", "title": "Paperboat", "url": ORG + "paperboat/"},
-    *({"key": a, "title": APPS[a], "url": f"{ORG}apps/{a}/getting_started.html"} for a in ("malachite", "julix", "articula", "simplicial")),
+    {"key": k, "title": t, "url": f"{ORG}docs/{k}/"}
+    for k, t in (("paperboat", "Paperboat"), ("malachite", "Malachite"), ("julix", "Julix"), ("articula", "Articula"),
+                 ("simplicial", "Simplicial"))
 ]
-# Where the platform's reference pages are, for what every app shares (pbref): {kind: url}; none yet, no link.
-pb_platform_ref = json.loads(os.environ.get("PB_PLATFORM_REF") or "{}")
-# The platform's docs mark their help ids over time (two exports: export/paperboat/, export/launcher/): an id with no
-# section yet is a warning, and its help page leads to the best page (pbref, build.py help_redirects).
-pb_help_partial = SITE == "paperboat"
-# A build of an app's main, not released (/docs/<app>/next/): every page says so, and links to the released docs.
-UNRELEASED = os.environ.get("PB_UNRELEASED", "")
 
 html_theme_options = {
     "color_mode": "auto",
@@ -65,13 +53,10 @@ html_theme_options = {
     "github_url": "https://github.com/paperboatlab",
 }
 html_context = {
-    "pb_app": PB_APP,
     "pb_org": ORG,
-    "pb_lockup_pre": "" if SITE == "paperboat" else "Paperboat",
-    "pb_lockup_name": APPS.get(PB_APP) or ("Paperboat" if SITE == "paperboat" else project),
+    "pb_lockup_pre": "Paperboat",
+    "pb_lockup_name": project,
     "pb_docs_nav": DOCS_NAV,
-    "pb_nav_key": PB_APP or ("paperboat" if SITE == "paperboat" else ""),
-    "pb_unreleased": UNRELEASED,   # the released docs' URL, or "-" when there is no release on the design yet
     "pb_search_index": os.environ.get("PB_SEARCH_INDEX", ORG + "_hub/search.json"),
 }
 
