@@ -394,7 +394,9 @@ def sites(
         p_entries.append({**v, "tree": tree, "src": docs if (docs / "index.rst").exists() else None,
                           # F1 (/docs/paperboat/<version>/, build_design_docs): the CLI's and the Launcher's help ids
                           "design": (docs / "index.rst").exists() and on_design(docs),
-                          "help_ids": (docs / "index.rst").exists() and bool(help_id_files(docs))})
+                          "help_ids": (docs / "index.rst").exists() and bool(help_id_files(docs)),
+                          # docs/ a Malachite hub: exported at /docs/paperboat/<version>/ only (build_hub)
+                          **({"hub": docs} if is_hub(docs) else {})})
     out.append({
         "site": "paperboat",
         "title": "Paperboat",
@@ -625,6 +627,23 @@ def launcher_help(src: Path, built: Path, out: Path, url: str, name: str, org_ur
         (root / "help" / f"{entry['id']}.html").write_text(redirect_page(target, entry.get("title") or entry["id"]))
         n += 1
     (root / "index.html").write_text(redirect_page(url, "Paperboat docs"))
+    return n
+
+
+def legacy_dev(built: Path, out: Path, url: str) -> int:
+    """When the platform's main is a hub, /paperboat/dev/ is no longer built by Sphinx; apps' released docs link its
+    pages (Malachite's and Articula's `/paperboat/dev/user/screenshots.html`). Each page of the hub's export built at
+    `built` (served at `url`, /docs/paperboat/next/) gets a page at its old address leading to it. Returns the number
+    written."""
+    root = out / "paperboat/dev"
+    n = 0
+    for page in sorted(built.rglob("*.html")):
+        rel = page.relative_to(built).as_posix()
+        if rel.split("/")[0] in {"reader", "help"}:
+            continue
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(redirect_page(url + ("" if rel == "index.html" else rel), "Paperboat docs"))
+        n += 1
     return n
 
 
@@ -1102,7 +1121,9 @@ def build_design_docs(s: dict, versions: list[dict], out: Path, org_url: str, bu
                           **({"help": f"{root}{name}/help.json"} if (dest / "help.json").exists() else {}),
                           **({"start": start_page(dest)} if dest.exists() else {})})
         if platform and (dest / "help").is_dir():
-            launcher_help(v["src"], dest, out, f"{org_url}{root}{name}/", name, org_url)
+            launcher_help(v.get("hub") or v["src"], dest, out, f"{org_url}{root}{name}/", name, org_url)
+        if platform and hub and name == "next" and dest.is_dir():
+            legacy_dev(dest, out, f"{org_url}{root}{name}/")
     released = [d for d in s["docs"] if d["channel"] == "release" and d["status"] != "failed"]
     target = f"{org_url}{released[0]['url']}{released[0].get('start', '')}" if released else current
     (out / root).mkdir(parents=True, exist_ok=True)
