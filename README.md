@@ -19,7 +19,7 @@ for itself, as a project site would shadow its path here.
 | `/apps/<name>/` | `docs/` in each app's repository: the platform's `apps.toml` (`paperboatlab/paperboat`) |
 | `/docs/<app>/next/` | an app's `main` when its `docs/` is written to the docs design (below), marked unreleased on every page |
 | `/docs/<app>/<version>/` | each release tag on the design (`v0.4.0` at `0.4.0/`, what the app's F1 opens), from the `release` branch for the release it holds |
-| `/docs/julix/reader/`, `/julix/docs-reader/` | the reader pilot: Julix's next docs as a Malachite hub, exported by Malachite reader and embedded in the site's chrome; linked from nowhere, for review (`reader-pilot/README.md`) |
+| `/docs/<app>/next/`, `/docs/<app>/<version>/` from a hub | a version whose `docs/` is a Malachite hub (it has `.malachite/`): Malachite reader's site export of it (below), with the reader's own bar, version picker and guide switcher; Julix's `main` from 2026-12 |
 | `/docs/<app>/` | leads to the newest release on the design (or with help ids, below); until there is one, to `/apps/<app>/`, which stays the default |
 | `/docs/paperboat/<version>/`, `/docs/paperboat/next/` | the platform's docs the same way, from the first version that exports help ids (0.6.0, its `release` branch) and its `main`, beside `/paperboat/`, which stays; older versions stay in the picker at `/paperboat/<tag>/`. The CLI's F1 and Learn more open `help/<id>.html` here |
 | `/docs/launcher/<version>/help/<id>.html` | the Launcher's F1 and Learn more: each of its help ids (`docs/export/launcher/help-ids.json`) leads to the section of `/docs/paperboat/<version>/` that documents it; the Launcher has no docs of its own |
@@ -82,6 +82,43 @@ Every docs page has the docs' top bar: Paperboat, Malachite, Julix, Articula, Si
 over `/_hub/search.json`, which `build.py` writes from every site's `help.json`). After a build,
 `python3 build.py --check-links _site` checks every link between the built pages and its `#anchor`: one broken on a
 page on the design fails (the pages workflow: on a PR or a push to dev; a deploy only warns), one elsewhere warns.
+
+## Docs that are a Malachite hub
+
+An app's docs move from Sphinx to a Malachite hub, read in Malachite reader (the owner's decision, 2026-12-09): its
+repository's `docs/` becomes the hub (`.malachite/`, Markdown notes at the rst pages' paths, `toctree` blocks,
+`help:` front matter, `reference` blocks reading `docs/export/*.json`, `pb:` links, light and dark pictures under
+`shots/`). `docs/site/rst2hub.py` converts an app's rst once; the app keeps the Markdown from then on. Julix's `main`
+is the first.
+
+`build.py` publishes such a version (`is_hub`) only at `/docs/<app>/<version>/` (`next` for `main`), exported by
+Malachite's site export (`build_hub`):
+
+```sh
+malachite hub site <repo>/docs _site/docs/julix/next --check --version next --unreleased \
+  --guides <guides file> --site https://paperboatlab.org/versions.json --search https://paperboatlab.org/_hub/search.json
+```
+
+- **The Malachite** is the release `build.py`'s `MALACHITE` names (`v0.7.0`), the one the apps' CI pins in
+  Malachite's `hub-site` action: a bump is that line. `build.py --fetch` downloads its tarball into
+  `work/malachite-release/<tag>/`; `--malachite <folder or bin>` takes another (a built checkout). It needs Node 22.18 or newer
+  (the pages workflow sets up Node 22).
+- **The guides file** (`--guides`) gives each guide of the platform's `apps.toml`, and the platform's, its base URL for
+  this build: for a `next` build each guide's `next/`, else its newest release, else `/apps/<app>/`; for a release
+  build, each guide's newest release. A `pb:` link into another guide goes there.
+- **`versions.json`** (`--site`) holds, beside the site's own `sites`, the reader's list of guides and versions
+  (`malachite-reader-versions/1`): each guide's `next`, its releases at `/docs/<app>/<version>/` (a Sphinx one is
+  an "older site"), and its older releases at `/apps/<app>/<tag>/`. The reader's version picker and guide switcher read it.
+- **`/_hub/search.json`** (`--search`) holds, beside the Sphinx search's `items`, the reader's merged search
+  (`malachite-reader-search/1`): each hub export's pages and each Sphinx build's pages, with their guide and version.
+- **F1**: the export writes `help/<id>.html` for every help id itself, at the address the app's F1 and Learn more
+  open; `--check` fails when an id of `docs/export/help-ids.json` has no page, so a hub that fails it is a failed
+  version (the last good build stays, as for Sphinx).
+- **Released versions stay as built**: a tag whose `docs/` is still rst keeps its Sphinx build at
+  `/docs/<app>/<version>/` and `/apps/<app>/`. Only versions from the first one with the hub are exported, and
+  `/docs/<app>/` still leads to the newest release, whichever it is.
+
+`--check-links` treats a hub page's link into another guide as a `:pb:` link: a page still to be written warns.
 
 ## Content that waits for a release
 

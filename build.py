@@ -14,6 +14,9 @@ after a release reaches that release's pages). Each site/version is built by doc
 theme in docs/_static) into OUT/<site>/<version>/, and each site's default version (the newest release, from the
 `release` branch when it holds it, > dev) is also served
 at OUT/<site>/ for backwards-compatible links and Help lookups.
+
+An app version whose docs/ is a Malachite hub (it has .malachite/) is exported by Malachite reader's site export
+(`malachite hub site`, the release MALACHITE names) into OUT/docs/<app>/<version>/ instead (build_hub).
 """
 
 import argparse
@@ -40,6 +43,10 @@ SITE_ORG_URL = "https://paperboatlab.org/"
 SEMVER_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$")
 LOCAL: Path | None = None   # --local: use the checkouts here, their HEAD as dev, instead of clones
 DEV_ONLY = False            # --dev-only: skip the release branch and tags
+# The Malachite release that exports the docs hubs, as the apps' CI pins it (Malachite's hub-site action at the same
+# tag): a bump is this line. --fetch downloads its tarball into WORK/malachite-release/; --malachite takes another.
+MALACHITE = "v0.7.0"
+MALACHITE_URL = "https://github.com/paperboatlab/malachite/releases/download/{tag}/malachite-{version}.tar.gz"
 
 
 def git(repo: Path, *args: str) -> str:
@@ -365,6 +372,8 @@ def sites(
                 "design": (docs / "index.rst").exists() and on_design(docs),
                 # F1 without the design: help ids exported, no section marked (help_redirects)
                 "help_ids": (docs / "index.rst").exists() and bool(help_id_files(docs)),
+                # docs/ a Malachite hub: exported at /docs/<app>/<version>/ only (build_hub)
+                **({"hub": docs} if is_hub(docs) else {}),
             })
         out.append({
             "site": f"apps/{name}",
@@ -396,6 +405,31 @@ def sites(
     })
 
     return out
+
+
+def is_hub(docs: Path) -> bool:
+    """Whether a docs folder is a Malachite hub (it has .malachite/), read in Malachite reader: its version is exported
+    by `malachite hub site` (build_hub), not built by Sphinx."""
+    return (docs / ".malachite").is_dir()
+
+
+def malachite_bin(work: Path, given: Path | None = None, fetch: bool = False) -> Path | None:
+    """The `malachite` that exports the hubs: --malachite (its bin/malachite, or a built checkout or unpacked release
+    folder), else MALACHITE's release tarball in WORK/malachite-release/<tag>/ (WORK/malachite is the app's clone),
+    downloaded by --fetch. None when there is none."""
+    if given:
+        given = given.expanduser().resolve()
+        return given if given.is_file() else given / "bin/malachite"
+    version = MALACHITE.removeprefix("v")
+    home = work / "malachite-release" / MALACHITE
+    exe = home / f"malachite-{version}/bin/malachite"
+    if fetch and not exe.exists():
+        shutil.rmtree(home, ignore_errors=True)
+        home.mkdir(parents=True)
+        with urllib.request.urlopen(MALACHITE_URL.format(tag=MALACHITE, version=version), timeout=120) as r:
+            with tarfile.open(fileobj=io.BytesIO(r.read()), mode="r:gz") as tf:
+                tf.extractall(home, filter="data")
+    return exe if exe.exists() else None
 
 
 def own_builder(ver_entry: dict) -> Path | None:
@@ -610,6 +644,10 @@ def docs_nav(all_sites: list[dict], org_url: str) -> list[dict]:
     nav = []
     for key, title in DOCS_NAV:
         s = by_key.get(key)
+        tags = design_versions(s["versions"])[1] if s else []
+        if tags and tags[0].get("hub"):   # its newest release is a hub: /docs/<app>/ leads to it
+            nav.append({"key": key, "title": title, "url": f"{org_url}docs/{key}/"})
+            continue
         chosen = default_version([v for v in s["versions"] if v.get("src") is not None]) if s else None
         if chosen:
             start = next((f"{p}.html" for p in ("getting-started", "getting_started") if (chosen["src"] / f"{p}.rst").exists()), "")
@@ -637,18 +675,40 @@ def platform_ref(all_sites: list[dict], org_url: str) -> dict:
 
 
 def search_index(out: Path, all_sites: list[dict], org_url: str) -> dict:
-    """One index over the whole site for the docs' top bar search (docs/_static/pbsearch.js): every site's default
-    version, and each app's unreleased docs (/docs/<app>/next/), from their help.json."""
-    items = []
+    """One index over the whole site, in two schemas in one file (/_hub/search.json):
+    - `items`, for the Sphinx docs' top bar search (docs/_static/pbsearch.js): every site's default version, and each
+      app's unreleased docs (/docs/<app>/next/), from their help.json, and a hub's pages (next and its newest release);
+    - `schema` and `pages`, the merged search Malachite reader's search reads (`malachite hub site --search`,
+      malachite-reader-search/1): each guide's pages, with its `guide`, `version` and `url`; from a hub's
+      reader/search.json, and from a Sphinx build's help.json, its sections gathered by page."""
+    items, pages = [], []
     for s in all_sites:
-        bundles = [(s.get("help"), s["title"])] + [(d.get("help"), f"{s['title']} · {d['version']}")
-                                                     for d in s.get("docs", []) if d.get("version") == "next"]
-        for help_path, label in bundles:
+        key = guide_key(s)
+        hubs = [d for d in s.get("docs", []) if d.get("hub") and d.get("search") and (out / d["search"]).exists()]
+        hubs = [d for d in hubs if d["version"] == "next"] + [d for d in hubs if d["version"] != "next"][:1]
+        bundles = [(s.get("help"), s["title"], release_name(s.get("version", "")))] + [
+            (d.get("help"), f"{s['title']} · {d['version']}", d["version"])
+            for d in s.get("docs", []) if d.get("version") == "next" and not d.get("hub")]
+        for help_path, label, version in bundles:
             if not help_path or not (out / help_path).exists():
                 continue
+            by_page: dict[str, dict] = {}
             for i in json.loads((out / help_path).read_text())["items"]:
                 items.append({"title": i["title"], "page": i["page"], "url": i["url"], "summary": i["summary"], "site": label})
-    return {"items": items}
+                page = i.get("id", i["url"]).split("#")[0]
+                entry = by_page.setdefault(page, {"page": page, "title": i["page"], "headings": [], "text": "",
+                                                  "url": i["url"].split("#")[0], "guide": key, "version": version})
+                if "#" in i.get("id", ""):
+                    entry["headings"].append(i["title"])
+                entry["text"] = (entry["text"] + " " + i["summary"]).strip()
+            pages += by_page.values()
+        for d in hubs:
+            for pg in json.loads((out / d["search"]).read_text()).get("pages", []):
+                url = f"{org_url}{d['url']}{pg['url']}"
+                pages.append({**pg, "url": url, "guide": key, "version": d["version"]})
+                items.append({"title": pg["title"], "page": pg["title"], "url": url, "summary": pg.get("text", "")[:200],
+                              "site": f"{s['title']} · {d['version']}" if d["version"] == "next" else s["title"]})
+    return {"items": items, "schema": "malachite-reader-search/1", "pages": pages}
 
 
 LINK_ATTR = re.compile(r'\s(?:href|src)="([^"]*)"')
@@ -656,20 +716,30 @@ ID_ATTR = re.compile(r'\s(?:id|name)="([^"]*)"')
 BASE_TAG = re.compile(r'<base href="([^"]*)"')
 XREF = re.compile(r'<a class="[^"]*\bpb-xref\b[^"]*" href="([^"]*)"')
 XREF_NOTE = " (a :pb: link: a page still to be written)"
-PILOT_NOTE = " (the reader pilot's export: a :pb: link into another section's docs, a page still to be written)"
+HUB_XREF_NOTE = " (a hub's pb: link into another guide: a page still to be written)"
 
 
-def pilot_xref(page: str, link: str, org_url: str) -> bool:
-    """A link from the reader pilot's export (/docs/<app>/reader/) into another section's docs: what Sphinx's :pb:
-    link was, now a plain link the export wrote, so it can't carry pbxref's class. Never fails, as a :pb: link."""
-    m = re.match(r"docs/([^/]+)/reader/", page)
-    return bool(m) and link.startswith(f"{org_url}docs/") and not link.startswith(f"{org_url}docs/{m.group(1)}/")
+def hub_roots(out: Path) -> tuple[str, ...]:
+    """The folders of the site a hub's export fills (/docs/<app>/<version>/), from sites.json."""
+    entries = json.loads((out / "sites.json").read_text()) if (out / "sites.json").exists() else []
+    return tuple(d["url"] for e in entries for d in e.get("docs", []) if d.get("hub"))
+
+
+def hub_xref(page: str, link: str, org_url: str, roots: tuple[str, ...]) -> bool:
+    """A link from a hub's export into another guide (a pb: link, which the export writes as a plain link to the page
+    on the site, so it can't carry pbxref's class): never fails, as a :pb: link doesn't."""
+    root = next((r for r in roots if page.startswith(r)), None)
+    if not root or not link.startswith(org_url):
+        return False
+    guide = "/".join(root.split("/")[:2]) + "/"   # docs/julix/
+    return not link[len(org_url):].startswith(guide)
 
 
 def check_links(out: Path, org_url: str) -> list[tuple[str, str, str]]:
     """Every link from one built page to another in the site, with its #anchor: (page, link, what is wrong).
     Links leaving the site aren't followed."""
     out = out.resolve()
+    roots = hub_roots(out)
     ids: dict[Path, set[str]] = {}
     def has_id(f: Path, frag: str) -> bool:
         if f not in ids:
@@ -706,7 +776,7 @@ def check_links(out: Path, org_url: str) -> list[tuple[str, str, str]]:
                    f"no #{frag} on that page" if frag and target.suffix == ".html" and not has_id(target, urllib.request.url2pathname(frag))
                    else "")
             if why:
-                note = XREF_NOTE if link in xrefs else PILOT_NOTE if pilot_xref(rel_page, link, org_url) else ""
+                note = XREF_NOTE if link in xrefs else HUB_XREF_NOTE if hub_xref(rel_page, link, org_url, roots) else ""
                 broken.append((rel_page, link, why + note))
     return broken
 
@@ -759,24 +829,6 @@ def card(s: dict) -> str:
 
 
 PAGES = HERE / "pages"
-# The reader pilot (reader-pilot/README.md): an app's docs converted to a Malachite hub (docs/site/rst2hub.py) and
-# exported by Malachite reader, committed as exported (CI has no Malachite). reader-pilot/<app>/export/ is served at
-# /docs/<app>/reader/, and reader-pilot/<app>/docs-reader.html, its embed in the site's chrome, at /<app>/docs-reader/.
-# No page links to either: they are for review.
-READER_PILOT = HERE / "reader-pilot"
-
-
-def reader_pilot(out: Path, apps: set[str]) -> list[str]:
-    """Copy each pilot's export and embed page into the site, for the apps it builds; the URLs written."""
-    urls = []
-    for d in sorted(p for p in READER_PILOT.glob("*") if (p / "export" / "index.html").exists() and p.name in apps):
-        shutil.copytree(d / "export", out / "docs" / d.name / "reader", dirs_exist_ok=True)
-        urls.append(f"docs/{d.name}/reader/")
-        if (d / "docs-reader.html").exists():
-            (out / d.name / "docs-reader").mkdir(parents=True, exist_ok=True)
-            shutil.copy(d / "docs-reader.html", out / d.name / "docs-reader" / "index.html")
-            urls.append(f"{d.name}/docs-reader/")
-    return urls
 APPS = ("simplicial", "articula", "julix", "malachite")
 
 
@@ -939,19 +991,74 @@ def start_page(folder: Path) -> str:
     return next((p for p in ("getting-started.html", "getting_started.html") if (folder / p).exists()), "")
 
 
+def design_versions(versions: list[dict]) -> tuple[list[dict], list[dict]]:
+    """The versions published at /docs/<app>/: main as next (at most one) and each release tag, each on the design, a
+    hub, or exporting help ids without the design (F1's pages: help_redirects)."""
+    docs = lambda v: v.get("design") or v.get("help_ids") or v.get("hub")
+    return [v for v in versions if docs(v) and v["channel"] == "dev"][:1], [v for v in versions if docs(v) and v.get("tag")]
+
+
+def guide_key(s: dict) -> str:
+    """A site's guide, as a pb: link names it: julix for apps/julix, paperboat for the platform."""
+    return s["site"].removeprefix("apps/")
+
+
+def reader_guides(all_sites: list[dict], org_url: str) -> dict:
+    """What a hub's export is told of the other guides, from the platform's apps.toml (sites): `guides`, each guide's
+    base URL for a next build and for a release build (`malachite hub site --guides`: a pb: link into another guide
+    goes there), and `versions`, the site's list of guides and versions (malachite-reader-versions/1, the reader's
+    version picker and guide switcher, `--site`), written into OUT/versions.json beside the site's own keys. Malachite
+    takes only https addresses in the guides file: a build served elsewhere (site.sh's http://localhost:8000/) links
+    the other guides on paperboatlab.org."""
+    base = org_url if org_url.startswith("https://") else SITE_ORG_URL
+    nxt, rel, listed = {}, {}, []
+    by_key = {guide_key(s): s for s in all_sites if s["kind"] in ("app", "platform")}
+    order = [k for k, _ in DOCS_NAV if k in by_key] + [k for k in by_key if k not in dict(DOCS_NAV)]   # the top bar's
+    for key in order:
+        s = by_key[key]
+        nexts, tags = design_versions(s["versions"])
+        default = f"{base}{s['site']}/"   # docs from before the design: /apps/<app>/ (the default version)
+        newest = f"{base}docs/{key}/{release_name(tags[0]['version'])}/" if tags else None
+        nxt[key] = f"{base}docs/{key}/next/" if nexts else newest or default
+        rel[key] = newest or default
+        versions = ([{"id": "next", "unreleased": True, "url": f"{org_url}docs/{key}/next/"}] if nexts else []) + [
+            {"id": release_name(t["version"]), "url": f"{org_url}docs/{key}/{release_name(t['version'])}/",
+             "note": "newest" if i == 0 and t.get("hub") else "older site" if not t.get("hub") else ""}
+            for i, t in enumerate(tags)] + [
+            {"id": release_name(v["version"]), "url": f"{org_url}{s['site']}/{v['version']}/", "note": "older site"}
+            for v in s["versions"] if v.get("tag") and v not in tags and v.get("src") is not None]
+        if versions:
+            listed.append({"id": key, "name": s["title"], "versions": [{k: x for k, x in v.items() if x != ""} for v in versions]})
+    return {"next": nxt, "release": rel, "versions": {"schema": "malachite-reader-versions/1", "guides": listed}}
+
+
+def build_hub(v: dict, name: str, dest: Path, malachite: Path | None, guides: Path, org_url: str) -> tuple[bool, str]:
+    """A version whose docs/ is a Malachite hub, exported by Malachite reader's site export into dest (/docs/<app>/<name>/):
+    `malachite hub site <docs> <dest> --check --version <name> [--unreleased] --guides <file> --site <versions.json>
+    --search <the merged search>`, as the app's CI checks it. Its help/<id>.html are the export's own."""
+    if malachite is None:
+        return False, f"no malachite: run build.py --fetch (Malachite {MALACHITE}), or give --malachite"
+    shutil.rmtree(dest, ignore_errors=True)
+    cmd = [str(malachite), "hub", "site", str(v["hub"]), str(dest), "--check", "--version", name,
+           "--guides", str(guides), "--site", f"{org_url}versions.json", "--search", f"{org_url}_hub/search.json"]
+    if name == "next":
+        cmd.append("--unreleased")
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    return res.returncode == 0, (res.stdout + res.stderr)[-4000:]
+
+
 def build_design_docs(s: dict, versions: list[dict], out: Path, org_url: str, builder: Path, engine: str,
-                      previous: Path | None) -> int:
+                      previous: Path | None, malachite: Path | None = None, guides: dict | None = None) -> int:
     """An app's docs written to the design, at /docs/<app>/<version>/ (each release tag on the design) and
     /docs/<app>/next/ (its main, marked unreleased), beside today's /apps/<app>/, which stay as they are and stay the
     default: /docs/<app>/ leads to the newest release on the design, else to /apps/<app>/. Records them in s["docs"];
     returns the number that failed. The platform's docs the same way, at /docs/paperboat/ beside /paperboat/, from
-    0.6.0, whose CLI and Launcher open them on F1; with the Launcher's help pages at /docs/launcher/ (launcher_help)."""
+    0.6.0, whose CLI and Launcher open them on F1; with the Launcher's help pages at /docs/launcher/ (launcher_help).
+    A version whose docs/ is a Malachite hub is exported by Malachite (build_hub), with `guides` (each build kind's
+    guides file, next and release) for its links into the other guides."""
     app = s["site"].removeprefix("apps/")
     platform = s["kind"] == "platform"
-    # on the design, or exporting help ids without it (F1's pages: help_redirects)
-    docs = lambda v: v.get("design") or v.get("help_ids")
-    nexts = [v for v in versions if docs(v) and v["channel"] == "dev"][:1]
-    tags = [v for v in versions if docs(v) and v.get("tag")]
+    nexts, tags = design_versions(versions)
     if not nexts and not tags:
         return 0
     root = f"docs/{app}/"
@@ -959,16 +1066,21 @@ def build_design_docs(s: dict, versions: list[dict], out: Path, org_url: str, bu
     picker = ([{"version": "next", "url": f"{org_url}{root}next/"}] if nexts else []) + [
         {"version": release_name(v["version"]), "url": f"{org_url}{root}{release_name(v['version'])}/"} for v in tags] + [
         {"version": release_name(v["version"]), "url": f"{org_url}{s['site']}/{v['version']}/"}
-        for v in versions if v.get("tag") and not docs(v) and v.get("src") is not None]
+        for v in versions if v.get("tag") and v not in tags and v.get("src") is not None]
     failed = 0
     s["docs"] = []
     for name, v in [("next", n) for n in nexts] + [(release_name(t["version"]), t) for t in tags]:
         dest = out / root / name
-        env = {"PB_UNRELEASED": current} if name == "next" else {}
-        ok, log = build_version(s, {**v, "version": name}, dest, builder, engine, f"{org_url}{root}{name}/",
-                                json.dumps(picker), env=env)
+        hub = bool(v.get("hub"))
+        if hub:
+            ok, log = build_hub(v, name, dest, malachite, (guides or {}).get("next" if name == "next" else "release"),
+                                org_url)
+        else:
+            env = {"PB_UNRELEASED": current} if name == "next" else {}
+            ok, log = build_version(s, {**v, "version": name}, dest, builder, engine, f"{org_url}{root}{name}/",
+                                    json.dumps(picker), env=env)
         status = "ok"
-        if ok and (platform or not v.get("design")):   # the platform marks its ids over time: the rest, to the best page
+        if ok and not hub and (platform or not v.get("design")):   # the platform marks its ids over time: the rest, to the best page
             help_redirects(v["src"], dest, f"{org_url}{root}{name}/",
                            json.loads(os.environ.get("PB_PLATFORM_REF") or "{}").get("messages", ""), keep=platform)
         if not ok:
@@ -976,7 +1088,7 @@ def build_design_docs(s: dict, versions: list[dict], out: Path, org_url: str, bu
             print(f"::error title={root}{name} docs failed::{log}", file=sys.stderr)
             shutil.rmtree(dest, ignore_errors=True)
             prev = previous / root / name if previous else None
-            if prev and (prev / "help.json").exists():
+            if prev and (prev / ("reader/contents.json" if hub else "help.json")).exists():
                 shutil.copytree(prev, dest)
                 status = "stale"
             else:
@@ -984,7 +1096,9 @@ def build_design_docs(s: dict, versions: list[dict], out: Path, org_url: str, bu
         print(f"{root}{name:20} {status}")
         s["docs"].append({"version": name, "channel": "next" if name == "next" else "release", "ref": v["ref"],
                           "commit": v["commit"], "status": status, "url": f"{root}{name}/",
-                          **({} if v.get("design") else {"design": False}),
+                          **({} if v.get("design") or hub else {"design": False}),
+                          **({"hub": True} if hub else {}),
+                          **({"search": f"{root}{name}/reader/search.json"} if (dest / "reader/search.json").exists() else {}),
                           **({"help": f"{root}{name}/help.json"} if (dest / "help.json").exists() else {}),
                           **({"start": start_page(dest)} if dest.exists() else {})})
         if platform and (dest / "help").is_dir():
@@ -1012,6 +1126,8 @@ def main() -> int:
     ap.add_argument("--reuse-tags", action="store_true", help="reuse immutable tag builds from --previous when commit and versions match")
     ap.add_argument("--local", type=Path, help="build the repositories checked out here (their HEAD as dev), cloning the rest")
     ap.add_argument("--dev-only", action="store_true", help="build dev only: no release branch or tags")
+    ap.add_argument("--malachite", type=Path, help=f"the malachite that exports docs hubs (its bin/malachite, or a built "
+                    f"checkout's folder) in place of the {MALACHITE} release --fetch downloads")
     ap.add_argument("--check-links", type=Path, metavar="SITE",
                     help="check every link between the built pages of SITE (with --org-url, as it was built), then exit")
     args = ap.parse_args()
@@ -1031,6 +1147,8 @@ def main() -> int:
         max_tags=args.max_tags,
     )
     if args.fetch:
+        if any(v.get("hub") for s in all_sites for v in s["versions"]) and not args.malachite:
+            malachite_bin(args.work, fetch=True)   # Malachite's release, for the docs hubs
         return 0
     if not (args.out and args.engine):
         ap.error("--out and --engine are needed to build")
@@ -1038,6 +1156,14 @@ def main() -> int:
     os.environ["PB_DOCS_NAV"] = json.dumps(docs_nav(all_sites, org_url))
     os.environ["PB_PLATFORM_REF"] = json.dumps(platform_ref(all_sites, org_url))
     os.environ["PB_SEARCH_INDEX"] = f"{org_url}_hub/search.json"
+    # the docs hubs: Malachite, and what each export is told of the other guides and versions (reader_guides)
+    malachite = malachite_bin(args.work, args.malachite)
+    reader = reader_guides(all_sites, org_url)
+    guides_dir = Path(tempfile.mkdtemp(prefix="pb-guides-"))
+    guides = {}
+    for kind in ("next", "release"):
+        guides[kind] = guides_dir / f"guides-{kind}.json"
+        guides[kind].write_text(json.dumps(reader[kind], indent=1))
 
     fallback_builder = DOCS / "site/build.py"
 
@@ -1058,9 +1184,9 @@ def main() -> int:
         switcher_items = [
             {"version": v["version"], "url": f"{org_url}{s['site']}/{v['version']}/"}
             for v in has_docs
-        ] + [  # an app's main on the docs design: its unreleased docs, at /docs/<app>/next/
+        ] + [  # an app's main on the docs design or a hub: its unreleased docs, at /docs/<app>/next/
             {"version": "next", "url": f"{org_url}docs/{s['site'].removeprefix('apps/')}/next/"}
-            for v in [v for v in versions if (v.get("design") or v.get("help_ids")) and v["channel"] == "dev"][:1]
+            for v in design_versions(versions)[0]
         ]
         versions_json = json.dumps(switcher_items) if switcher_items else ""
 
@@ -1178,13 +1304,15 @@ def main() -> int:
         s["versions"] = built_versions
         if s["kind"] in ("app", "platform"):
             failed += build_design_docs(s, versions, args.out, org_url, fallback_builder,
-                                        pick_engine("dev", args.engine, args.engines_dir), args.previous)
+                                        pick_engine("dev", args.engine, args.engines_dir), args.previous, malachite, guides)
+    shutil.rmtree(guides_dir, ignore_errors=True)
 
     built = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d %H:%M UTC")
     keys = ("site", "title", "kind", "description", "repo", "version", "channel", "commit", "status", "help", "builtin", "requires", "port", "blocks_count", "versions", "docs")
     serialized_sites = [{k: s[k] for k in keys if s.get(k) not in (None, "", [])} for s in all_sites]
     (args.out / "sites.json").write_text(json.dumps(serialized_sites, indent=1))
     (args.out / "versions.json").write_text(json.dumps({
+        **reader["versions"],   # Malachite reader's version picker and guide switcher (`malachite hub site --site`)
         "built": built,
         "sites": [
             {
@@ -1224,8 +1352,6 @@ def main() -> int:
         (args.out / app / "index.html").write_text(app_page(app, release))
     shutil.copytree(PAGES / "download", args.out / "download", dirs_exist_ok=True)   # its pictures
     (args.out / "download/index.html").write_text(download_page(release))
-    for url in reader_pilot(args.out, {s["site"].removeprefix("apps/") for s in all_sites if s["kind"] == "app"}):
-        print(f"reader pilot: /{url}")
     (args.out / ".nojekyll").touch()  # Sphinx's _static and _images folders
     print(f"{len(all_sites)} sites, {failed} failed")
     return 0
@@ -1239,7 +1365,7 @@ def links_report(site: Path, org_url: str) -> int:
     loose = tuple(d["url"] for e in (json.loads((site / "sites.json").read_text()) if (site / "sites.json").exists() else [])
                   for d in e.get("docs", []) if d.get("design") is False)
     strict = [b for b in broken if b[0].startswith("docs/") and b[0].count("/") >= 3 and not b[0].startswith(loose)
-              and not b[2].endswith((XREF_NOTE, PILOT_NOTE))]
+              and not b[2].endswith((XREF_NOTE, HUB_XREF_NOTE))]
     for page, link, why in broken:
         level = "error" if (page, link, why) in strict else "warning"
         print(f"::{level} title=broken link::{page}: {link}: {why}", file=sys.stderr)

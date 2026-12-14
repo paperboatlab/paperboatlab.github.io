@@ -70,6 +70,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      # Malachite exports the apps' docs hubs (build.py's MALACHITE, its release tarball): it runs on Node 22.18 or newer
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       # The docs' tokens.css is generated from the kit's. A PR or a push to dev fails when the kit has moved on
       # without it; a deploy only warns, so a kit change never holds back the nightly site.
       - name: Check the docs' tokens match the kit
