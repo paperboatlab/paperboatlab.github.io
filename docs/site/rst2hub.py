@@ -1,33 +1,39 @@
-"""An app's Sphinx docs (docs/, written to the docs design) as a Malachite hub, for Malachite reader.
+"""An app's Sphinx docs (docs/, written to the docs design) as a Malachite hub, for Malachite reader (0.7.0).
 
     python3 docs/site/rst2hub.py <app>/docs <hub> --app julix --title "Julix docs" --icon pages/julix/tile.png
 
-Each page becomes a note at the same path (`guides/run-code.rst` → `guides/run-code.md`), so page URLs keep their
-shape in the reader's site export. What the design's Sphinx docs use, and how the hub says it:
+A one-time move per app (stage 12 of the reader's plan): the hub it writes replaces the app's rst in its repository's
+`docs/`, and from then on the docs are kept as Markdown. Each page becomes a note at the same path
+(`guides/run-code.rst` → `guides/run-code.md`), so page URLs keep their shape in the export. What the design's Sphinx
+docs use, and how the hub says it:
 
 - `toctree::` → a `toctree` block. The root's toctrees list the chapters: a page in a folder brings in that folder's
   `index.md` (written here when the docs have none), whose toctree lists the folder's pages in the root's order, under
   a heading per toctree caption when the folder spans several (Guides: Write, Run, …). The root page is the start
   note (`.malachite/reader.toml`, with the title and the icon).
-- `help-id::` → front matter `help: [...]`: the id alone on the page's title, `id#<heading>` on a section.
-- `pb-reference::` → the reference written out from `export/<kind>.json` with pbref's own text (so the hub says
-  what the Sphinx page says), as Markdown: tables, and a section per message.
-- `:doc:`, a section by its title, `:pb:` into this app's docs → hub links (`[[page#heading|text]]`); `:pb:` into
-  another section's docs → an absolute link to its Sphinx page on paperboatlab.org (`/docs/<section>/<version>/…`).
-- `figure::`/`image::` → the picture copied into the hub (screenshots under `shots/`) and embedded. Of a light and
-  dark pair (`:class: only-light` / `only-dark`) only the light one goes in: Malachite 0.4.0's reader shows one file.
-- `--unreleased <url>` opens every page with a callout saying the docs are ahead of the release (the Sphinx
-  build's Unreleased banner), linking the released docs.
+- `help-id::` → front matter `help: [...]`: the id alone on the page's title, `id#<heading id>` on a section.
+- `pb-reference:: <kind>` → a `reference <kind>` block, which the reader draws from the hub's `export/<kind>.json`
+  when the docs are built (nothing is written out, so nothing drifts from the code).
+- `:doc:`, a section by its title, `:pb:` into this app's docs → Markdown links to the note (`[text](../page.md#id)`,
+  the heading's id as the reader gives it, so the link lands on it); a message's Sphinx anchor (`#julix-msg-…`)
+  → its help id, the id the reference block gives its section. `:pb:` into another guide → a `pb:` link
+  (`[text](pb:paperboat/reference/interface#files)`), which the export resolves per build (`--guides`).
+- `figure::`/`image::` → the picture moved into the hub (screenshots from `_static/shots/` to `shots/`) and embedded
+  once: a light and dark pair (`:class: only-light` / `only-dark`) is one embed of the `-light` picture, and the
+  reader draws its `-dark` twin in the dark theme.
 - `:kbd:` → inline code (`Ctrl K`), `:math:`/`math::` → `$…$`/`$$…$$`, admonitions → callouts (`> [!note]`), tables
-  → GFM tables (a cell's paragraphs on one line), field and definition lists → bullet lists.
+  → GFM tables (a cell's paragraphs on one line), field and definition lists → bullet lists, `code-block:: julia` →
+  a `julia` fence.
 
-Nothing is written into the docs folder; the hub folder is replaced. It needs docutils (Sphinx's).
+The Unreleased banner, the version and the guides are the export's (`malachite hub site --unreleased …`), not the
+notes'. Nothing is written into the docs folder; the hub folder is replaced. It needs docutils (Sphinx's).
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import posixpath
 import re
 import shutil
 import sys
@@ -40,13 +46,7 @@ from docutils.parsers.rst import Directive, directives, roles
 from docutils.parsers.rst.directives.body import CodeBlock
 from docutils.statemachine import StringList
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import pbref  # noqa: E402  (the reference's text, as the Sphinx build writes it)
-
-ORG = "https://paperboatlab.org/"
 SECTIONS = ("paperboat", "malachite", "julix", "articula", "simplicial", "develop")
-# The platform's page for what every app shares, as the site's build gives pbref today (build.py's platform_ref).
-PLATFORM_REF = {"keys": f"{ORG}paperboat/user/shortcuts.html", "settings": f"{ORG}paperboat/user/settings.html"}
 SKIP_DIRS = {"_build", "_static", "_templates", "export", "shots"}
 ADMONITIONS = {"note": "note", "tip": "tip", "hint": "tip", "important": "important", "warning": "warning",
                "caution": "caution", "attention": "attention", "danger": "danger", "error": "error", "seealso": "info",
@@ -60,7 +60,11 @@ class hublink(nodes.Inline, nodes.TextElement):
 
 
 class extlink(nodes.Inline, nodes.TextElement):
-    """A `:pb:` link out of this app's docs: `url`."""
+    """A `:pb:` link out of this app's docs: `url` (`pb:<guide>/<page>#<heading>`)."""
+
+
+class refblock(nodes.General, nodes.Element):
+    """A `pb-reference::`: `kind`."""
 
 
 class toc(nodes.Element):
@@ -101,7 +105,7 @@ def pb_role(name, rawtext, text, lineno, inliner, options=None, content=None):
         n = hublink(rawtext, label or target)
         n["page"], n["anchor"], n["explicit"], n["rel"] = page, anchor, bool(label), False
         return [n], []
-    url = f"{ORG}docs/{section}/{inliner.document.settings.pb_version}/{page}.html" + (f"#{anchor}" if anchor else "")
+    url = f"pb:{section}/{page}" + (f"#{anchor}" if anchor else "")
     words = label or f"{section.capitalize()}: {page.split('/')[-1].replace('-', ' ').capitalize()}"
     n = extlink(rawtext, words)
     n["url"] = url
@@ -145,17 +149,13 @@ class HelpId(Directive):
 
 
 class PbReference(Directive):
-    """`.. pb-reference:: <kind>`: pbref's rst for the export, parsed in place as if it were written here."""
+    """`.. pb-reference:: <kind>`: the hub's `reference <kind>` block."""
     required_arguments = 1
 
     def run(self):
-        kind = self.arguments[0]
-        s = self.state.document.settings
-        data = pbref.load(Path(s.pb_src), kind)
-        text = pbref.render(kind, data, s.pb_title, s.pb_platform_ref.get(kind, ""))
-        source = f"export/{kind}.json"
-        self.state_machine.insert_input(text.splitlines(), source)
-        return []
+        n = refblock()
+        n["kind"] = self.arguments[0]
+        return [n]
 
 
 class Ignored(Directive):
@@ -209,14 +209,13 @@ def register():
 LEADING_FIELDS = re.compile(r"\A(?:[ \t]*\n)*(?::(?:orphan|nocomments|tocdepth):[^\n]*\n)+")
 
 
-def parse(path: Path, docs: Path, app: str, title: str, version: str, platform_ref: dict) -> nodes.document:
+def parse(path: Path, docs: Path, app: str) -> nodes.document:
     # Sphinx's file-wide fields (`:orphan:`) go first: left in, they would stop the first title being the page's
     text = LEADING_FIELDS.sub(lambda m: "\n" * m.group(0).count("\n"), path.read_text())
     return publish_doctree(
         text, source_path=str(path),
         settings_overrides={"report_level": 3, "halt_level": 5, "file_insertion_enabled": False, "raw_enabled": False,
-                            "doctitle_xform": True, "input_encoding": "utf-8", "pb_app": app, "pb_title": title,
-                            "pb_version": version, "pb_src": str(docs), "pb_platform_ref": platform_ref})
+                            "doctitle_xform": True, "input_encoding": "utf-8", "pb_app": app})
 
 
 # --- the hub: a page's Markdown -------------------------------------------------------------------------------------
@@ -248,8 +247,29 @@ def slug(text: str) -> str:
     return re.sub(r"[\W_]+", "-", text.lower()).strip("-") or "section"
 
 
-def wiki_text(text: str) -> str:
-    return " ".join(text.replace("|", "/").replace("]", ")").replace("[", "(").split())
+def heading_ids(doc: nodes.document) -> dict[int, str]:
+    """Each section's heading id as the reader gives it (by the section node's id()): only h2 and h3 have one, a
+    second heading of the same words gets `-2`. A section's level is its depth (the page's title is h1)."""
+    out: dict[int, str] = {}
+    seen: set[str] = set()
+
+    def walk(node, level):
+        for c in node.children:
+            if isinstance(c, nodes.section):
+                if level in (2, 3):
+                    base = slug(c.next_node(nodes.title).astext())
+                    sid, n = base, 2
+                    while sid in seen:
+                        sid, n = f"{base}-{n}", n + 1
+                    seen.add(sid)
+                    out[id(c)] = sid
+                walk(c, level + 1)
+    walk(doc, 2)
+    return out
+
+
+def link_text(text: str) -> str:
+    return " ".join(text.replace("[", "\\[").replace("]", "\\]").split())
 
 
 class Writer:
@@ -258,7 +278,6 @@ class Writer:
     def __init__(self, hub: Hub, page: Page):
         self.hub, self.page = hub, page
         self.dir = PurePosixPath(page.name).parent
-        self.ids: set[str] = set()
 
     # inline ---------------------------------------------------------------------------------------------------------
     def inline(self, node) -> str:
@@ -308,23 +327,35 @@ class Writer:
         if n["anchor"]:
             return self.section_link(page, n["anchor"], n.astext() if n["explicit"] else None)
         text = n.astext() if n["explicit"] else self.hub.pages[page].title
-        return f"[[{page}|{wiki_text(text)}]]"
+        return f"[{link_text(text)}]({self.rel(page)}.md)"
+
+    def rel(self, page: str) -> str:
+        """A note's path from this note's folder, as a Markdown link names it."""
+        return posixpath.relpath(page, self.dir.as_posix())
 
     def section_link(self, page: str, anchor: str, text: str | None) -> str:
+        msg = re.fullmatch(rf"{re.escape(self.hub.app)}-msg-(.+)", anchor)
+        if msg and f"{self.hub.app}.msg.{msg.group(1)}" in self.hub.messages:
+            # a message's section: the reference block gives its heading the message's help id
+            hid = f"{self.hub.app}.msg.{msg.group(1)}"
+            return f"[{link_text(text or self.hub.messages[hid])}]({self.rel(page)}.md#{hid})"
         heading = self.hub.anchors.get(page, {}).get(anchor)
         if heading is None:
             self.hub.warn(f"{self.page.name}: link to {page}#{anchor}: no such section; linked to the page")
-            return f"[[{page}|{wiki_text(text or self.hub.pages[page].title)}]]"
-        return f"[[{page}#{wiki_text(heading)}|{wiki_text(text or heading)}]]"
+            return f"[{link_text(text or self.hub.pages[page].title)}]({self.rel(page)}.md)"
+        words, sid = heading
+        if sid is None:   # an h1 (the page) or an h4: the reader gives it no id
+            return f"[{link_text(text or words)}]({self.rel(page)}.md)"
+        return f"[{link_text(text or words)}]({self.rel(page)}.md#{sid})"
 
     def image(self, node) -> str:
         if "only-dark" in node.get("classes", []):
-            self.hub.dark.append((self.page.name, node["uri"]))
+            self.hub.dark.append((self.page.name, node["uri"]))   # its -light twin's embed draws it
+            self.hub.picture(self.page.name, node["uri"])
             return ""
         hub_path = self.hub.picture(self.page.name, node["uri"])
-        rel = PurePosixPath(*([".."] * len(self.dir.parts)), hub_path) if self.dir.parts else PurePosixPath(hub_path)
         alt = " ".join(node.get("alt", "").split())
-        return f"![{esc(alt)}]({rel.as_posix()})"
+        return f"![{esc(alt)}]({self.rel(hub_path)})"
 
     # blocks ---------------------------------------------------------------------------------------------------------
     def blocks(self, node, level: int) -> list[str]:
@@ -342,9 +373,11 @@ class Writer:
         if isinstance(node, toc):
             self.hub.tocs.setdefault(self.page.name, []).append(node)
             return []
+        if isinstance(node, refblock):
+            return [f"```reference {node['kind']}\n```"]
         if isinstance(node, nodes.section):
             title = node.next_node(nodes.title)
-            anchor = self.heading(title.astext(), level)
+            anchor = self.hub.ids[self.page.name].get(id(node))
             for i in node.get("helpids", []):
                 if anchor is None:
                     self.hub.warn(f"{self.page.name}: help id {i} is on a heading the reader gives no id (h4 or "
@@ -355,7 +388,7 @@ class Writer:
             return [f"{'#' * min(level, 6)} {self.inlines(title)}", *self.blocks(node, level + 1)]
         if isinstance(node, nodes.paragraph):
             text = self.inlines(node).strip()
-            return [re.sub(r"^([#+=-]|\d+[.)])", r"\\\1", text)] if text else []
+            return [re.sub(r"^([#+=-]|\d+[.)])(?=\s|$)", r"\\\1", text)] if text else []
         if isinstance(node, nodes.bullet_list):
             return [self.listing(node, lambda i: "- ", level)]
         if isinstance(node, nodes.enumerated_list):
@@ -419,20 +452,6 @@ class Writer:
             return self.blocks(node, level)
         return [esc(node.astext())]
 
-    def heading(self, text: str, level: int) -> str | None:
-        """How front matter names a heading for `help: [id#heading]`: its words, as the design writes it, when the
-        reader finds it by them; else the id the reader gives it (`starting-julia-2`), which it finds the same way.
-        Malachite 0.4.0's reader ids only h2 and h3, a second heading of the same words gets `-2`, and a front matter
-        list splits at every comma, quoted or not."""
-        if level not in (2, 3):
-            return None
-        base = slug(text)
-        sid, n = base, 2
-        while sid in self.ids:
-            sid, n = f"{base}-{n}", n + 1
-        self.ids.add(sid)
-        return text if sid == base and "," not in text and "#" not in text else sid
-
     def item(self, marker: str, blocks: list[str]) -> str:
         pad = " " * len(marker)
         text = "\n\n".join(blocks)
@@ -466,36 +485,41 @@ class Writer:
         for i in doc.get("helpids", []):
             self.page.help.append(i)
         body = self.blocks(doc, 2)
-        return "\n\n".join([self.hub.banner, f"# {self.inlines(doc.next_node(nodes.title))}"
+        return "\n\n".join([f"# {self.inlines(doc.next_node(nodes.title))}"
                             if doc.next_node(nodes.title) else "", *body]).strip() + "\n"
 
 
 class Hub:
-    def __init__(self, docs: Path, app: str, title: str, version: str, platform_ref: dict):
+    def __init__(self, docs: Path, app: str, title: str):
         self.docs, self.app, self.title = docs, app, title
         self.pages: dict[str, Page] = {}
-        self.anchors: dict[str, dict[str, str]] = {}   # page → section id → its heading
+        self.anchors: dict[str, dict[str, tuple[str, str | None]]] = {}   # page → section id → (words, heading id)
+        self.ids: dict[str, dict[int, str]] = {}        # page → section node → its heading id in the reader
+        msgs = docs / "export" / "messages.json"        # the app's messages, by help id (their sections' ids)
+        self.messages: dict[str, str] = {e["id"]: e.get("title", e["id"]) for e in (
+            json.loads(msgs.read_text()).get("messages", []) if msgs.exists() else []) if e.get("id")}
         self.tocs: dict[str, list[toc]] = {}
         self.pictures: dict[str, Path] = {}             # hub path → source file
         self.dark: list[tuple[str, str]] = []
         self.warnings: list[str] = []
-        self.banner = ""   # a callout over every page (--unreleased)
         register()
         for f in sorted(docs.rglob("*.rst")):
             rel = f.relative_to(docs)
             if any(p in SKIP_DIRS or p.startswith(".") for p in rel.parts[:-1]):
                 continue
             name = rel.with_suffix("").as_posix()
-            doc = parse(f, docs, app, title, version, platform_ref)
+            doc = parse(f, docs, app)
             page = Page(name, doc, title=(doc.get("title") or name), orphan=":orphan:" in f.read_text()[:200])
             self.pages[name] = page
+            ids = self.ids[name] = heading_ids(doc)
             anchors = {}
             for n in [doc, *doc.findall(nodes.section)]:
                 t = n.next_node(nodes.title)
+                here = (t.astext() if t else page.title, ids.get(id(n)))
                 for i in n.get("ids", []):
-                    anchors[i] = t.astext() if t else page.title
+                    anchors[i] = here
                 for nm in n.get("names", []):
-                    anchors.setdefault(nodes.fully_normalize_name(nm), t.astext() if t else page.title)
+                    anchors.setdefault(nodes.fully_normalize_name(nm), here)
             self.anchors[name] = anchors
 
     def warn(self, msg: str):
@@ -547,7 +571,7 @@ class Hub:
             captions = [c for c, _ in spec["groups"]]
             single = len(captions) == 1
             title = captions[0] if single and captions[0] else folder.split("/")[-1].replace("-", " ").capitalize()
-            body = (self.banner + "\n\n" if self.banner else "") + f"# {esc(title)}\n\n" + "\n\n".join(
+            body = f"# {esc(title)}\n\n" + "\n\n".join(
                 (f"## {esc(c)}\n\n" if c and not single else "") + toctree(es) for c, es in spec["groups"])
             self.note(out, f"{folder}/index", title, [], body)
         for hub_path, src in self.pictures.items():
@@ -557,13 +581,14 @@ class Hub:
         conf = out / ".malachite"
         conf.mkdir()
         (conf / "hub.toml").write_text(f'name = {json.dumps(self.title)}\n')
-        reader = [f"title = {json.dumps(self.title)}"]
+        # what `paperboat hub config <hub> reader.title …` writes (start and other_pages are their defaults)
+        reader = ["# How Malachite reader shows this hub. Set from Settings › Hub › Reader or `paperboat hub config`.",
+                  f"title = {json.dumps(self.title)}"]
         if icon:
             shutil.copy2(icon, out / f"icon{icon.suffix}")
             reader.append(f'icon = "icon{icon.suffix}"')
-        reader += ['start = "index.md"', 'other_pages = "listed"']
         (conf / "reader.toml").write_text("\n".join(reader) + "\n")
-        return {"notes": len(self.pages) + len(folders) - 1, "pictures": len(self.pictures), "dark_left_out": len(self.dark)}
+        return {"notes": len(self.pages) + len(folders) - 1, "pictures": len(self.pictures), "pairs": len(self.dark)}
 
     def chapters(self) -> dict:
         """The root's toctrees as chapters: a page in a folder brings that folder's index note in, once, where the
@@ -595,12 +620,14 @@ class Hub:
 
     @staticmethod
     def note(out: Path, name: str, title: str, help_ids: list[str], body: str):
-        front = [f"title: {json.dumps(title, ensure_ascii=False)}"]
+        # the reader's title is the note's first heading: a `title` only where the page's title says otherwise
+        first = re.search(r"^# (.*)$", body, re.M)
+        front = [] if first and first.group(1) == esc(title) else [f"title: {json.dumps(title, ensure_ascii=False)}"]
         if help_ids:
             front.append("help: [" + ", ".join(json.dumps(h, ensure_ascii=False) for h in help_ids) + "]")
         path = out / f"{name}.md"
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("---\n" + "\n".join(front) + "\n---\n\n" + body.rstrip() + "\n")
+        path.write_text(("---\n" + "\n".join(front) + "\n---\n\n" if front else "") + body.rstrip() + "\n")
 
 
 def toctree(entries) -> str:
@@ -613,29 +640,16 @@ def main(argv=None) -> int:
     ap.add_argument("hub", type=Path, help="the hub folder to write (replaced)")
     ap.add_argument("--app", required=True, help="the docs' section: julix, malachite, …")
     ap.add_argument("--title", required=True, help="the reader's title (reader.toml), e.g. 'Julix docs'")
-    ap.add_argument("--project", help="the app's name, as the reference says it (default: the section, capitalised)")
     ap.add_argument("--icon", type=Path, help="a square picture for the reader's bar")
-    ap.add_argument("--version", default="next", help="the version :pb: links into other docs go to (default next)")
-    ap.add_argument("--platform-ref", type=json.loads, default=PLATFORM_REF,
-                    help="JSON: each kind's platform page (pbref's pb_platform_ref)")
-    ap.add_argument("--unreleased", metavar="URL",
-                    help="docs from a branch ahead of the release: each page opens with a callout saying so, linking "
-                         "the released docs at URL (the Sphinx build's Unreleased banner)")
-    ap.add_argument("--banner-title", default="Unreleased", help="that callout's title (default Unreleased)")
     a = ap.parse_args(argv)
     if a.hub.resolve() == a.docs.resolve() or a.docs.resolve() in a.hub.resolve().parents:
         ap.error("the hub goes outside the docs")
-    hub = Hub(a.docs, a.app, a.project or a.app.capitalize(), a.version, a.platform_ref)
-    hub.title = a.title
-    if a.unreleased:
-        name = hub.pages["index"].title if "index" in hub.pages else a.app.capitalize()
-        hub.banner = (f"> [!info] {esc(a.banner_title)}\n> These docs follow {esc(name)}'s main branch, ahead of its "
-                      f"next release. [The released {esc(name)}'s docs]({a.unreleased})")
+    hub = Hub(a.docs, a.app, a.title)
     stats = hub.write(a.hub, a.icon)
     for w in hub.warnings:
         print(f"warning: {w}", file=sys.stderr)
-    print(f"rst2hub: {stats['notes']} notes, {stats['pictures']} pictures ({stats['dark_left_out']} dark twins left "
-          f"out: the reader shows one file) → {a.hub}")
+    print(f"rst2hub: {stats['notes']} notes, {stats['pictures']} pictures ({stats['pairs']} light and dark pairs, "
+          f"one embed each) → {a.hub}")
     return 0
 
 

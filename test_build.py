@@ -1313,53 +1313,149 @@ class ReleaseGate(unittest.TestCase):
             for theme in ("light", "dark"):
                 self.assertTrue((build.PAGES / "download" / f"{shot}-{theme}.webp").exists())
 
-class ReaderPilot(unittest.TestCase):
-    """The reader pilot (reader-pilot/README.md): Julix's next docs as a Malachite hub, exported by Malachite 0.4.0
-    and committed as exported, at /docs/julix/reader/, and embedded at /julix/docs-reader/."""
-    PILOT = Path(__file__).parent / "reader-pilot/julix"
+# A stand-in for `malachite hub site` (build_hub): it writes a small export, records how it was called (with the
+# guides file it was given), and fails on a hub holding BROKEN, as --check does on an error.
+FAKE_MALACHITE = """#!/usr/bin/env python3
+import json, sys
+from pathlib import Path
+args = sys.argv[1:]
+assert args[:2] == ["hub", "site"], args
+hub, out = Path(args[2]), Path(args[3])
+opt = lambda k: args[args.index(k) + 1] if k in args else None
+out.mkdir(parents=True, exist_ok=True)
+(out / "reader/fonts").mkdir(parents=True, exist_ok=True)
+(out / "help").mkdir(exist_ok=True)
+title = (hub / "index.md").read_text().splitlines()[0].lstrip("# ")
+(out / "index.html").write_text(f'<html><body><h1>{title}</h1><a href="getting-started.html">Start</a> '
+                                f'<a href="getting-started.html#run-it">Run it</a></body></html>')
+(out / "getting-started.html").write_text('<html><body><h2 id="run-it">Run it</h2>'
+                                          '<a href="https://paperboatlab.org/docs/paperboat/0.6.0/concepts/hubs.html">hubs</a></body></html>')
+(out / "help/demo.panel.figure.html").write_text('<meta http-equiv="refresh" content="0; url=../getting-started.html#run-it">')
+(out / "reader/contents.json").write_text(json.dumps({"schema": "malachite-reader-contents/1", "version": opt("--version")}))
+(out / "reader/search.json").write_text(json.dumps({"schema": "malachite-reader-search/1", "pages": [
+    {"page": "index", "title": title, "headings": ["Run it"], "text": "Hello from the hub", "url": "index.html"}]}))
+(out / "args.json").write_text(json.dumps({"args": args, "guides": json.loads(Path(opt("--guides")).read_text())}))
+sys.exit(1 if (hub / "BROKEN").exists() else 0)
+"""
 
-    def test_the_pilot_pages_exist_and_the_embed_points_at_the_export(self) -> None:
-        export = self.PILOT / "export"
-        for f in ("index.html", "reader.js", "reader.css", "reader/contents.json", "reader/search.json",
-                  "reader/help.json", "getting-started.html", "guides/run-code.html", "reference/messages.html"):
-            self.assertTrue((export / f).exists(), f)
-        contents = json.loads((export / "reader/contents.json").read_text())
-        self.assertEqual(contents["title"], "Julix docs")
-        pages = list(export.rglob("*.html"))
-        self.assertGreaterEqual(len(pages), 34)
-        for page in pages:   # every page says what it is
-            self.assertIn("Pilot · unreleased docs (Julix next)", page.read_text(), page)
-        embed = (self.PILOT / "docs-reader.html").read_text()
-        self.assertIn('<script type="module" src="/docs/julix/reader/reader.js"></script>', embed)
-        self.assertIn('<malachite-reader src="/docs/julix/reader/"></malachite-reader>', embed)
-        self.assertIn("Pilot · unreleased docs (Julix next)", embed)
-        self.assertIn('<meta name="robots" content="noindex">', embed)
+
+@SPHINX
+class HubDocs(unittest.TestCase):
+    """An app whose docs/ is a Malachite hub (it has .malachite/): each such version exported by `malachite hub site`
+    at /docs/<app>/<version>/, its released Sphinx versions built as before."""
+
+    def build(self, work: Path, out: Path, malachite: Path, *extra: str) -> None:
+        old_argv, old_env = sys.argv, dict(__import__("os").environ)
+        try:
+            for fetch in (["--fetch"], []):
+                sys.argv = ["build.py", "--work", str(work), "--out", str(out), "--engine", "unused",
+                            "--malachite", str(malachite), *fetch, *extra]
+                self.assertEqual(build.main(), 0)
+        finally:
+            sys.argv = old_argv
+            __import__("os").environ.clear(); __import__("os").environ.update(old_env)
+
+    def test_next_from_the_hub_releases_from_sphinx(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_str:
+            tmp = Path(tmp_str)
+            work, out, remote = tmp / "work", tmp / "out", tmp / "remotes/demo"
+            malachite = tmp / "malachite"
+            malachite.write_text(FAKE_MALACHITE)
+            malachite.chmod(0o755)
+            # v0.4.0 on the Sphinx design; then main's docs become a hub
+            init_repo(remote, {f"docs/{k}": v for k, v in design_docs("demo").items()}, branch="main")
+            git(remote, "tag", "v0.4.0")
+            git(remote, "rm", "-q", "-r", "docs")
+            init_repo(remote, {"docs/.malachite/hub.toml": 'name = "Demo docs"\n', "docs/index.md": "# Demo hub\n",
+                               **{f"docs/{k}": v for k, v in export("demo").items()}}, branch="main")
+            init_repo(work / "simplicial", {"toolkits.toml": ""}, branch="dev")
+            init_repo(work / "platform", {"apps.toml": f'[[apps]]\nname = "demo"\nlabel = "Demo"\nrepo = "{remote}"\n',
+                                          "docs/index.rst": "Paperboat\n=========\n\nThe platform.\n"}, branch="main")
+            self.build(work, out, malachite)
+            org = build.SITE_ORG_URL
+
+            # next: the hub's export, told its version, the guides, the site's versions and its merged search
+            called = json.loads((out / "docs/demo/next/args.json").read_text())
+            args = called["args"]
+            self.assertTrue(args[2].endswith("/docs"), args)
+            self.assertEqual(args[3], str(out / "docs/demo/next"))
+            for flag in (["--check"], ["--version", "next"], ["--unreleased"], ["--site", f"{org}versions.json"],
+                         ["--search", f"{org}_hub/search.json"]):
+                self.assertIn(" ".join(flag), " ".join(args))
+            self.assertEqual(called["guides"]["demo"], f"{org}docs/demo/next/")
+            self.assertEqual(called["guides"]["paperboat"], f"{org}paperboat/")   # the platform's docs, not on the design
+            self.assertTrue((out / "docs/demo/next/help/demo.panel.figure.html").exists())   # F1's address, the export's
+            # the release stays Sphinx, and /docs/demo/ leads to it; its picker offers next
+            self.assertTrue((out / "docs/demo/0.4.0/help.json").exists())
+            self.assertIn(f"url={org}docs/demo/0.4.0/getting-started.html", (out / "docs/demo/index.html").read_text())
+            self.assertIn(f'href="{org}docs/demo/next/"', (out / "docs/demo/0.4.0/getting-started.html").read_text())
+            # a hub version has no /apps/demo/<version>/ build
+            self.assertFalse((out / "apps/demo/dev").exists())
+            entry = next(s for s in json.loads((out / "sites.json").read_text()) if s["site"] == "apps/demo")
+            self.assertEqual([(d["version"], d["status"], d.get("hub", False)) for d in entry["docs"]],
+                             [("next", "ok", True), ("0.4.0", "ok", False)])
+            # versions.json: the reader's guides and versions beside the site's own keys
+            versions = json.loads((out / "versions.json").read_text())
+            self.assertEqual(versions["schema"], "malachite-reader-versions/1")
+            self.assertIn("sites", versions)
+            demo = next(g for g in versions["guides"] if g["id"] == "demo")
+            self.assertEqual(demo["name"], "Demo")
+            self.assertEqual(demo["versions"], [{"id": "next", "unreleased": True, "url": f"{org}docs/demo/next/"},
+                                                {"id": "0.4.0", "url": f"{org}docs/demo/0.4.0/", "note": "older site"}])
+            # _hub/search.json: the top bar's items, and the reader's merged search with each page's guide and version
+            search = json.loads((out / "_hub/search.json").read_text())
+            self.assertEqual(search["schema"], "malachite-reader-search/1")
+            hub_page = next(p for p in search["pages"] if p["guide"] == "demo" and p["version"] == "next")
+            self.assertEqual(hub_page["url"], f"{org}docs/demo/next/index.html")
+            self.assertTrue(any(p["guide"] == "demo" and p["version"] == "0.4.0" and p["title"] == "Interface"
+                                and "Figure" in p["headings"] for p in search["pages"]))
+            self.assertTrue(any(i["site"] == "Demo · next" and i["title"] == "Demo hub" for i in search["items"]))
+            # its links into another guide warn as :pb: links do; its own resolve
+            broken = build.check_links(out, org)
+            self.assertEqual([b for b in broken if b[0].startswith("docs/demo/next/") and not b[2].endswith(build.HUB_XREF_NOTE)], [])
+            self.assertEqual(build.links_report(out, org), 0)
+
+            # a hub the check fails: the version fails, and the last good build stays
+            prev = tmp / "previous"
+            import shutil
+            shutil.copytree(out, prev)
+            (remote / "docs/BROKEN").write_text("")
+            git(remote, "add", ".")
+            git(remote, "commit", "-q", "-m", "broken")
+            shutil.rmtree(work / "demo")   # a fresh clone: its main is the remote's
+            self.build(work, out, malachite, "--previous", str(prev))
+            entry = next(s for s in json.loads((out / "sites.json").read_text()) if s["site"] == "apps/demo")
+            self.assertEqual(entry["docs"][0]["status"], "stale")
+            self.assertTrue((out / "docs/demo/next/index.html").exists())
+
+    def test_the_malachite_release_or_one_given(self) -> None:
+        self.assertRegex(build.MALACHITE, r"^v\d+\.\d+\.\d+$")
         with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp)
-            self.assertEqual(build.reader_pilot(out, {"demo"}), [])   # a site without Julix has no pilot
-            self.assertEqual(build.reader_pilot(out, {"julix"}), ["docs/julix/reader/", "julix/docs-reader/"])
-            self.assertTrue((out / "docs/julix/reader/index.html").exists())
-            self.assertEqual((out / "julix/docs-reader/index.html").read_text(), embed)
-            # its own links resolve; a link into another section's docs only warns, as a :pb: link does
-            broken = build.check_links(out, "https://paperboatlab.org/")
-            self.assertEqual([b for b in broken if b[0].startswith("docs/julix/reader/")
-                              and not b[1].startswith("https://paperboatlab.org/")], [])
-            self.assertTrue(all(b[2].endswith(build.PILOT_NOTE) for b in broken if "/docs/paperboat/" in b[1]))
-        # for review: nothing in the site's navigation links to it
-        here = Path(__file__).parent
-        for f in ("landing.html", "hub.html", "pages/app.html", "pages/download.html", "pages/julix.toml"):
-            self.assertNotIn("docs-reader", (here / f).read_text(), f)
-            self.assertNotIn("julix/reader", (here / f).read_text(), f)
+            work = Path(tmp)
+            self.assertIsNone(build.malachite_bin(work))   # not fetched
+            exe = work / "malachite-release" / build.MALACHITE / f"malachite-{build.MALACHITE[1:]}/bin/malachite"
+            exe.parent.mkdir(parents=True)
+            exe.write_text("")
+            self.assertEqual(build.malachite_bin(work), exe)
+            self.assertEqual(build.malachite_bin(work, work / "checkout"), (work / "checkout/bin/malachite").resolve())
+            self.assertEqual(build.malachite_bin(work, exe), exe.resolve())
+
+
+class Rst2Hub(unittest.TestCase):
+    """docs/site/rst2hub.py: an app's Sphinx docs moved once into a Malachite hub (the app's docs/ from then on)."""
 
     @SPHINX
     def test_rst2hub_writes_the_docs_as_a_hub(self) -> None:
         extra = {
             "concepts/maths.rst": "Maths\n=====\n\nThe gain :math:`K^2`, as :pb:`hubs <paperboat/concepts/hubs>` say,"
-                                  " and :pb:`back <demo/reference/interface#demo-panel-figure>`.\n\n.. math::\n\n"
+                                  " and :pb:`back <demo/reference/interface#demo-panel-figure>`, or"
+                                  " :pb:`the message <demo/reference/messages#demo-msg-save-failed>`.\n\n.. math::\n\n"
                                   "   y = K x\n\n.. warning:: Mind the gap.\n\n.. figure:: ../_static/shots/demo-x-light.webp\n"
                                   "   :class: only-light\n   :alt: A light one.\n\n.. figure:: ../_static/shots/demo-x-dark.webp\n"
-                                  "   :class: only-dark\n   :alt: A dark one.\n\n.. list-table::\n   :header-rows: 1\n\n"
-                                  "   * - A\n     - B\n   * - ``a|b``\n     - two\n\n       paragraphs\n",
+                                  "   :class: only-dark\n   :alt: A dark one.\n\n.. code-block:: julia\n\n   x = 1\n\n"
+                                  ".. list-table::\n   :header-rows: 1\n\n"
+                                  "   * - A\n     - B\n   * - ``a|b``\n     - two\n\n       paragraphs\n\n"
+                                  "- 0.1.7: not a list item\n",
             "_static/shots/demo-x-light.webp": "light", "_static/shots/demo-x-dark.webp": "dark",
         }
         files = design_docs()
@@ -1370,33 +1466,37 @@ class ReaderPilot(unittest.TestCase):
                 (src / rel).parent.mkdir(parents=True, exist_ok=True)
                 (src / rel).write_text(text)
             res = subprocess.run([sys.executable, str(build.DOCS / "site/rst2hub.py"), str(src), str(hub), "--app", "demo",
-                                  "--title", "Demo docs", "--unreleased", "https://example.org/released/"],
-                                 capture_output=True, text=True)
+                                  "--title", "Demo docs"], capture_output=True, text=True)
             self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertEqual(res.stderr, "")
             read = lambda p: (hub / p).read_text()
             # the root's toctree: a folder's pages bring in its index note, which lists them in order
             self.assertIn("```toctree\n[[getting-started]]\n[[reference/index]]\n[[concepts/index]]\n```", read("index.md"))
             self.assertIn("[[reference/interface]]\n[[reference/shortcuts]]", read("reference/index.md"))
             self.assertIn('title = "Demo docs"', read(".malachite/reader.toml"))
-            # help ids in front matter: a section by its heading, a repeated heading by the reader's id for it
-            self.assertIn('help: ["demo.panel.figure#Figure"]', read("reference/interface.md"))
-            messages = read("reference/messages.md")
-            self.assertIn("#starting-2", messages)
-            self.assertIn("**What to do:** Save again.", messages)
-            self.assertIn("| `F5` | **Kernel › Run the script** |", read("reference/shortcuts.md"))
-            self.assertIn("Press `F5`. See [[reference/interface|Interface]].", read("getting-started.md"))
+            # help ids in front matter, a section by its heading's id; the reference as blocks the reader draws
+            self.assertTrue(read("reference/interface.md").startswith('---\nhelp: ["demo.panel.figure#figure"]\n---\n\n# Interface\n'))
+            self.assertIn("```reference messages\n```", read("reference/messages.md"))
+            self.assertIn("```reference keys\n```", read("reference/shortcuts.md"))
+            # a link to a page is a Markdown link to its note, from this note's folder
+            self.assertIn("Press `F5`. See [Interface](reference/interface.md).", read("getting-started.md"))
             maths = read("concepts/maths.md")
-            self.assertTrue(maths.startswith('---\ntitle: "Maths"\n---\n\n> [!info] Unreleased\n'), maths)
+            self.assertTrue(maths.startswith("# Maths\n"), maths)   # the title is its heading: no front matter
             self.assertIn("$K^2$", maths)
             self.assertIn("$$\ny = K x\n$$", maths)
-            self.assertIn("[hubs](https://paperboatlab.org/docs/paperboat/next/concepts/hubs.html)", maths)
-            self.assertIn("[[reference/interface#Figure|back]]", maths)
+            # into another guide: pb:; into this one: the note, at the heading's id (a message's: its help id)
+            self.assertIn("[hubs](pb:paperboat/concepts/hubs)", maths)
+            self.assertIn("[back](../reference/interface.md#figure)", maths)
+            self.assertIn("[the message](../reference/messages.md#demo.msg.save-failed)", maths)
             self.assertIn("> [!warning]\n> Mind the gap.", maths)
+            self.assertIn("```julia\nx = 1\n```", maths)
+            # a pair is one embed of the -light picture; both go into shots/
             self.assertIn("![A light one.](../shots/demo-x-light.webp)", maths)
             self.assertNotIn("dark", maths)
-            self.assertIn("| `a\\|b` | two · paragraphs |", maths)
             self.assertTrue((hub / "shots/demo-x-light.webp").exists())
-            self.assertFalse((hub / "shots/demo-x-dark.webp").exists())
+            self.assertTrue((hub / "shots/demo-x-dark.webp").exists())
+            self.assertIn("| `a\\|b` | two · paragraphs |", maths)
+            self.assertIn("- 0.1.7: not a list item", maths)
 
 
 class BlockColours(unittest.TestCase):
