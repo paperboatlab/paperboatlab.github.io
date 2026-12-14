@@ -937,6 +937,48 @@ def build_guide(s: dict, out: Path, org_url: str, previous: Path | None, malachi
     return failed
 
 
+NOT_FOUND = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found</title>
+<script>
+/* An address the site no longer has, from an installed app or an old link: the newest docs of its guide (GUIDES:
+   each guide's default version, then every version published), the same help id or page when that has it (asked with
+   HEAD), else the guide's start. /docs/<guide>/<version>/… of a version not published, /docs/launcher/<version>/…,
+   /apps/<app>/…, /paperboat/…; anything else (a missing page of a published version) stays this page. build.py's
+   not_found_page writes it. */
+const GUIDES = {guides};
+const p = location.pathname, m = p.match(/^\\/(?:docs\\/([a-z][a-z0-9-]*)\\/([^/]+)|apps\\/([a-z][a-z0-9-]*)(?:\\/(v[0-9][^/]*|dev))?|(paperboat)(?:\\/(v[0-9][^/]*|dev))?)(\\/.*)?$/);
+const g = m && (m[1] || m[3] || m[5]), launcher = g === "launcher", own = launcher ? "paperboat" : g;
+if (m && own in GUIDES && !(m[1] && GUIDES[own].includes(m[2]))) {
+  const at = launcher ? "launcher" : g, rest = (m[7] || "/").slice(1);
+  const start = "/docs/" + own + "/", same = "/docs/" + at + "/" + GUIDES[own][0] + "/" + rest;
+  const go = (to) => location.replace(to + location.hash);
+  if (!rest || rest.endsWith("/")) go(start);
+  else fetch(same, { method: "HEAD" }).then((r) => go(r.ok ? same : start), () => go(start));
+}
+</script>
+</head>
+<body>
+<p>This page isn't on the site. <a href="/docs/">All docs</a> · <a href="/">paperboatlab.org</a></p>
+</body>
+</html>
+"""
+
+
+def not_found_page(all_sites: list[dict]) -> str:
+    """/404.html, which GitHub Pages serves for an address the site hasn't: the addresses of the docs from before the
+    guides were hubs, which installed apps still open (F1 and Learn more at /docs/<app>/<version>/help/<id>.html, Help
+    at /docs/<app>/<version>/ or /apps/<app>/, the Launcher's at /docs/launcher/<version>/help/<id>.html and
+    /paperboat/), lead to the newest docs of that guide: the same help id or page when it has it, else its start.
+    Routing only: nothing of a guide's own pages is changed."""
+    guides = {guide_key(s): [s["version"]] + [d["version"] for d in s["docs"] if d["status"] != "failed" and d["version"] != s["version"]]
+              for s in all_sites if s["kind"] in ("app", "platform") and s.get("version")}
+    return NOT_FOUND.replace("{guides}", json.dumps(guides, sort_keys=True))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--work", type=Path)
@@ -1174,6 +1216,7 @@ def main() -> int:
     platform = next((s for s in all_sites if s["kind"] == "platform" and s.get("version")), None)
     docs = f"/docs/paperboat/{platform['version']}/" if platform else "/docs/paperboat/next/"
     (args.out / "download/index.html").write_text(download_page(release, docs))
+    (args.out / "404.html").write_text(not_found_page(all_sites))   # old addresses: to the newest docs (not_found_page)
     (args.out / ".nojekyll").touch()  # the toolkits' Sphinx _static and _images folders
     print(f"{len(all_sites)} sites, {failed} failed")
     return 0

@@ -221,6 +221,7 @@ class BuildVersioningTests(unittest.TestCase):
             start = f"url={build.SITE_ORG_URL}docs/julix/0.2.0/getting-started.html"
             self.assertIn(start, (out / "docs/julix/index.html").read_text())   # the newest release's Getting started
             self.assertIn(start, (out / "apps/julix/index.html").read_text())   # its old address leads there too
+            self.assertIn('const GUIDES = {"julix": ["0.2.0", "next"]};', (out / "404.html").read_text())   # older ones: there
             julix = next(s for s in sites_json if s["site"] == "apps/julix")
             self.assertEqual((julix["kind"], julix["version"], julix["status"]), ("app", "0.2.0", "ok"))
             self.assertNotIn("versions", julix)
@@ -945,6 +946,51 @@ class HubDocs(unittest.TestCase):
             self.assertEqual(build.malachite_bin(work), exe)
             self.assertEqual(build.malachite_bin(work, work / "checkout"), (work / "checkout/bin/malachite").resolve())
             self.assertEqual(build.malachite_bin(work, exe), exe.resolve())
+
+
+class NotFound(unittest.TestCase):
+    """/404.html (not_found_page): the addresses installed apps open from before the guides were hubs lead to the newest
+    docs of that guide, the same help id or page when it has it, else the guide's start."""
+
+    SITES = [{"site": "apps/julix", "kind": "app", "version": "0.5.2",
+              "docs": [{"version": "next", "status": "ok"}, {"version": "0.5.2", "status": "ok"}, {"version": "0.5.1", "status": "failed"}]},
+             {"site": "paperboat", "kind": "platform", "version": "next", "docs": [{"version": "next", "status": "ok"}]},
+             {"site": "toolkits/base", "kind": "toolkit", "version": "v0.6.0"}]
+
+    def test_the_guides_and_their_versions(self) -> None:
+        page = build.not_found_page(self.SITES)
+        self.assertIn('const GUIDES = {"julix": ["0.5.2", "next"], "paperboat": ["next"]};', page)
+        self.assertIn('<a href="/docs/">All docs</a>', page)
+
+    @unittest.skipUnless(__import__("shutil").which("node"), "needs node")
+    def test_where_each_address_leads(self) -> None:
+        script = build.not_found_page(self.SITES).split("<script>")[1].split("</script>")[0]
+        have = ["/docs/julix/0.5.2/help/julix.panel.figure.html", "/docs/launcher/next/help/launcher.page.apps.html",
+                "/docs/julix/0.5.2/getting-started.html"]
+        cases = {
+            "/docs/julix/0.4.0/help/julix.panel.figure.html": "/docs/julix/0.5.2/help/julix.panel.figure.html",   # F1 of 0.4.0
+            "/docs/julix/0.4.0/help/julix.panel.gone.html": "/docs/julix/",   # an id the newest docs haven't
+            "/docs/julix/0.4.0/": "/docs/julix/",   # Help › Docs of 0.4.0
+            "/docs/julix/0.5.1/": "/docs/julix/",   # a version that failed to build
+            "/docs/julix/next/nope.html": "",   # a missing page of a published version stays missing
+            "/apps/julix/": "/docs/julix/",
+            "/apps/julix/v0.4.0/getting-started.html": "/docs/julix/0.5.2/getting-started.html",
+            "/paperboat/": "/docs/paperboat/",   # every Launcher's Help without its version's docs
+            "/paperboat/v0.8.0/user/install.html": "/docs/paperboat/",
+            "/docs/launcher/0.8.0/help/launcher.page.apps.html": "/docs/launcher/next/help/launcher.page.apps.html",
+            "/docs/paperboat/0.8.0/help/paperboat.msg.gone.html": "/docs/paperboat/",
+            "/toolkits/nope/": "",
+        }
+        harness = (f"const have = new Set({json.dumps(have)}); const out = {{}};\n"
+                   f"for (const path of {json.dumps(list(cases))}) {{\n"
+                   "  let went = '';\n"
+                   "  const location = { pathname: path, hash: '', replace: (to) => { went = to; } };\n"
+                   "  const fetch = async (u) => ({ ok: have.has(u) });\n"
+                   f"  await new Function('location', 'fetch', {json.dumps(script)} + ';return new Promise((r) => setTimeout(r, 0));')(location, fetch);\n"
+                   "  out[path] = went;\n}\nconsole.log(JSON.stringify(out));\n")
+        res = subprocess.run(["node", "--input-type=module", "-e", harness], capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(json.loads(res.stdout), cases)
 
 
 class BlockColours(unittest.TestCase):
