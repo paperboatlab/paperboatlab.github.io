@@ -46,9 +46,9 @@ SITE_ORG_URL = "https://paperboatlab.org/"
 SEMVER_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$")
 LOCAL: Path | None = None   # --local: use the checkouts here, their HEAD as dev, instead of clones
 DEV_ONLY = False            # --dev-only: skip the release branch and tags
-# The Malachite release that exports the docs hubs, as the apps' CI pins it (Malachite's hub-site action at the same
-# tag): a bump is this line. --fetch downloads its tarball into WORK/malachite-release/; --malachite takes another.
-MALACHITE = "v0.7.0"
+# The Malachite release that exports the docs hubs: a bump is this line. The apps' CI pins its own (Malachite's hub-site
+# action). --fetch downloads its tarball into WORK/malachite-release/; --malachite takes another.
+MALACHITE = "v0.8.1"
 MALACHITE_URL = "https://github.com/paperboatlab/malachite/releases/download/{tag}/malachite-{version}.tar.gz"
 
 
