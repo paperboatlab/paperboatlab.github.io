@@ -46,8 +46,8 @@ malachite hub site <repo>/docs _site/docs/julix/next --check --version next --un
   --guides <guides file> --site https://paperboatlab.org/versions.json --search https://paperboatlab.org/_hub/search.json
 ```
 
-- **The Malachite** is the release `build.py`'s `MALACHITE` names (`v0.7.0`), the one the apps' CI pins in
-  Malachite's `hub-site` action: a bump is that line. `build.py --fetch` downloads its tarball into
+- **The Malachite** is the release `build.py`'s `MALACHITE` names (`v0.8.1`): a bump is that line. The apps' CI pins its
+  own in Malachite's `hub-site` action (`v0.7.0` until each app bumps it). `build.py --fetch` downloads the tarball into
   `work/malachite-release/<tag>/`; `--malachite <folder or bin>` takes another (a built checkout). It needs Node 22.18 or newer
   (the pages workflow sets up Node 22).
 - **The guides file** (`--guides`) gives each guide of the platform's `apps.toml`, and the platform's, its base URL for
