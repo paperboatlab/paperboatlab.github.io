@@ -1,7 +1,6 @@
 /* The rebrand on the docs sites: Shibuya's variables mapped onto the tokens (tokens.css, generated
    from paperboat-ui), and the landing's top bar and footer (agent-docs/rebrand/apps/site). Loaded after
-   the theme. The accent is the site's own (data-app on <html>, set in _templates/partials/extra-head.html);
-   the platform, the toolkits and the hub stay slate. Use roles, never hex. */
+   the theme. The toolkits' docs stay on the umbrella's slate. Use roles, never hex. */
 
 html.light, html.dark {
   --sy-c-background: var(--surface-ground);
@@ -132,12 +131,6 @@ code, pre, kbd, samp { font-family: var(--font-mono); }
   .pb-docs-nav a { padding: 12px 8px; font-size: 17px; }
 }
 
-/* ── Unreleased: an app's main (/docs/<app>/next/), said on every page ── */
-.announcement.pb-unreleased { padding: 0; color: var(--text); background: color-mix(in srgb, var(--accent) 18%, var(--surface-panel)); border-bottom: 1px solid var(--line); }
-.pb-unreleased p { margin: 0; padding: 7px 24px; font: var(--size-sm)/1.45 var(--font-sans); color: var(--text); }
-.pb-unreleased a { color: var(--text); text-underline-offset: 3px; }
-.pb-unreleased .announcement-close { display: none; }
-
 /* ── One search over the site: the results under the top bar's box ── */
 .pb-search { position: relative; }
 .pb-search-results {
@@ -151,19 +144,3 @@ code, pre, kbd, samp { font-family: var(--font-mono); }
 .pb-search-results span { font: var(--size-2xs)/1.3 var(--font-sans); color: var(--text-muted); }
 .pb-search-results small { font: var(--size-sm)/1.4 var(--font-sans); color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 @media (max-width: 767px) { .pb-search-results { left: 0; right: auto; width: 100%; } }
-
-/* ── The generated reference (pbref): tables of keys, commands, settings; one section per message ── */
-.yue table.pb-ref { width: 100%; }
-.yue table.pb-ref td p { margin: 0 0 0.35em; }
-.yue table.pb-ref td p:last-child { margin-bottom: 0; }
-.yue table.pb-ref-keys td:first-child, .yue table.pb-ref-commands td:nth-child(2) { white-space: nowrap; }
-.yue p.pb-shared { color: var(--text-muted); }
-.yue p.pb-msg-line { color: var(--text-muted); margin-top: -0.25em; }
-.yue p.pb-msg-line em { color: var(--text); }
-
-/* ── Screenshots in light and dark (pbcheck: :class: only-light and only-dark): the mode's one only. Shibuya marks the
-   mode on <html> (.light / .dark, auto resolved from prefers-color-scheme); without its script, the system's. Its own
-   light-only / dark-only keep working. ── */
-html.light .only-dark, html.dark .only-light { display: none !important; }
-@media (prefers-color-scheme: light) { html:not(.light):not(.dark) .only-dark { display: none !important; } }
-@media (prefers-color-scheme: dark) { html:not(.light):not(.dark) .only-light { display: none !important; } }

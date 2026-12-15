@@ -20,7 +20,7 @@ while (($#)); do
   shift
 done
 
-python=python3
+python=python3   # Sphinx and Shibuya build the toolkits' docs
 if ! $python -c 'import sphinx, shibuya' 2>/dev/null; then
   [ -x .venv/bin/python ] || python3 -m venv .venv
   python=.venv/bin/python

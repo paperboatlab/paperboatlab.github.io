@@ -10,7 +10,6 @@ screenshot = ""   # none: the showcased features show the app
 note = "v0.5 runs on Linux x86_64."
 tags = ["Modelica", "OpenModelica"]
 runs = "OpenModelica's omc runs as Paperboat's omc runtime, in a container: nothing to install on the host but Paperboat and the app."
-getting_started = "getting_started.html"
 about = ["You build a physical model from parts, as you would draw its schematic, and simulate it. Modelica connects parts by equations, so you wire a motor to a load without choosing which way each signal flows; OpenModelica's compiler, omc, works out the rest."]
 status = "Where it stands: v0.5.1 (v0.5.0 was tagged, never published), from the first stable line (v0.1.0), Linux x86_64 only, rebuilt on the new platform from Squero Studio OM."
 
