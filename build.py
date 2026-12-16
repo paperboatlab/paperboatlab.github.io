@@ -7,7 +7,7 @@
 site.sh runs both, with the catalog tool built in between, and serves the result: the pipeline runs it too.
 
 WORK holds a Simplicial checkout (WORK/simplicial: the engine and its built-in toolkits); every other
-repository is cloned next to it from the platform's manifests (toolkits.toml, apps.toml), so this
+repository is cloned next to it (the toolkits from paperboat-index, the apps from paperboat's apps.toml), so this
 repository keeps no list of its own. Versions for every repository are tracked directly from git refs
 (`v*` release tags, and `dev`; a `release` branch stands in for the newest tag it contains, so a docs fix made
 after a release reaches that release's pages).
@@ -169,6 +169,36 @@ def checkout(work: Path, name: str, url: str, fetch: bool = False) -> Path:
     return path
 
 
+def registry_ref(repo: Path, path: str) -> str | None:
+    """The ref a registry is read at: origin's default branch (a local checkout's HEAD), where `path` is."""
+    refs = ("HEAD",) if repo.parent == LOCAL else ("refs/remotes/origin/HEAD", "HEAD")
+    return next((ref for ref in refs if git_ok(repo, "cat-file", "-e", f"{ref}:{path}")), None)
+
+
+def index_toolkits(index: Path) -> dict[str, dict]:
+    """The optional toolkits, from paperboat's package index: each package with a toolkit add-on, as its newest version
+    says it (base is no package: Simplicial's own engine/toolkit/src, built in)."""
+    ref = registry_ref(index, "packages")
+    if not ref:
+        return {}
+    newest: dict[str, tuple] = {}
+    for f in git(index, "ls-tree", "-r", "--name-only", ref, "packages").splitlines():
+        parts = f.split("/")  # packages/<name>/<version>.toml, or packages/<name>/<version>/paperboat-package.toml
+        if not (len(parts) == 3 and f.endswith(".toml") or len(parts) == 4 and parts[3] == "paperboat-package.toml"):
+            continue
+        entry = tomllib.loads(git(index, "show", f"{ref}:{f}"))
+        package, key = entry["package"], parse_semver("v" + entry["package"]["version"])
+        source = next((a["source"] for a in entry.get("addon", []) if a.get("kind") == "toolkit"), None)
+        if source is None or key is None or (package["name"] in newest and key <= newest[package["name"]][0]):
+            continue
+        newest[package["name"]] = key, {
+            "repo": package.get("repo") or source["git"],
+            "description": package.get("description", ""),
+            "needs": list(entry.get("dependencies", {})),
+        }
+    return {name: newest[name][1] for name in sorted(newest)}
+
+
 def resolve_branch_ref(repo: Path, branch: str) -> str | None:
     for ref in (f"refs/heads/{branch}", f"refs/remotes/origin/{branch}"):
         if git_ok(repo, "rev-parse", "--verify", "--quiet", ref):
@@ -279,7 +309,7 @@ def sites(
     include_prereleases: bool = False,
     max_tags: int = 0,
 ) -> list[dict]:
-    """Every site and its git-tracked versions, from the platform's toolkits.toml and apps.toml."""
+    """Every site and its git-tracked versions, from paperboat's package index (toolkits) and apps.toml."""
     pb_repo = checkout(work, "simplicial", ORG + "simplicial", fetch=fetch)
 
     pb_versions = discover_versions(pb_repo, include_prereleases=include_prereleases, max_tags=max_tags)
@@ -295,19 +325,16 @@ def sites(
             if docs.parent.name not in builtin_names:
                 builtin_names.append(docs.parent.name)
 
-    # The platform's registries (paperboatlab/paperboat): its apps, and the toolkits (the only toolkit registry).
+    # The apps from the platform's registry (paperboatlab/paperboat), the toolkits from its package index.
     # ponytail: read at origin/HEAD only, not per platform version; version it when the platform tags releases.
     platform = checkout(work, "platform", ORG + "paperboat", fetch=fetch)
 
     def registry(name: str, key: str) -> list[dict]:
-        for ref in ("HEAD",) if platform.parent == LOCAL else ("refs/remotes/origin/HEAD", "HEAD"):
-            if git_ok(platform, "cat-file", "-e", f"{ref}:{name}"):
-                return tomllib.loads(git(platform, "show", f"{ref}:{name}")).get(key, [])
-        return []
+        ref = registry_ref(platform, name)
+        return tomllib.loads(git(platform, "show", f"{ref}:{name}")).get(key, []) if ref else []
 
     app_defs = {a["name"]: {**a, "kind": "app"} for a in registry("apps.toml", "apps")}
-    # base is Simplicial's own engine/toolkit/src, built in above
-    toolkit_defs = {t["name"]: t for t in registry("toolkits.toml", "toolkits") if t.get("kind") == "optional"}
+    toolkit_defs = index_toolkits(checkout(work, "paperboat-index", ORG + "paperboat-index", fetch=fetch))
 
     out: list[dict] = []
 

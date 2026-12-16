@@ -109,22 +109,29 @@ class BuildVersioningTests(unittest.TestCase):
             finally:
                 build.LOCAL, build.DEV_ONLY = None, False
 
-    def test_optional_toolkits_come_from_the_platform_registry(self) -> None:
-        # simplicial#132: one registry, the platform's; Simplicial's own toolkits.toml is not read
+    def test_optional_toolkits_come_from_the_package_index(self) -> None:
+        # simplicial#132: one registry, the package index's; a toolkits.toml, Simplicial's or paperboat's, is not read
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
             meshop = tmp / "remotes/meshop"
             init_repo(meshop, {"engine/toolkit/meshop/docs/index.rst": "Meshop\n======\n"}, branch="dev")
             work = tmp / "work"
             init_repo(work / "simplicial", {"toolkits.toml": '[[toolkits]]\nname = "stale"\nrepo = "nowhere"\n'}, branch="dev")
-            init_repo(work / "platform", {"toolkits.toml": (
-                '[[toolkits]]\nname = "base"\nkind = "base"\nrepo = "x"\n'
-                f'[[toolkits]]\nname = "meshop"\nkind = "optional"\nrepo = "{meshop}"\ndescription = "Meshes"\nneeds = ["optimization"]\n')},
-                branch="main")
+            init_repo(work / "platform", {"toolkits.toml": '[[toolkits]]\nname = "stale"\nkind = "optional"\nrepo = "nowhere"\n'},
+                      branch="main")
+            entry = lambda name, version, kind, repo, more="": (
+                f'[package]\nname = "{name}"\nversion = "{version}"\ndescription = "{name} {version}"\nrepo = "{repo}"\n{more}'
+                f'[[addon]]\nkind = "{kind}"\nname = "{name}"\nsource = {{ git = "{repo}" }}\n')
+            init_repo(work / "paperboat-index", {   # the newest version's, wherever its entry sits; no other add-on kind
+                "packages/meshop/0.9.0.toml": entry("meshop", "0.9.0", "toolkit", "nowhere"),
+                "packages/meshop/0.10.0/paperboat-package.toml": entry(
+                    "meshop", "0.10.0", "toolkit", meshop, '[dependencies]\noptimization = "*"\n'),
+                "packages/plot/1.0.0.toml": entry("plot", "1.0.0", "julia-package", "nowhere"),
+            }, branch="main")
             toolkits = {s["site"]: s for s in build.sites(work) if s["kind"] == "toolkit"}
             self.assertEqual(list(toolkits), ["toolkits/meshop"])
             self.assertEqual(toolkits["toolkits/meshop"]["requires"], ["optimization"])
-            self.assertEqual(toolkits["toolkits/meshop"]["description"], "Meshes")
+            self.assertEqual(toolkits["toolkits/meshop"]["description"], "meshop 0.10.0")
 
     def test_prerelease_fallback_when_no_stable_tag(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -174,6 +181,7 @@ class BuildVersioningTests(unittest.TestCase):
             git(app_remote, "rm", "-q", "-r", "docs")
             init_repo(app_remote, {"docs/.malachite/hub.toml": 'name = "Julix docs"\n', "docs/index.md": "# Julix\n"}, branch="main")
             git(app_remote, "tag", "v0.2.0")
+            init_repo(work / "paperboat-index", {"index.toml": ""}, branch="main")
             init_repo(work / "platform", {"apps.toml": f'[[apps]]\nname = "julix"\nrepo = "{app_remote}"\ndescription = "Julia"\n',
                                           "docs/index.rst": "Paperboat\n=========\n\nThe platform manuals.\n"}, branch="main")
             # The real builder and theme, copied so the theme change below leaves this repository alone.
@@ -843,6 +851,7 @@ class HubDocs(unittest.TestCase):
             malachite.chmod(0o755)
             ids = lambda app, *i: json.dumps({"schema": "paperboat-help-ids/1", "app": app, "ids": [{"id": x} for x in i]})
             init_repo(work / "simplicial", {"toolkits.toml": ""}, branch="dev")
+            init_repo(work / "paperboat-index", {"index.toml": ""}, branch="main")
             init_repo(work / "platform", {"apps.toml": "", "docs/.malachite/hub.toml": 'name = "Paperboat docs"\n',
                                           "docs/index.md": "# Paperboat\n",
                                           "docs/export/launcher/help-ids.json": ids("launcher", "demo.panel.figure"),
@@ -873,6 +882,7 @@ class HubDocs(unittest.TestCase):
                                **{f"docs/{k}": v for k, v in export("demo").items()}}, branch="main")
             git(remote, "tag", "v0.5.0")
             init_repo(work / "simplicial", {"toolkits.toml": ""}, branch="dev")
+            init_repo(work / "paperboat-index", {"index.toml": ""}, branch="main")
             init_repo(work / "platform", {"apps.toml": f'[[apps]]\nname = "demo"\nlabel = "Demo"\nrepo = "{remote}"\n',
                                           "docs/index.rst": "Paperboat\n=========\n\nThe platform.\n"}, branch="main")
             self.build(work, out, malachite)
