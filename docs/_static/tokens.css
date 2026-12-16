@@ -157,6 +157,16 @@
   --slide-time: 560ms;            /* a page sliding into view, the rail stepping aside, the Board drawer */
   --slide: var(--slide-time) var(--ease);
   --panel-head-height: 36px;
+  /* a row of a list of items (ui.css .item-row, ItemList): one value each, for every list */
+  --item-mark-size: 32px;         /* the picture's tile */
+  --item-art-size: 28px;          /* a drawing fitted in it */
+  --item-row-height: 44px;
+  --item-gap: 10px;               /* between the picture, the name and the end */
+  --item-pad: 5px 6px;            /* round a row of ItemList */
+  --item-indent: 24px;            /* a folded item, in from its heading */
+  --item-line: 1.6px;             /* a drawing's line in the tile; thinner and heavier beside it */
+  --item-line-thin: 1px;
+  --item-line-heavy: 2.2px;
   --gutter: 14px;                 /* between sections, and around the app */
   --panel-pad: 16px;              /* inside a section */
 
@@ -469,6 +479,7 @@
   --z-peek: 60;                        /* the runtimes key's peek, over the menus */
   --z-morph: 90;                       /* the morph's two cards: over panels and popovers, under dialogs */
   --z-dialog: 100;                     /* a dialog and its scrim */
+  --z-lightbox: 105;                   /* a picture or video filling the window (the reader's lightbox), over a dialog */
   --z-picker: 110;                     /* Screenshot's part picker, over the dialog it came from */
   --z-context: 120;                    /* a menu at the pointer (Files' right click), its scrim just under it */
   --z-toast: 150;                      /* above dialogs, below the floating search */
