@@ -1,7 +1,7 @@
 # Builds the site (the guides' Malachite exports, the toolkits' docs across tracked git versions, the landing and the
 # apps' pages) and deploys to https://paperboatlab.org/.
 # Pushes to `dev` and PRs verify the build; pushes to `release`, nightly runs, manual runs, and upstream
-# `docs` / `release` dispatches deploy the site. Repositories come from paperboat's toolkits.toml and apps.toml.
+# `docs` / `release` dispatches deploy the site. Repositories come from paperboat-index (the toolkits) and paperboat's apps.toml.
 # Content can wait for a release, paperboat's or an app's own (`since`/`until`, README): an hourly run rebuilds and
 # deploys as soon as one of those latest releases differs from the one the live site was built for (its
 # /platform-release.json).
