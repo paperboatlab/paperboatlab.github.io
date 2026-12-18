@@ -1,90 +1,98 @@
-# Malachite's page at /malachite/ (pages/app.html): exactly the owner's product page, written and approved in the
-# design hub (Product pages/Malachite.md). Its promise (line), intro (about), sections in order as the showcased
-# features (A hub for your research; Standard syntax; All the bells and whistles of a Markdown editor: equations,
-# media, housekeeping, the graph, views; Integration: the apps' cards, then scripts that run; Traceability; Indexing
-# support; Portability) and its Coming list ([[coming]]). Nothing else: no cards, no comparison, no steps, no
-# runs line, no status, no With the other apps. A product page: no version, release or issue number in what a visitor
-# reads. The Docs button opens Getting started.
-# Two sentences differ from the hub's text until they are true: .malachite holds the hub's settings, not its history
-# (that is under $PAPERBOAT_HOME/hubs/<id>/), and the docs-as-the-showcase sentence of Portability waits for the docs to
-# move to the reader. The pictures are the released Malachite 0.6.2 with Julix 0.4.1, Articula 0.5.1 and Simplicial 0.5.1
-# on a scratch hub; syntax, cells and restore are animated (frames of the real window).
+accent = "c3"
 label = "Malachite"
 line = "Everything is now in one place."
-screenshot = "hero"   # light.webp, dark.webp: a hub open, a note with links, a run card and a flow card
-tags = ["Markdown", "Julia", "Python"]
-heading = ""   # no heading over the intro and the sections: the owner's page has none
-about = ["A traceable, interconnected Markdown editor designed specifically to be a lab notebook. Malachite keeps a piece of research in one hub: the notes, the data, the scripts and models, and the results and plots, linked to each other so the trail from a question to its answer is easy to follow later. On its own it is also a plain Markdown notes app."]
+lede = "A Markdown lab notebook for your research. Keep your models, code and plots alongside the notes that explain them."
 
-[[feature]]
+[[section]]
 title = "A hub for your research"
-text = "A hub is a folder of your work: notes, data, scripts, models and results, which Malachite keeps linked to each other. Your files stay plain files, in any layout you choose. Everything Malachite writes for the hub itself, such as its settings, is in one hidden .malachite folder, so the hub still reads without Malachite. Unlike a plain folder of Markdown, a hub works with every Paperboat app: Julix, Articula and Simplicial open the same hub, and Malachite links what each of them makes. A link to any file in the hub opens it in its app, a rename rewrites every link that named it, and the hub's history keeps every version of the notes, scripts and data."
-shot = "hub"
 
-[[feature]]
-title = "Standard syntax"
-text = "Malachite's syntax is like any other app's, compatible with Obsidian, Logseq and other Markdown apps. Paperboat's components are a visual layer built only on the classic Markdown syntax."
-shot = "syntax"
-
-[[feature]]
-part = "All the bells and whistles of a Markdown editor"
-title = "Equations"
-text = "Equations with KaTeX, inline and as a block, edited in place. Pick Equation from / or type $$: the LaTeX goes on top and the equation is drawn under it as you type. Click away and only the equation stays; click it to change it. $ in a sentence writes a formula in the line, in a small field above it."
-shot = "equations"
-
-[[feature]]
-title = "Media"
-text = "Media: pictures, videos and sounds in a note. Drop or paste a file, or pick Image, Video or Audio from the / menu, from this computer or from the hub's files."
-shot = "media"
-
-[[feature]]
-title = "Notes housekeeping"
-text = "Simple notes housekeeping. A rename or a move rewrites every link, embed and contents line that named the file, Markdown links and pictures included, and the Rename dialog says how many before you do it. A link to a note not written yet makes it in one click, and the trash keeps what you remove until you restore it."
-shot = "housekeeping"
-
-[[feature]]
-title = "A graph of the whole hub"
-text = "A graph of the whole hub: every note, the files they link and the links between them. Each file shows its type's icon and colour as in Files; the Links panel draws only the notes around the one you are reading. It settles into place and then holds still, and a node you drag follows the pointer."
+[[section.tab]]
+name = "Graph"
 shot = "graph"
+alt = "A graph connecting the model, notes and scripts in the Pendulum lab hub"
+text = "Follow the links from a bench note to the pendulum model, its controller and the plots they produced. Each point in the graph opens a file in your project."
 
-[[feature]]
-title = "Views of your notes"
-text = "Several views of your notes, by their properties (front matter): a Board, a List or a Timeline, grouped and filtered by any property. Moving a card to another column sets that property on the note, and a saved view is a file in the hub."
+[[section.tab]]
+name = "Files"
+shot = "hub"
+alt = "Open a hub in Malachite"
+text = "Open a folder as a hub. Keep your notes, data and scripts in the layout you like. Articula, Simplicial and Julix can open the same folder."
+
+[[section.tab]]
+name = "Views"
 shot = "views"
+alt = "Bench notes grouped by progress on a board"
+text = "Group experiments by progress on a board. Move a note from “in progress” to “done” and Malachite updates the property in the file."
 
-[[feature]]
-title = "Integration"
-text = "Multi-domain analysis is easier than ever. A note brings together what the other apps make in the hub, each as a card: a Julix script's run card, an Articula model's card and a Simplicial flow's card, each opened in its own app with one click."
+[[section.tab]]
+name = "Links"
+shot = "housekeeping"
+alt = "Rename a note and update its links"
+text = "Rename a file and Malachite updates the links and embeds that point to it. You can see how many notes will change before you confirm."
+
+[[section]]
+title = "Write in Markdown"
+
+[[section.tab]]
+name = "Equations"
+shot = "equations"
+alt = "Editing the cart pendulum equations in place"
+text = "Write the equation of motion beside your observations. Type LaTeX and watch the formula take shape, then click it to make a change."
+
+[[section.tab]]
+name = "Media"
+shot = "media"
+alt = "A diagram and a recording of the pendulum on the bench"
+text = "Keep the recording of a test beside the diagram of the apparatus. Drag in a picture, video or audio file, or choose one from the hub."
+
+[[section.tab]]
+name = "Syntax"
+shot = "syntax"
+alt = "Markdown links, lists and embedded files"
+text = "Use familiar Markdown for headings, lists and checkboxes. Link to a note with double brackets or add an exclamation mark to show it inline."
+
+[[section]]
+title = "Bring the model into the report"
+id = "together"
+
+[[section.tab]]
+name = "Model and flow"
+shot = "chain"
+alt = "The pendulum model and its feedback loop embedded in a note"
+text = "Embed an Articula model and its Simplicial flow in the same note. Follow the wires through the controller, then open the flow in Simplicial to run it."
+
+[[section.tab]]
+name = "Scripts"
 shot = "apps-in-a-note"
+alt = "The model, controller and linked Julia script in a single note"
+text = "Link the Julia file that calculates the gains with `![[design/lqr.jl]]`. Run it from the note or open it in Julix to change the calculation."
 
-[[feature]]
-title = "Scripts that run in a note"
-text = "Scripts can be run in Malachite, in the form of a code snippet (a cell: a fenced julia or python block in the note), or a file bang link, ![[models/tank_step.jl]] (a run card). Unlike a Python notebook, it is still Markdown."
+[[section.tab]]
+name = "Cells"
 shot = "cells"
+alt = "Running a Julia snippet and a linked script"
+text = "Run a Julia or Python snippet without leaving your notes. Keep the plot below the code so the next reader can see how you got the result."
 
-[[feature]]
-title = "Traceability"
-text = "Every change is kept in the hub's history; Restore shows a diff of what you would bring back. A version of the hub is made once its files have been still for two minutes, and at once when you switch to another note or save. History lists them, newest first; the diff of the version beside the copy reads in Unified or Split view, and Restore this version brings back one file, a folder or the whole hub, and keeps the current one too. Versions made seconds apart are grouped in the list as 3 rapid edits."
+[[section]]
+title = "See what changed"
+
+[[section.tab]]
+name = "History"
 shot = "restore"
+alt = "Comparing revisions of the controller notes before restoring"
+text = "Which gain kept the pendulum upright? Compare two versions of the controller notes side by side. Restore an earlier file or the whole hub and keep the current version in history."
 
-[[feature]]
-title = "Indexing support"
-text = "Organise your notes with an index file, just like in reStructuredText. No special control, just a snippet. It also puts your notes in the order that makes the most sense to you."
-shot = "toctree"
+[[section]]
+title = "Share your notebook"
 
-[[feature]]
-title = "Portability"
-text = "Share your Malachite hub everywhere: you can export your hub as a portable HTML site. With reader.toml, you can configure the output reader however you want."
+[[section.tab]]
+name = "Reader"
 shot = "export-site"
+alt = "The exported lab notebook in the Malachite reader"
+text = "Export your hub as a portable HTML site. Readers can move from the equations to the results in a browser, even without Malachite."
 
-[[coming]]
-text = "A result in a note: with the .pbr file standard, a result is shared and viewed between the apps, with the same UI engine to cut the overhead. Drag or insert a .pbr into a note, and a run card's results show in it."
-
-[[coming]]
-text = "Cloud hub."
-
-[[coming]]
-text = "LaTeX conversion."
-
-[[coming]]
-text = "Self-hosted server."
+[[section.tab]]
+name = "Contents"
+shot = "toctree"
+alt = "An index note that sets the order of the bench notes"
+text = "Arrange the chapters in an index note. A short contents block sets the reading order, from the bench setup to the final run."

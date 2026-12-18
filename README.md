@@ -20,8 +20,8 @@ repository turns GitHub Pages on for itself, as a project site would shadow its 
 | `/toolkits/<package>/<version>/` | `simplicial/engine/toolkit/src/<package>/docs/` (built-in toolkits), each version tracked from git (`v*` tags, the `release` branch at its tag's version, `dev`) |
 | `/toolkits/<name>/<version>/` | `engine/toolkit/<name>/docs/` in each optional toolkit's repository |
 | `/toolkits/<name>/` | each toolkit's default version: the newest release (from the repository's `release` branch when it holds that release, below) > `dev` |
-| `/<app>/` | each app's page, what it is: `pages/app.html` filled from `pages/<app>.toml` (and `pages/<app>/`: the tile, screenshots). `about` (what it is), `[[compare]]` (how it differs from the tools people usually use, plainly) and `status` lead the page. A section a page has nothing for isn't there: no `[[compare]]` and no `status` shows no Compared with other tools, no `runs` line no What it runs heading (the `tags` stay, alone), no `[[step]]` no Get started, no `[[together]]` no With the other apps; `heading = ""` drops the What you do with it heading over the intro and the features. A `[[feature]]` with `shot = "<name>"` is shown large over `<name>-light.webp`/`-dark.webp`, a real 1440x900 window (a narrow-window shot is as narrow as it shows: Julix's `narrow` 900x900, Articula's 960x900); one with `todo = "<what to show>"` over an empty frame marked "Screenshot to come". `part` on a showcased feature names the group it opens, over its title. `[[coming]]` (`text`) lists what isn't there yet, in a Coming section after the features; gate an entry with `until` at the release that ships it. `[[together]]` (`app`, `text`, `shot` or `todo`) adds a section before More, With the other apps: a card per app over its picture. `[connect]` (Malachite's: `svg`, a drawing in `pages/<app>/` inlined so it takes the page's tokens, `[[connect.edge]]` what travels between two apps, `[[connect.step]]` one chain walked through, `limits`, `shot` or `todo`) opens that section with the map of how the apps connect; the drawing hides on phones, where the edge list says the same. `[works]` (`apps`, `text`) is the other apps' short strip that links to it A new app is a content file, never a new template; every app in the platform's `apps.toml` needs one |
-| `/download/` | the Launcher and the newest release's packages, per target, then how to install the apps and add Paperboat packages (the Launcher's Packages page): `pages/download.html` in `pages/app.html`'s chrome; the buttons are filled in the browser from the GitHub API, so a release needs no rebuild |
+| `/<app>/` | The Explore pages use `pages/app.html`, the homepage navigation, `home/explore.css` and `home/explore.js`. Each app supplies its own copy in `pages/<app>.toml`. |
+| `/download/` | the Launcher and the newest release's packages, per target, then how to install the apps and add Paperboat packages (the Launcher's Packages page): `pages/download.html` inside `pages/download-shell.html`; the buttons are filled in the browser from the GitHub API, so a release needs no rebuild |
 
 `build.py` reads the toolkits from `paperboat-index` (the package index) and the apps from `paperboat`'s `apps.toml`,
 clones the listed repositories (and `paperboat` itself, for its own `docs/`) and discovers tracked versions directly from git refs (SemVer
@@ -30,6 +30,17 @@ a toolkit's are built by Sphinx with this repository's `docs/site/build.py` and 
 block pages from the catalog tool, and the `help.json` bundle that Simplicial's Help window loads). No private
 repository is read. `tokens.css` is generated from paperboat-ui (checked out beside this repository): run
 `python3 docs/gen_tokens.py` when its tokens change (`--check` says whether they did).
+
+## Explore pages
+
+Each content file has a label, a one-line promise (`line`), a short introduction (`lede`) and an `accent` matching the homepage card.
+Each `[[section]]` supplies a heading and one or more `[[section.tab]]` entries. A tab has a name, caption (`text`), screenshot stem
+(`shot`) and image description (`alt`). Backticks in captions mark inline code. A single example needs no selector.
+With several examples the longest caption sets the height at each screen width. Keep captions short.
+
+Keep the paired screenshots in `pages/<app>/<shot>-{light,dark}.webp`. A stem like `articula/export` uses that app's screenshot
+in a cross-app example. Both themes use the homepage's recordings, stills, icons and fold strips under `home/`.
+When previewing, try the tab with the longest caption at phone width, enlarge the image, and check both themes.
 
 ## The guides: Malachite hubs
 
@@ -85,7 +96,7 @@ Text about something on paperboat's main, or on an app's main, but not yet relea
 once it is released. `build.py` reads paperboat's latest release (`repos/paperboatlab/paperboat/releases/latest`; with
 `GITHUB_TOKEN` when set), and the latest release of each app a page names, and renders each page as of those releases:
 
-- In `pages/<app>.toml`, any table in a list (`[[feature]]`, `[[step]]`, `[[compare]]`, `[[together]]`, …) may carry
+- In `pages/<app>.toml`, any table in a list (`[[section]]` or `[[section.tab]]`) may carry
   `since = "0.2.9"` (shown from paperboat's 0.2.9 on) or `until = "0.2.9"` (shown before it). To replace a text, keep
   the old table with `until` and add the new one with `since`, at the same version.
 - A gate names an app's own release with the app's repository first: `since = "julix 0.1.8"` shows from Julix's
@@ -128,7 +139,7 @@ the renames both ways and the drag, malachite#384; inline code and a code block,
 lines, #395; a version after two idle minutes, the rapid edits grouped and what a version would change, #399 and
 #401; the margin presets in the app, in the reader and in an export, #400; the link actions and the renames that
 rewrite the links, #402; the kit's diff viewer and action menu, paperboat-ui#349 and #352) was released with its text,
-so it went in plainly. Malachite's 0.6.0 and 0.6.1 (a Paperboat with no package command said in its own toast, malachite#386 and #387; test fixes and docs markers, #408) were released with their text, so it went in plainly. Since 0.6.2 the page is the owner's product page (the design hub's Product pages/Malachite.md): it names no version, release or issue, and what isn't shipped is in its `[[coming]]` list. Simplicial's Make a package from these… (simplicial#337, #339 and #342) is in
+so it went in plainly. Malachite's 0.6.0 and 0.6.1 (a Paperboat with no package command said in its own toast, malachite#386 and #387; test fixes and docs markers, #408) were released with their text, so it went in plainly. Malachite 0.6.2 introduced the owner's product page, now part of Explore. Simplicial's Make a package from these… (simplicial#337, #339 and #342) is in
 its v0.3.0, its first release after v0.2.0 (there was no 0.2.1), and shows plainly; a `.pss`'s needs were in 0.2.0.
 
 A C++ station's module built in Paperboat's build image (`paperboat module build`, paperboat#300 and #381), so a
