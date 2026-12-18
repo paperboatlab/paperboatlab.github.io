@@ -1,7 +1,6 @@
 const byId = (id) => document.getElementById(id);
 const page = byId("page"),
   theme = byId("theme");
-const system = matchMedia("(prefers-color-scheme: dark)");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const hero = document.querySelector(".hero video");
 const scenes = [...document.querySelectorAll(".track button")];
@@ -108,7 +107,7 @@ function refresh(video) {
   }
 }
 function appearance() {
-  const dark = preference === "dark" || (preference !== "light" && system.matches);
+  const dark = preference === "dark";
   page.dataset.mode = dark ? "dark" : "light";
   theme.title = "Switch to " + (dark ? "light" : "dark") + " mode";
   theme.setAttribute("aria-label", theme.title);
@@ -124,7 +123,6 @@ theme.addEventListener("click", () => {
   preference = page.dataset.mode === "dark" ? "light" : "dark";
   appearance();
 });
-system.addEventListener("change", appearance);
 reduce.addEventListener("change", appearance);
 const inView = new IntersectionObserver((entries) => {
   for (const entry of entries) {
