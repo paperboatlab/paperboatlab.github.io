@@ -1006,6 +1006,12 @@ def not_found_page(all_sites: list[dict]) -> str:
     return NOT_FOUND.replace("{guides}", json.dumps(guides, sort_keys=True))
 
 
+def publish_home(out: Path) -> None:
+    """Keep the landing page and its theme-paired recordings together."""
+    shutil.copy(HERE / "landing.html", out / "index.html")
+    shutil.copytree(HERE / "home", out / "home", dirs_exist_ok=True)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--work", type=Path)
@@ -1215,7 +1221,7 @@ def main() -> int:
             for s in all_sites
         ],
     }, indent=1))
-    shutil.copy(HERE / "landing.html", args.out / "index.html")   # the landing; built in the design hub's rebrand/apps/site
+    publish_home(args.out)
     (args.out / "docs").mkdir(exist_ok=True)
     (args.out / "docs/index.html").write_text(hub(all_sites, built))
 

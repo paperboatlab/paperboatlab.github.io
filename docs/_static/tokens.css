@@ -433,6 +433,21 @@
   }
 }
 
+/* People (people/PersonDisc.tsx, people/personModel.ts): five colours, given out in this order and then repeated; none
+   is an app's accent, the red of an error or the amber of a warning. A disc carries a letter and says a name, so what
+   it tells is never left to its colour. The disc is 22 px, 16 px beside a name. */
+:root {
+  --person-1: #b0287c; --person-2: #2a6ad2; --person-3: #6b2fb5; --person-4: #0b7590; --person-5: #80583a;
+  --text-on-person: var(--white);
+  --person-size: 22px;
+  --person-size-small: 16px;
+  --person-font-small: 9px;
+}
+:root[data-theme="dark"] {
+  --person-1: #f07fc0; --person-2: #8fbcff; --person-3: #b78ff8; --person-4: #62c8e2; --person-5: #d0a583;
+  --text-on-person: var(--grey-900);
+}
+
 /* Modelica domains (canvas/icon.ts, ui-example.html §07 "Tokens"): a block's icon ink, its ports and its wires, lightly
    after OpenModelica; light, then dark (set and System). Signal is a causal block's in- and outputs. */
 :root {
@@ -550,6 +565,8 @@
   --dom-signal: #1e3a8a; --dom-electrical: #2563eb; --dom-rotational: #6b7280; --dom-translational: #15803d;
   --dom-multibody: #4b5563; --dom-thermal: #b91c1c; --dom-fluid: #0284c7; --dom-magnetic: #c2410c;
   --diff-add-bg: #e3f1ea; --diff-add-ink: #1c6b51; --diff-del-bg: #fbf0dd; --diff-del-ink: #7a5312;
+  --person-1: #b0287c; --person-2: #2a6ad2; --person-3: #6b2fb5; --person-4: #0b7590; --person-5: #80583a;
+  --text-on-person: var(--white);
   --split-grip: var(--line-strong); --split-grip-active: var(--line-ink);
 }
 .theme-dark {
@@ -588,5 +605,7 @@
   --dom-signal: #8da2f0; --dom-electrical: #5b9bff; --dom-rotational: #9ca3af; --dom-translational: #4ade80;
   --dom-multibody: #a1a1aa; --dom-thermal: #f87171; --dom-fluid: #38bdf8; --dom-magnetic: #fb923c;
   --diff-add-bg: #16302a; --diff-add-ink: #93d6b9; --diff-del-bg: #33291a; --diff-del-ink: #e2b768;
+  --person-1: #f07fc0; --person-2: #8fbcff; --person-3: #b78ff8; --person-4: #62c8e2; --person-5: #d0a583;
+  --text-on-person: var(--grey-900);
   --split-grip: var(--line-strong); --split-grip-active: var(--line-ink);
 }

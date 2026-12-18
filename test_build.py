@@ -4,6 +4,7 @@
 import html
 import json
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -240,7 +241,8 @@ class BuildVersioningTests(unittest.TestCase):
             # The app's page at /<app>/: its Docs links open its guide, on Getting started.
             self.assertIn('href="/docs/julix/"', (out / "julix/index.html").read_text())
             self.assertTrue((out / "julix/tile.png").exists())
-            self.assertIn("An engineering environment", (out / "index.html").read_text())
+            self.assertEqual((out / "index.html").read_bytes(), (build.HERE / "landing.html").read_bytes())
+            self.assertTrue((out / "home/media/montage-dark.mp4").is_file())
 
             # The platform's docs from before its hub: nothing at /paperboat/ or /docs/paperboat/.
             self.assertFalse((out / "paperboat").exists())
@@ -365,6 +367,124 @@ class LinkCheck(unittest.TestCase):
             self.assertEqual(build.links_report(site, "https://paperboatlab.org/"), 1)
             (site / "docs/demo/next/a.html").write_text('<h2 id="here">Here</h2>')
             self.assertEqual(build.links_report(site, "https://paperboatlab.org/"), 0)
+
+
+class Homepage(unittest.TestCase):
+    def test_packages_follow_the_open_source_projects(self) -> None:
+        page = (build.HERE / "landing.html").read_text()
+        section = page.split("<h2>Never reinvent the wheel</h2>")[1].split("<h2>Repeatable by design</h2>")[0]
+        self.assertIn('<h2>Extensible</h2>', section)
+        self.assertIn('href="https://github.com/paperboatlab/paperboat-index"', section.split("</ul>")[-1])
+        packages = section.split('<h2>Extensible</h2>')[1].split("</ul>")[0]
+        for repo, title in (
+            ("paperboatlab/simplicial-toolkit-opencv", "OpenCV"),
+            ("paperboatlab/simplicial-toolkit-optimization", "Optimization"),
+        ):
+            self.assertIn(f'href="https://github.com/{repo}"', packages)
+            self.assertIn(f"<strong>{title}</strong>", packages)
+
+    def test_fold_buttons_have_resting_icons_and_animation_strips(self) -> None:
+        page = (build.HERE / "landing.html").read_text()
+        self.assertIn('src="home/folds.js"', page)
+        self.assertIn('class="activeApp fold"', page)
+        apps = re.findall(r'<button[^>]+class="fold"[^>]*>\s*<img[^>]+src="home/icons/(\w+)\.webp"', page)
+        self.assertCountEqual(apps, [*build.APPS, "chiselwork"])
+        for app in apps:
+            for suffix in (".webp", "-fold.webp"):
+                image = build.HERE / "home/icons" / (app + suffix)
+                self.assertEqual(image.read_bytes()[8:12], b"WEBP", image)
+
+    @unittest.skipUnless(shutil.which("node"), "needs node to check montage labels")
+    def test_icon_follows_the_frame_after_seeking_and_looping(self) -> None:
+        page = (build.HERE / "landing.html").read_text()
+        starts = [float(t) for t in re.findall(r'data-start="([\d.]+)"', page)]
+        script = (build.HERE / "home/home.js").read_text()
+        timing = re.search(r"function sceneAt\(.*?\n}", script, re.S).group()
+        checks = """
+            const assert = require("node:assert/strict");
+            const starts = JSON.parse(process.argv[1]);
+            const duration = 2821 / 30;
+            for (const lap of [1, 2, 9]) {
+              const offset = lap * duration;
+              assert.equal(sceneAt(offset - 0.26, starts, duration).active, 3);
+              assert.equal(sceneAt(offset - 0.24, starts, duration).active, 0);
+              for (const [i, start] of starts.entries()) {
+                const scene = sceneAt(offset + start + 1, starts, duration);
+                assert.equal(scene.active, i);
+                assert.equal(scene.mix, 0);
+              }
+            }
+            for (const i of [2, 0, 3, 1]) {
+              const next = (i + 1) % starts.length;
+              const end = starts[next] || duration;
+              const first = sceneAt(starts[i], starts, duration);
+              assert.equal(first.active, i);
+              assert.equal(first.mix, 0);
+              for (let frame = 0; frame < 15; frame++) {
+                const at = end - 0.5 + frame / 30;
+                const state = sceneAt(at, starts, duration);
+                assert.equal(state.active, frame < 8 ? i : next);
+                assert.ok(Math.abs(state.mix - frame / 15) < 1e-6);
+                assert.ok(state.progress >= 0 && state.progress <= 1);
+              }
+            }
+        """
+        subprocess.run(["node", "-e", timing + checks, json.dumps(starts)], check=True)
+
+    @unittest.skipUnless(shutil.which("ffprobe"), "needs ffprobe to check video timings")
+    def test_montage_plays_each_complete_demo(self) -> None:
+        page = (build.HERE / "landing.html").read_text()
+        chapters = re.findall(r'data-start="([\d.]+)"\s+data-name="(\w+)"', page)
+        self.assertCountEqual([app.lower() for _, app in chapters], build.APPS)
+        self.assertEqual(float(chapters[0][0]), 0)
+        for theme in ("light", "dark"):
+            def duration(app):
+                path = build.HERE / "home/media" / f"{app.lower()}-{theme}.mp4"
+                return float(subprocess.check_output([
+                    "ffprobe", "-v", "error", "-show_entries", "format=duration",
+                    "-of", "csv=p=0", path,
+                ]))
+
+            ends = [float(t) for t, _ in chapters[1:]] + [duration("montage")]
+            for (start, app), end in zip(chapters, ends):
+                # The standalone loop fades back to itself. The montage uses a longer dissolve.
+                self.assertAlmostEqual(end - float(start), duration(app), delta=0.5, msg=(app, theme))
+
+    def test_faq_has_answers_and_next_steps(self) -> None:
+        page = (build.HERE / "landing.html").read_text()
+        faq = page.split('id="faq"', 1)[1].split("</section>", 1)[0]
+        entries = re.findall(r"<details>(.*?)</details>", faq, re.S)
+        self.assertTrue(entries)
+        for entry in entries:
+            self.assertRegex(entry, r"<summary>[^<]+\?</summary>")
+            self.assertRegex(entry, r"<p>\s*\S")
+        self.assertIn('href="/download/"', faq)
+        self.assertIn("open-an-example.html", faq)
+
+    def test_published_home_has_both_edits_and_posters(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            site = Path(temp)
+            build.publish_home(site)
+            page = (site / "index.html").read_text()
+            for asset in re.findall(r'(?:src|href)="(home/[^"]+)"', page):
+                self.assertTrue((site / asset).is_file(), asset)
+            for font in re.findall(r'url\("([^"]+)"\)', (site / "home/home.css").read_text()):
+                self.assertTrue((site / "home" / font).is_file(), font)
+            films = re.findall(r"<video[^>]+>", page)
+            self.assertCountEqual([re.search(r'data-film="(\w+)"', v)[1] for v in films],
+                                  ["montage", *build.APPS])
+            for video in films:
+                for attr in ("muted", "autoplay", "loop", "playsinline"):
+                    self.assertIn(attr, video)
+                self.assertNotIn("controls", video)
+            for film in ("montage", *build.APPS):
+                for theme in ("light", "dark"):
+                    for ext in ("mp4", "webp"):
+                        asset = site / "home/media" / f"{film}-{theme}.{ext}"
+                        self.assertGreater(asset.stat().st_size, 0, asset)
+            for app in build.APPS:
+                self.assertIn(f'href="/{app}/"', page)
+                self.assertIn(f'href="/docs/{app}/"', page)
 
 
 class AppPages(unittest.TestCase):

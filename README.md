@@ -8,6 +8,7 @@ repository turns GitHub Pages on for itself, as a project site would shadow its 
 | Path | Source |
 | --- | --- |
 | `/` | the landing (`landing.html`, built by the design hub's `UI kit and design system/files/rebrand/apps/site/build.py` ([cyyth/paperboat_design_documents](https://github.com/cyyth/paperboat_design_documents)): copy its `index.html` here, never edit it here), `sites.json`, and `versions.json` |
+| `/home/` | Homepage styles, scripts, fonts, icons and Hummingbird recordings. The build copies this folder alongside the generated landing page. |
 | `/docs/` | the docs hub (`hub.html`) |
 | `/docs/<app>/next/` | an app's guide: its `main`'s `docs/`, a Malachite hub, exported by Malachite reader's site export (below), marked unreleased |
 | `/docs/<app>/<version>/` | each release tag whose `docs/` is the hub (`v0.5.1` at `0.5.1/`, what the app's F1 opens), from the `release` branch for the release it holds |
