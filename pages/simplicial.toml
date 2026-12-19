@@ -1,6 +1,6 @@
 accent = "c0"
 label = "Simplicial"
-line = "Build and run block diagrams."
+line = "One station, many experiments."
 lede = "Connect blocks in Scratchpad and run your flow without setting up a station. Or use a station to test different controllers on the same model."
 
 [[section]]
