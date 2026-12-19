@@ -1,3 +1,6 @@
+> [!NOTE]
+> Versions before 1.0.0 are pre-release software and may change.
+
 # Paperboat website
 
 This repository builds [paperboatlab.org](https://paperboatlab.org/), including the Explore pages, downloads and [documentation](https://paperboatlab.org/docs/).
