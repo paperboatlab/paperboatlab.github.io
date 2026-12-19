@@ -28,7 +28,7 @@ if ! $python -c 'import sphinx, shibuya' 2>/dev/null; then
 fi
 command -v ccache >/dev/null && export CMAKE_CXX_COMPILER_LAUNCHER=ccache CMAKE_C_COMPILER_LAUNCHER=ccache
 
-$python build.py --work work --fetch "${opts[@]}"
+$python build.py --work work --fetch ${opts[@]+"${opts[@]}"}
 
 # The catalog tool, built from Simplicial's dev with every optional toolkit's dev beside the built-in ones.
 rm -rf work/catalog-src
@@ -49,7 +49,7 @@ cmake --build work/build --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-2}"
 
 url=https://paperboatlab.org/
 ((serve)) && url=http://localhost:$port/
-$python build.py --work work --out _site --engine work/build/tools/paperboat-catalog --org-url "$url" "${opts[@]}" "$@"
+$python build.py --work work --out _site --engine work/build/tools/paperboat-catalog --org-url "$url" ${opts[@]+"${opts[@]}"} "$@"
 
 if ((serve)); then
   echo "Serving the site at $url (Ctrl+C stops)"
