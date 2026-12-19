@@ -442,8 +442,7 @@ class Homepage(unittest.TestCase):
                 for attr in ("muted", "autoplay", "loop", "playsinline"):
                     self.assertIn(attr, video)
                 self.assertNotIn("controls", video)
-            self.assertFalse(list((site / "home/media").glob("montage-*")))
-            for film in build.APPS:
+            for film in (*build.APPS, "montage"):
                 for theme in ("light", "dark"):
                     for ext in ("mp4", "webp"):
                         asset = site / "home/media" / f"{film}-{theme}.{ext}"
@@ -591,15 +590,23 @@ class AppPages(unittest.TestCase):
             self.assertIn(text, page)
         self.assertNotIn("package install julixplot", page)
 
-    @unittest.skipUnless((Path(build.HERE) / "work/platform/.git").exists(), "needs the platform checkout (CI: work/platform)")
     def test_download_page_renders(self) -> None:
         page = build.download_page()
+        self.assertIn('class="promise">Manager</p>', page)
+        self.assertIn('id="pbLauncher-tile32"', page)
+        self.assertIn('href="/docs/paperboat/next/user/launcher.html"', page)
+        self.assertIn('href="https://github.com/paperboatlab/paperboat/releases"', page)
+        anchors = [page.index(f'id="{name}"') for name in ("then", "pkgs", "get", "dls")]
+        self.assertEqual(anchors, sorted(anchors))
+        self.assertLess(page.index("<h2>Add packages</h2>"), page.index("Get release files"))
+        self.assertLess(page.index("Get release files"), page.index("<footer"))
         self.assertNotIn("{{", page)
         self.assertIn('aria-current="page">Download', page)
         self.assertIn("api.github.com/repos/paperboatlab/paperboat/releases", page)
         self.assertIn('href="/docs/paperboat/next/user/install.html"', page)
         self.assertIn('href="/docs/paperboat/0.9.0/user/install.html"', build.download_page(docs="/docs/paperboat/0.9.0/"))
 
+    @unittest.skipUnless((Path(build.HERE) / "work/platform/.git").exists(), "needs the platform checkout (CI: work/platform)")
     def test_every_registered_app_has_a_page(self) -> None:
         registry = tomllib.loads(build.git(Path(build.HERE) / "work/platform", "show", "HEAD:apps.toml"))
         for a in registry.get("apps", []):
@@ -742,11 +749,11 @@ class ReleaseGate(unittest.TestCase):
         /download/ (Paperboat 0.7.0) and on Simplicial's Explore page."""
         page = build.download_page()
         for text in ("Node.js 22.18 or newer", "the rpm and the deb recommend nodejs", "opening it refuses, naming the command",
-                     "also when the Launcher is opened from the Finder or the Dock", "its GitHub release",
+                     "its GitHub release", "macOS 14+ · Apple silicon",
                      "paperboat app update simplicial", "paperboat package doctor says when one went in for another version",
                      "paperboat/issues/537", "paperboat package remove optimization", "prebuilt WebAssembly plugin",
                      "from its 0.2.3", "packages/&lt;app&gt;/&lt;version&gt;/app.toml", "check_index", "paperboat app check",
-                     "mesa-libgbm and alsa-lib", "libgbm1", "paperboat/issues/538", "Paperboat 0.7.0: each card says where"):
+                     "mesa-libgbm and alsa-lib", "libgbm1", "paperboat/issues/538", "Malachite, Julix and Simplicial installed"):
             self.assertIn(text, page)
         for app in ("simplicial", "malachite"):
             self.assertNotIn('"0.6.0"', (build.PAGES / f"{app}.toml").read_text())

@@ -1,0 +1,32 @@
+[[section]]
+id = "then"
+title = "Choose your apps"
+[[section.tab]]
+name = "Apps"
+text = "Install just the apps you need. Each card shows the version, where it comes from and the runtimes it uses."
+shot = "launcher-apps"
+alt = "Malachite, Julix and Simplicial installed and Articula ready to install"
+[[section.tab]]
+name = "Install"
+text = "Select Install on the Articula card to start working with Modelica. Follow the download on the card."
+shot = "launcher-apps"
+alt = "Install on the Articula card"
+[[section.tab]]
+name = "Open"
+text = "Select Open on the Simplicial card. Simplicial starts in its own window, ready for you to choose a folder or hub."
+shot = "launcher-apps"
+alt = "Open on the Simplicial card"
+
+[[section]]
+id = "pkgs"
+title = "Add packages"
+[[section.tab]]
+name = "Packages"
+text = "Install the julixplot package to plot Julia data in Julix. The package includes an example you can open from the Launcher."
+shot = "launcher-packages"
+alt = "JulixPlot package with its Julia library and example"
+[[section.tab]]
+name = "Examples"
+text = "Select Open beside the JulixPlot example to explore its plots. The example opens read-only."
+shot = "launcher-packages"
+alt = "The JulixPlot example and its Open button"

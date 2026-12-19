@@ -732,38 +732,52 @@ def explore_section(section: dict) -> str:
             f'<div class="shots">{"".join(pictures)}</div></section>')
 
 
-def app_page(app: str, release=None) -> str:
-    """Render the Explore page with the homepage navigation, app colours and recordings."""
-    content = gate(tomllib.loads((PAGES / f"{app}.toml").read_text()), release)
-    home = (HERE / "landing.html").read_text()
+def explore_navigation(home: str) -> tuple[str, str]:
+    """Reuse the homepage bar and footer on product pages."""
     header = home[home.index('<svg class="defs"'):home.index('</header>') + len('</header>')]
     footer = home[home.index('<footer'):home.index('</footer>') + len('</footer>')]
 
     def home_links(fragment):
         return fragment.replace('href="#page"', 'href="/"').replace('href="#', 'href="/#')
 
+    return home_links(header), home_links(footer)
+
+
+def app_page(app: str, release=None) -> str:
+    """Render the Explore page with the homepage navigation, app colours and recordings."""
+    content = gate(tomllib.loads((PAGES / f"{app}.toml").read_text()), release)
+    header, footer = explore_navigation((HERE / "landing.html").read_text())
     fill = {
         "app": app,
         "label": html.escape(content["label"]),
         "line": html.escape(content["line"]),
         "lede": html.escape(content["lede"]),
         "accent": html.escape(content["accent"]),
-        "header": home_links(header).replace('href="/#apps"', 'href="/#apps" aria-current="page"'),
-        "footer": home_links(footer),
+        "header": header.replace('href="/#apps"', 'href="/#apps" aria-current="page"'),
+        "footer": footer,
         "sections": "\n".join(explore_section(s) for s in content["section"]),
         "notice": '<p class="notice">' + html.escape(content["notice"]) + '</p>' if content.get("notice") else "",
     }
     return re.sub(r"\{\{(\w+)\}\}", lambda m: fill[m[1]], (PAGES / "app.html").read_text())
+
+
 def download_page(release=None, docs: str = "/docs/paperboat/next/") -> str:
-    """Keep the download page in its existing shell, with release-gated instructions."""
-    chrome = (PAGES / "download-shell.html").read_text()
-    out = chrome.replace("{{content}}", gate_html((PAGES / "download.html").read_text(), release))
-    fill = {"app": "paperboat", "label": "Download", "line": "Download the Paperboat Launcher and the paperboat CLI.",
-            "paperboat_docs": docs}
-    for k, v in fill.items():
-        out = out.replace("{{" + k + "}}", v)
-    return out.replace('<a href="/#apps" aria-current="page">Apps</a>', '<a href="/#apps">Apps</a>').replace(
-        '<a href="/download/">Download</a>', '<a href="/download/" aria-current="page">Download</a>', 1)
+    """The Launcher uses the homepage montage and its original inline tile."""
+    home = (HERE / "landing.html").read_text()
+    header, footer = explore_navigation(home)
+    start = home.rindex("<svg", 0, home.index('id="pbLauncher-squircle"'))
+    end = home.index("</svg", home.index('id="pbLauncher-tile32"'))
+    features = tomllib.loads((PAGES / "download.toml").read_text())
+    fill = {
+        "header": header.replace('href="/download/"', 'href="#get" aria-current="page"'),
+        "footer": footer.replace('href="/download/"', 'href="#get"').replace('href="/#horizontal-', 'href="#horizontal-'),
+        "tile": home[start:end] + "</svg>",
+        "sections": "\n".join(explore_section(s) for s in features["section"]),
+        "paperboat_docs": docs,
+    }
+    shell = (PAGES / "download-shell.html").read_text()
+    out = shell.replace("{{content}}", gate_html((PAGES / "download.html").read_text(), release))
+    return re.sub(r"\{\{(\w+)\}\}", lambda m: fill[m[1]], out)
 
 
 def hub(all_sites: list[dict], built: str) -> str:
@@ -955,9 +969,9 @@ def not_found_page(all_sites: list[dict]) -> str:
 
 
 def publish_home(out: Path) -> None:
-    """Keep the landing page and its theme-paired recordings together."""
+    """Publish the landing page, app recordings and Launcher montage."""
     shutil.copy(HERE / "landing.html", out / "index.html")
-    shutil.copytree(HERE / "home", out / "home", dirs_exist_ok=True, ignore=shutil.ignore_patterns("montage-*"))
+    shutil.copytree(HERE / "home", out / "home", dirs_exist_ok=True)
 
 
 def main() -> int:
