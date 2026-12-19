@@ -234,6 +234,10 @@ nav a:hover,
   width: 100%;
   height: 100%;
 }
+#resonance[role="button"] {
+  cursor: pointer;
+  outline-offset: -4px;
+}
 .gridpaper {
   background-image: radial-gradient(
     circle,

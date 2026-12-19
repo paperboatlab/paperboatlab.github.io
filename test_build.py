@@ -404,7 +404,9 @@ class Homepage(unittest.TestCase):
     def test_homepage_banner_uses_resonance_and_the_original_mark(self) -> None:
         page = (build.HERE / "landing.html").read_text()
         hero = page.split('<div class="hero">')[1].split("</div>")[0]
-        self.assertIn('<canvas id="resonance" aria-hidden="true">', hero)
+        self.assertIn('<canvas id="resonance">', hero)
+        self.assertEqual(re.findall(r"<span>(.*?)</span>", hero),
+                         ["Built on open science.", "Designed to work together."])
         self.assertNotIn("<svg", hero)
         self.assertIn('id="horizontal-logomark"', page)
         self.assertNotIn("<video", hero)

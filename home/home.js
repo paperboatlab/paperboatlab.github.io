@@ -93,10 +93,93 @@ function resonance(canvas) {
   const modes = [[3.85, 9.15], [5, 7], [3, 9], [5, 8], [4, 8]];
   let frame, last, visible = false, time = 0, target = 0, tuning = 0;
 
+  // Sample Funnel Display once per size. Fixed grain positions keep the letters
+  // still during the hold and give the reverse transition the same texture.
+  const lines = [...canvas.querySelectorAll("span")].map((line) => line.textContent);
+  let lettering;
+  function typeset() {
+    const mask = document.createElement("canvas");
+    const width = 840, height = 170, resolution = 2;
+    mask.width = width * resolution;
+    mask.height = height * resolution;
+    const pen = mask.getContext("2d", { willReadFrequently: true });
+    pen.scale(resolution, resolution);
+    const fontSize = Math.max(46, Math.min(58, 19200 / canvas.clientWidth));
+    pen.font = '600 ' + fontSize + 'px "Funnel Display", sans-serif';
+    pen.textAlign = "center";
+    pen.letterSpacing = -fontSize * 0.026 + "px";
+    const metrics = lines.map((line) => pen.measureText(line));
+    const pitch = fontSize * 1.11;
+    const inkHeight = metrics[0].actualBoundingBoxAscent + pitch + metrics[1].actualBoundingBoxDescent;
+    const top = (height - inkHeight) / 2 + metrics[0].actualBoundingBoxAscent;
+    lines.forEach((line, i) => pen.fillText(line, width / 2, top + i * pitch));
+
+    const pixels = pen.getImageData(0, 0, mask.width, mask.height).data;
+    const piles = [[], [], []];
+    let seed = 7123;
+    const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+    for (let y = 0; y < height; y += 0.92) {
+      for (let x = 0; x < width; x += 0.92) {
+        const px = x + random() * 0.82, py = y + random() * 0.82;
+        if (px >= width || py >= height) continue;
+        const pixel = Math.floor(py * resolution) * mask.width + Math.floor(px * resolution);
+        if (pixels[pixel * 4 + 3] < 128) continue;
+        const r = random(), speck = r < 0.053;
+        const dx = px - width / 2, dy = py - height / 2;
+        piles[speck ? 0 : r < 0.19 ? 1 : 2].push(
+          dx + (speck ? (random() - 0.5) * 3.5 : 0),
+          dy + (speck ? (random() - 0.5) * 3.5 : 0),
+          (speck ? 0.76 : 1.05) + random() * 0.49,
+          random() * 0.38 + 0.18 * (dx / 850 + 0.5) + (dy > 0 ? 0.16 : 0) + 0.07 * Math.sin(dx * 0.041 + dy * 0.066),
+        );
+      }
+    }
+    return { piles, half: metrics[1].width / 2, height: inkHeight, scale: fontSize / 46 };
+  }
+
+  function drawLetters(reveal) {
+    if (reveal <= 0) return;
+    const inks = page.dataset.mode === "dark"
+      ? ["#6fbcff", "#acdaff", "#e1f3ff"] : ["#ffc1b3", "#ffdfbb", "#fffdf4"];
+    lettering.piles.forEach((dots, i) => {
+      ctx.fillStyle = inks[i];
+      ctx.globalAlpha = [0.86, 0.94, 1][i];
+      for (let j = 0; j < dots.length; j += 4) {
+        const size = dots[j + 2] * smooth((reveal - dots[j + 3]) / 0.26);
+        if (size > 0) ctx.fillRect(dots[j] - size / 2, dots[j + 1] - size / 2, size, size);
+      }
+    });
+  }
+
+  function replay() {
+    if (reduce.matches) return;
+    time = 0;
+    last = performance.now();
+    draw();
+  }
+  canvas.addEventListener("click", replay);
+  canvas.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      replay();
+    }
+  });
+  // Rebuild after a cold font load. Leave the system fallback in place offline.
+  document.fonts.load('600 46px "Funnel Display"').then(() => {
+    lettering = null;
+    update();
+  }).catch(() => {});
+
   function draw() {
+    // About eight seconds of fully formed type before the sand returns to the plate.
+    const moment = reduce.matches ? 2 : time % (6 * modes.length);
+    lettering ??= typeset();
+    const reveal = Math.min(1.12, (moment - 0.12) / 1.2, (10.44 - moment) / 1.06);
+    const hush = smooth(Math.min(moment / 0.82, (10.68 - moment) / 0.98));
+
     const palette = colors[page.dataset.mode];
     // Tune through the shaped mode once per cycle, holding it for four seconds.
-    const elapsed = time % (6 * modes.length) - 1;
+    const elapsed = moment - 9.1;
     const transition = 2.4, hold = 4;
     const amount = smooth(Math.min(elapsed, 2 * transition + hold - elapsed) / transition);
     const phase = (time / 6) % modes.length;
@@ -131,9 +214,17 @@ function resonance(canvas) {
         if (distance >= 1) continue;
         let size = grains[i + 5] * smooth((1 - distance) * 1.6);
         if (i < fine) size *= amount * (1 - smooth((Math.max(Math.abs(x), Math.abs(y)) - 45) / 28));
+        if (hush > 0) {
+          const edgeX = lettering.half - (y < 0 ? 44 : 0) * lettering.scale;
+          const clearance = Math.hypot(
+            Math.max(0, Math.abs(x) - edgeX), Math.max(0, Math.abs(y) - lettering.height * 0.48),
+          );
+          size *= 1 - hush * 0.97 * (1 - smooth((clearance - 2) / 78));
+        }
         ctx.fillRect(x - size / 2, y - size / 2, size, size);
       }
     });
+    drawLetters(reveal);
   }
 
   function tick(now) {
@@ -155,12 +246,20 @@ function resonance(canvas) {
       frame = requestAnimationFrame(tick);
     }
   }
+  function label() {
+    canvas.setAttribute("role", reduce.matches ? "img" : "button");
+    canvas.setAttribute("aria-label", lines.join(" ") + (reduce.matches ? "" : " Replay animation"));
+    canvas.tabIndex = reduce.matches ? -1 : 0;
+  }
+  label();
+  reduce.addEventListener("change", label);
   canvas.addEventListener("pointermove", (event) => {
     target = 2 * event.offsetY / canvas.clientHeight - 1;
   });
   canvas.addEventListener("pointerleave", () => { target = 0; });
   new ResizeObserver(([{ contentRect: { width, height } }]) => {
     const scale = Math.min(Math.max(1.5, devicePixelRatio), 2, 2048 / width);
+    lettering = null;
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     update();
