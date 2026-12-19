@@ -370,6 +370,15 @@ class LinkCheck(unittest.TestCase):
 
 
 class Homepage(unittest.TestCase):
+    def test_modular_apps_shows_only_the_project_connections(self) -> None:
+        page = (build.HERE / "landing.html").read_text()
+        section = page.split("<h2>Modular apps, one project</h2>")[1].split("</article>")[0]
+        self.assertIn('id="appmap"', section)
+        self.assertEqual(section.count('aria-controls="example"'), len(build.APPS))
+        self.assertNotIn('id="planned"', section)
+        self.assertNotIn('id="showPlan"', section)
+        self.assertNotIn('figure eight', section.lower())
+
     def test_packages_follow_the_open_source_projects(self) -> None:
         page = (build.HERE / "landing.html").read_text()
         section = page.split("<h2>Never reinvent the wheel</h2>")[1].split("<h2>Repeatable by design</h2>")[0]

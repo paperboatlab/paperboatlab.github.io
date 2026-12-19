@@ -274,68 +274,9 @@
             <h2>Modular apps, one project</h2>
             <p>
               A hub is a project folder shared by your apps. Follow Hummingbird from a physical model to a
-              flight report, or see the figure eight planned in Julix.
+              flight report.
             </p>
             <figure class="graph visual" aria-label="Hummingbird project">
-              <div class="mapbar">
-                <span>Hummingbird</span>
-                <div class="modes" role="group" aria-label="Project view">
-                  <button type="button" aria-controls="appmap" id="showApps" aria-pressed="true">
-                    App connections</button
-                  ><button type="button" aria-controls="planned" id="showPlan" aria-pressed="false">
-                    Figure-eight plan
-                  </button>
-                </div>
-              </div>
-              <div class="pathview gridpaper c2" id="planned" hidden>
-                <div class="pathsummary">
-                  <div class="scriptname">
-                    <img src="home/icons/julix.webp" id="pathicon" alt="" width="24" height="24" />Julix
-                    <code>figure8.jl</code>
-                  </div>
-                  <h3>Planned path</h3>
-                  <span>4 m × 2 m · 12 s per flight path</span>
-                  <div class="coord" aria-hidden="true">
-                    <span>Time <b id="pt">3.00 s</b></span
-                    ><span>X <b id="px">0.00 m</b></span
-                    ><span>Y <b id="py">0.00 m</b></span>
-                  </div>
-                </div>
-                <svg
-                  viewBox="0 0 540 294"
-                  role="img"
-                  aria-label="A horizontal figure eight with the two loops crossing at the origin. Both axes are in metres."
-                >
-                  <g stroke="var(--edge)" fill="none" stroke-width="1">
-                    <path
-                      d="M50 24V244M160 24V244M270 24V244M380 24V244M490 24V244M50 24H490M50 134H490M50 244H490"
-                    />
-                  </g>
-                  <path
-                    stroke="var(--soft)"
-                    opacity=".55"
-                    stroke-dasharray="4 5"
-                    fill="none"
-                    d="M50 134H490M270 24V244"
-                  />
-                  <g fill="var(--soft)" font-size="15" font-family="var(--mono)" text-anchor="middle">
-                    <text x="50" y="270">−2</text>
-                    <text x="160" y="270">−1</text>
-                    <text x="270" y="270">0</text>
-                    <text x="380" y="270">1</text>
-                    <text x="490" y="270">2</text>
-                    <text x="20" y="29">1</text>
-                    <text x="20" y="139">0</text>
-                    <text x="20" y="249">−1</text>
-                  </g>
-                  <path id="planline" fill="none" stroke="var(--hue)" stroke-opacity=".44" stroke-width="4" />
-                  <path id="trail" fill="none" stroke="var(--tint)" stroke-linecap="round" stroke-width="4" />
-                  <g id="point">
-                    <circle r="17" fill="var(--hue)" opacity=".25" />
-                    <circle r="7" stroke="var(--panel)" stroke-width="2" fill="var(--tint)" />
-                  </g>
-                </svg>
-              </div>
               <div id="appmap" class="map gridpaper" data-focus="0">
                 <svg
                   class="connections"

@@ -138,8 +138,7 @@ document.addEventListener("visibilitychange", () => films.forEach(refresh));
 
 // Each app owns its file. The hub graph follows those files through the flight.
 const nodes = [...document.querySelectorAll(".node")];
-const diagram = byId("appmap"),
-  plan = byId("planned");
+const diagram = byId("appmap");
 const descriptions = [
   "Articula exports the Modelica model as Hummingbird.pst, the station that Simplicial runs.",
   "Simplicial runs the controller against the station. A 0.10 N wind step pushes the aircraft east.",
@@ -154,57 +153,6 @@ nodes.forEach((button, i) =>
   }),
 );
 
-// Same time warp as Hummingbird's figure8.jl. The aircraft starts and ends at rest.
-const points = Array.from({ length: 601 }, (_, i) => {
-  const a = (i * Math.PI) / 300;
-  const q = a - (2 * Math.sin(a) + 0.5 * Math.sin(2 * a)) / 3;
-  return [2 * Math.sin(q), Math.sin(2 * q)];
-});
-const coords = points.map(([x, y]) => [(270 + 110 * x).toFixed(2), (134 - 110 * y).toFixed(2)].join(" "));
-byId("planline").setAttribute("d", "M" + coords.join("L"));
-let animation,
-  startTime,
-  previous = -1;
-function draw(i) {
-  if (i === previous) return;
-  previous = i;
-  const [x, y] = points[i];
-  byId("point").setAttribute("transform", "translate(" + coords[i] + ")");
-  byId("trail").setAttribute("d", "M" + coords.slice(Math.max(0, i - 55), i + 1).join("L"));
-  byId("pt").textContent = (3 + i / 50).toFixed(2) + " s";
-  byId("px").textContent = (Math.abs(x) < 0.005 ? 0 : x).toFixed(2) + " m";
-  byId("py").textContent = (Math.abs(y) < 0.005 ? 0 : y).toFixed(2) + " m";
-}
-function tick(time) {
-  if (startTime == null) startTime = time;
-  draw(Math.floor((time - startTime) / 20) % 600);
-  animation = requestAnimationFrame(tick);
-}
-let graphVisible = false;
-function animatePlan() {
-  cancelAnimationFrame(animation);
-  if (plan.hidden || !graphVisible) return;
-  if (reduce.matches) draw(185);
-  else animation = requestAnimationFrame(tick);
-}
-new IntersectionObserver(([entry]) => {
-  graphVisible = entry.isIntersecting;
-  animatePlan();
-}).observe(plan.parentElement);
-reduce.addEventListener("change", animatePlan);
-function switchPlan(on) {
-  plan.hidden = !on;
-  diagram.hidden = on;
-  byId("showPlan").setAttribute("aria-pressed", String(on));
-  byId("showApps").setAttribute("aria-pressed", String(!on));
-  byId("example").textContent = on
-    ? "Julix plans a 12-second figure eight. The aircraft enters at 3 seconds, crosses the pad again at 9 and returns at 15."
-    : descriptions[Number(diagram.dataset.focus)];
-  startTime = null;
-  animatePlan();
-}
-byId("showPlan").onclick = () => switchPlan(true);
-byId("showApps").onclick = () => switchPlan(false);
 const band = document.querySelector(".techs"),
   rail = band.querySelector(".logoRail"),
   group = rail.firstElementChild;

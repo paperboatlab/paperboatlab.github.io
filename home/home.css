@@ -581,7 +581,6 @@ h3 {
   grid-template-rows: 55px minmax(0, 1fr) 44px;
 }
 .fakebar,
-.modes,
 .people {
   display: flex;
   align-items: center;
@@ -593,8 +592,7 @@ h3 {
   background: var(--paper);
   font: 13px var(--mono);
 }
-.people,
-.modes {
+.people {
   margin-left: auto;
 }
 .person {
@@ -651,22 +649,6 @@ h3 {
   padding: 0 16px;
 }
 
-.modes {
-  font: 550 12px "Schibsted Grotesk";
-  gap: 1px;
-}
-.modes button {
-  padding: 7px 10px;
-  border: 1px solid transparent;
-  color: var(--soft);
-  border-radius: 6px;
-}
-.modes button[aria-pressed="true"] {
-  background: var(--panel);
-  border-color: var(--edge);
-  color: var(--ink);
-  box-shadow: 0 1px 3px #0001;
-}
 .connections.mobile {
   display: none;
 }
@@ -755,9 +737,6 @@ h3 {
   }
   .fakebar {
     padding: 0 12px;
-  }
-  .modes button {
-    padding: 6px;
   }
   .paper {
     padding: 0 7%;
@@ -1436,127 +1415,6 @@ h3 {
   }
 }
 
-.mapbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 20px;
-  border-bottom: 1px solid var(--edge);
-  background: var(--paper);
-  font-size: 16px;
-  font-weight: 600;
-}
-.mapbar button {
-  font-size: 14px;
-}
-.pathview {
-  height: clamp(285px, 25vw, 384px);
-  background-size: 16px 16px;
-  display: grid;
-  grid-template-columns: 42% 58%;
-  align-items: center;
-  padding: 12px 3%;
-}
-.pathview[hidden],
-.map[hidden] {
-  display: none;
-}
-.pathview svg {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  max-height: calc(clamp(285px, 25vw, 384px) - 24px);
-}
-.pathsummary {
-  padding-left: 6%;
-  color: var(--soft);
-  font-size: clamp(14px, 1.15vw, 19px);
-}
-.pathsummary h3 {
-  margin: 19px 0 6px;
-  font-size: clamp(22px, 2.1vw, 34px);
-  color: var(--ink);
-}
-.scriptname,
-.coord,
-.coord span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.scriptname {
-  font-weight: 600;
-  color: var(--ink);
-}
-.scriptname code {
-  font: 13px var(--mono);
-  color: var(--soft);
-  margin-left: 5px;
-}
-.coord {
-  gap: clamp(12px, 2vw, 40px);
-  margin-top: 24px;
-  font: clamp(12px, 1.08vw, 17px) var(--mono);
-}
-.coord span {
-  display: grid;
-  gap: 6px;
-  min-width: 7ch;
-}
-.coord b {
-  color: var(--ink);
-  font-weight: 500;
-  white-space: nowrap;
-}
-@media (max-width: 670px) {
-  .pathview {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
-    height: 340px;
-    padding: 16px 10px 6px;
-  }
-  .pathsummary {
-    padding: 0;
-    text-align: center;
-  }
-  .scriptname,
-  .coord {
-    justify-content: center;
-  }
-  .coord {
-    margin: 12px 0 8px;
-    gap: 26px;
-  }
-  .pathsummary h3 {
-    display: none;
-  }
-  .scriptname {
-    margin-bottom: 5px;
-  }
-  .pathview svg {
-    max-height: 198px;
-  }
-  .mapbar {
-    justify-content: center;
-    padding: 10px 4px;
-  }
-  .mapbar > span {
-    display: none;
-  }
-  .mapbar .modes {
-    margin: 0 auto;
-  }
-  .mapbar button {
-    font-size: 13px;
-  }
-}
-@media (max-width: 350px) {
-  .mapbar button {
-    font-size: 12px;
-  }
-}
-
 .upcoming .item {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 1.3fr;
@@ -1831,9 +1689,6 @@ video {
 }
 .collab figcaption {
   text-align: center;
-}
-#planned {
-  min-width: 0;
 }
 .node small {
   overflow-wrap: anywhere;
