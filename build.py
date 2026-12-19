@@ -957,7 +957,7 @@ def not_found_page(all_sites: list[dict]) -> str:
 def publish_home(out: Path) -> None:
     """Keep the landing page and its theme-paired recordings together."""
     shutil.copy(HERE / "landing.html", out / "index.html")
-    shutil.copytree(HERE / "home", out / "home", dirs_exist_ok=True)
+    shutil.copytree(HERE / "home", out / "home", dirs_exist_ok=True, ignore=shutil.ignore_patterns("montage-*"))
 
 
 def main() -> int:

@@ -99,52 +99,9 @@
       </header>
 
       <main>
-        <section class="hero" aria-label="Paperboat apps in use" aria-roledescription="slideshow">
-          <div class="screen">
-            <video
-              data-film="montage"
-              aria-hidden="true"
-              muted
-              autoplay
-              loop
-              playsinline
-              disablepictureinpicture
-              preload="none"
-            ></video>
-            <div class="veil"></div>
-            <svg id="emblem" viewBox="-2 0 96 96" fill="currentColor" role="img" aria-label="Paperboat">
-              <use href="#horizontal-logomark" />
-            </svg>
-          </div>
-          <div class="transport">
-            <button type="button" class="activeApp fold" title="Fold app icon"></button>
-            <div class="track" role="group" aria-label="Montage scenes">
-              <button
-                type="button"
-                aria-pressed="true"
-                data-start="0"
-                data-name="Articula"
-                aria-label="Show Articula"
-                title="Articula"
-              ></button
-              ><button
-                type="button"
-                data-start="14.9"
-                data-name="Simplicial"
-                aria-label="Show Simplicial"
-                title="Simplicial"
-              ></button
-              ><button type="button" data-start="42.433333" data-name="Julix" aria-label="Show Julix" title="Julix"></button
-              ><button
-                type="button"
-                data-start="56.266667"
-                data-name="Malachite"
-                aria-label="Show Malachite"
-                title="Malachite"
-              ></button>
-            </div>
-          </div>
-        </section>
+        <div class="hero">
+          <canvas id="resonance" aria-hidden="true"></canvas>
+        </div>
 
         <section class="wrap" id="apps">
           <div class="head"><h1>The apps</h1></div>

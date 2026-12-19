@@ -9,8 +9,7 @@
   let timer;
 
   async function fold(button) {
-    // The montage has one button and a separate image for each chapter.
-    const icon = button.querySelector(":scope > img, [aria-hidden=false] img");
+    const icon = button.querySelector("img");
     if (!icon || busy.has(icon)) return;
     busy.add(icon);
     const still = icon.getAttribute("src");
@@ -43,7 +42,7 @@
     clearTimeout(timer);
     if (reduced.matches || document.hidden) return;
     timer = setTimeout(() => {
-      // Check at play time so a scroll or a chapter change cannot leave a stale choice.
+      // Check at play time so a scroll cannot leave a stale choice.
       const top = header?.getBoundingClientRect().bottom ?? 0;
       const choices = [...buttons].filter((button) => {
         const rect = button.getBoundingClientRect();

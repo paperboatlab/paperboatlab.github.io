@@ -42,7 +42,7 @@ body {
   --well: #efefec;
   --faint: #e4e4df;
   --line: #55595c;
-  --hero: #f4f4f0;
+  --hero: #1235cf;
   --signal: #e96235;
   --bar-pad: clamp(14px, 2.4vw, 36px);
   --pad: max(6.5vw, 14vw - 52px, (100% - 1200px) / 2);
@@ -62,7 +62,7 @@ body {
   --well: #222225;
   --faint: #303035;
   --line: #bcbec4;
-  --hero: #141416;
+  --hero: #070a27;
   --signal: #ff885d;
   color-scheme: dark;
 }
@@ -144,8 +144,6 @@ nav,
 .ik,
 .row,
 .foot,
-.track,
-.transport,
 .head,
 .app-title {
   display: flex;
@@ -211,26 +209,30 @@ nav a:hover,
   overflow: hidden;
 }
 .hero {
+  width: 100%;
   position: relative;
-  background: var(--hero);
-  border-bottom: 1px solid var(--edge);
+  aspect-ratio: 2.55;
+  min-height: 188px;
+  isolation: isolate;
+  background: linear-gradient(35deg, #1946c9, var(--hero) 46%, #213e91);
 }
-.screen {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
+[data-mode="dark"] .hero {
+  background: linear-gradient(35deg, #0b1b3c, var(--hero) 52%, #060c18);
 }
-.screen video {
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("grain.svg");
+  mix-blend-mode: overlay;
+  opacity: 0.75;
+  mask-image: linear-gradient(122deg, #000e, #0006 48%, #000);
+}
+#resonance {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
-  object-fit: contain;
-  opacity: 0.88;
-}
-/* Diffuse the whole light frame evenly so chart lines stay sharp behind the mark. */
-[data-mode="light"] .screen video {
-  opacity: 0.7;
-}
-[data-mode="light"] .veil {
-  display: none;
 }
 .gridpaper {
   background-image: radial-gradient(
@@ -239,88 +241,6 @@ nav a:hover,
     transparent 1.15px
   );
   background-size: 19px 19px;
-}
-.veil {
-  position: absolute;
-  inset: 50% auto auto 50%;
-  transform: translate(-50%, -50%);
-  width: clamp(110px, 30%, 448px);
-  aspect-ratio: 1;
-  backdrop-filter: blur(clamp(3px, 0.44vw, 7px));
-  background: color-mix(in srgb, var(--hero) 36%, transparent);
-  mask-image: radial-gradient(closest-side, #000 22%, transparent 100%);
-  pointer-events: none;
-}
-#emblem {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: clamp(28px, 8%, 96px);
-  color: #0b0b0c;
-  pointer-events: none;
-}
-[data-mode="dark"] #emblem {
-  color: #f4f4f5;
-  filter: drop-shadow(
-    0 1px 5px color-mix(in srgb, var(--hero) 50%, transparent)
-  );
-}
-.transport {
-  position: absolute;
-  inset: auto 0 0;
-  padding: clamp(28px, 4vw, 68px) var(--bar-pad) clamp(9px, 1.4vw, 20px);
-  background: linear-gradient(transparent, color-mix(in srgb, var(--hero) 94%, transparent) 80%);
-  gap: 14px;
-  color: var(--ink);
-}
-.activeApp {
-  display: grid;
-  white-space: nowrap;
-  font-size: 15px;
-  font-weight: 580;
-}
-.scene {
-  grid-area: 1 / 1;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  opacity: var(--weight, 0);
-}
-/* The icons dissolve together. Only the dominant app's name is readable. */
-.scene[aria-hidden="true"] span {
-  visibility: hidden;
-}
-.scene img {
-  width: 28px;
-  height: 28px;
-  transform: scale(calc(0.94 + 0.06 * var(--weight, 0)));
-}
-.track {
-  gap: 6px;
-  margin-left: auto;
-}
-.track button {
-  width: clamp(32px, 5vw, 81px);
-  height: 36px;
-  position: relative;
-}
-.track button:before,
-.track button:after {
-  content: "";
-  position: absolute;
-  inset: 17px 0;
-  background: var(--line);
-  opacity: 0.23;
-}
-.track button:after {
-  background: var(--ink);
-  opacity: 0;
-  transform-origin: left;
-  transform: scaleX(var(--progress, 0));
-}
-.track button[aria-pressed="true"]:after {
-  opacity: 1;
 }
 .wrap {
   padding: clamp(42px, 5.6vw, 90px) var(--pad);
@@ -1564,26 +1484,6 @@ dt {
   .tools {
     gap: 0;
   }
-  .activeApp {
-    font-size: 13px;
-  }
-  .scene {
-    gap: 7px;
-  }
-  .scene img {
-    width: 23px;
-    height: 23px;
-  }
-  .transport {
-    gap: 9px;
-    padding-block: 10px 4px;
-  }
-  .track {
-    gap: 4px;
-  }
-  .track button {
-    width: 7vw;
-  }
   .cards,
   .upcoming .item {
     grid-template-columns: 1fr;
@@ -1615,19 +1515,12 @@ dt {
   nav a {
     padding: 6px;
   }
-  .track button {
-    width: 5vw;
-  }
 }
 
 video {
   display: block;
   width: 100%;
   pointer-events: none;
-}
-.track button:hover::before,
-.track button:focus-visible::before {
-  opacity: 0.55;
 }
 .art:hover .window {
   transform: translateY(-2px);
@@ -1715,9 +1608,6 @@ video {
   }
   .map .node {
     min-width: 0;
-  }
-  .activeApp {
-    font-weight: 600;
   }
 }
 @media (max-width: 410px) {
