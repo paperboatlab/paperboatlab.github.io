@@ -42,7 +42,7 @@ body {
   --well: #efefec;
   --faint: #e4e4df;
   --line: #55595c;
-  --hero: #1235cf;
+  --hero: #294b98;
   --signal: #e96235;
   --bar-pad: clamp(14px, 2.4vw, 36px);
   --pad: max(6.5vw, 14vw - 52px, (100% - 1200px) / 2);
@@ -214,7 +214,7 @@ nav a:hover,
   aspect-ratio: 2.55;
   min-height: 188px;
   isolation: isolate;
-  background: linear-gradient(35deg, #1946c9, var(--hero) 46%, #213e91);
+  background: linear-gradient(35deg, #315ba7, var(--hero) 46%, #263e76);
 }
 [data-mode="dark"] .hero {
   background: linear-gradient(35deg, #0b1b3c, var(--hero) 52%, #060c18);
@@ -229,14 +229,13 @@ nav a:hover,
   mask-image: linear-gradient(122deg, #000e, #0006 48%, #000);
 }
 #resonance {
+  display: block;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-}
-#resonance[role="button"] {
-  cursor: pointer;
-  outline-offset: -4px;
 }
 .gridpaper {
   background-image: radial-gradient(

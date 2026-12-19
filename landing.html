@@ -13,6 +13,7 @@
       href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%230B0B0C%22%20role%3D%22img%22%20aria-labelledby%3D%22title%22%20text-rendering%3D%22geometricPrecision%22%3E%3Ctitle%20id%3D%22title%22%3Epaperboat%20lab%3C%2Ftitle%3E%3Cstyle%3Epath%7Bfill%3A%230B0B0C%7D%40media%20(prefers-color-scheme%3Adark)%7Bpath%7Bfill%3A%23F4F4F5%7D%7D%3C%2Fstyle%3E%3Cg%20id%3D%22logomark%22%3E%3Cpath%20id%3D%22sail%22%20d%3D%22M0.85%202.1C0.96%201.08%201.06%200.95%202.1%200.81C2.89%200.7%203.7%200.65%204.51%200.67C7.52%200.74%206.02%201.62%204.91%202.48C4.07%203.12%203.32%203.86%202.66%204.68C1.59%206%200.76%207.54%200.75%204.21C0.75%203.51%200.78%202.8%200.85%202.1Z%22%2F%3E%3Cpath%20id%3D%22hull%22%20d%3D%22M2.39%2015.15C1.12%2015.05%200.94%2014.93%201.07%2013.6C1.28%2011.5%201.96%209.48%203.07%207.68C4.17%205.88%205.66%204.36%207.44%203.22C9.21%202.08%2011.22%201.36%2013.32%201.1C15.02%200.89%2014.98%201.22%2014.93%202.69C14.86%204.6%2014.86%206.51%2014.91%208.42C14.99%2011.59%2015.12%2010.45%2012.65%2011.11C11.7%2011.36%2010.79%2011.77%209.97%2012.31C9.15%2012.85%208.42%2013.52%207.81%2014.29C7.28%2014.96%207.39%2015.01%206.44%2015.11C5.09%2015.25%203.74%2015.26%202.39%2015.15Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"
     />
     <link rel="stylesheet" href="home/home.css" />
+    <script defer src="home/resonance.js"></script>
     <script defer src="home/home.js"></script>
     <script defer src="home/folds.js"></script>
   </head>
@@ -99,15 +100,14 @@
       </header>
 
       <main>
-        <div class="hero">
-          <canvas id="resonance">
+        <h1 class="hero">
+          <canvas id="resonance" role="img">
             <span>Built on open science.</span>
             <span>Designed to work together.</span>
           </canvas>
-        </div>
+        </h1>
 
-        <section class="wrap" id="apps">
-          <div class="head"><h1>The apps</h1></div>
+        <section class="wrap" id="apps" aria-label="Apps">
           <div class="cards">
             <article class="card c1">
               <a class="art" href="/articula/" aria-label="Explore Articula"

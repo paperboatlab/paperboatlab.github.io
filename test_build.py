@@ -403,8 +403,11 @@ class Homepage(unittest.TestCase):
 
     def test_homepage_banner_uses_resonance_and_the_original_mark(self) -> None:
         page = (build.HERE / "landing.html").read_text()
-        hero = page.split('<div class="hero">')[1].split("</div>")[0]
-        self.assertIn('<canvas id="resonance">', hero)
+        hero = page.split('<h1 class="hero">')[1].split("</h1>")[0]
+        self.assertIn('<canvas id="resonance" role="img">', hero)
+        self.assertIn('src="home/resonance.js"', page)
+        self.assertNotIn(">The apps<", page)
+        self.assertIn('id="apps" aria-label="Apps"', page)
         self.assertEqual(re.findall(r"<span>(.*?)</span>", hero),
                          ["Built on open science.", "Designed to work together."])
         self.assertNotIn("<svg", hero)
