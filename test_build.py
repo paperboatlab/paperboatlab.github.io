@@ -623,7 +623,7 @@ class AppPages(unittest.TestCase):
 
     def test_simplicial_station_and_flow(self) -> None:
         page = build.app_page("simplicial")
-        for text in ("station", "flow", "Board", "solver", ".pbr", "From Julix", "Packages page", "OpenCV",
+        for text in ("Scratchpad", "station", "flow", "Board", "solver", ".pbr", "From Julix", "Packages page", "OpenCV",
                      "ISA-88", "CVODE", "IDA", "C++", "WebAssembly", ".pst"):
             self.assertIn(text, page)
         self.assertNotIn("runs as an FMU", page)
