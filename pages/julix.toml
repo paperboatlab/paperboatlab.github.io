@@ -1,75 +1,125 @@
-accent = "c2"
-notice = "MATLAB is a registered trademark of The MathWorks, Inc."
+# Julix's page at /julix/ (pages/app.html). Facts from julix at v0.4.1 (v0.4.0 was tagged, never published; the release notes are
+# one-liners, so these come from git log v0.3.0..v0.4.1: Screenshot and annotate, julix#183; F1 opens the docs, julix#171; the bar's
+# icons-only fit, julix#169; a window whose server another took the place of, julix#167; Reveal in Files and Open in browser,
+# julix#220; docs/guides/take-a-screenshot.rst, docs/reference/interface.rst) and, at v0.3.0: README, docs/workbench.rst (preview tabs,
+# julix#120; undo history, julix#121 and #123; Make a package from these…, julix#125 and #129; focus mode, julix#146; the
+# keys; a narrow window, julix#164 and #165; installing JulixPlot, julix#163), docs/session.rst (writing into the opened
+# folder, julix#158, with paperboat v0.5.0's paperboat#430), docs/figures.rst (the Figure panel's Save, julix#162), the
+# v0.1.0, v0.2.0 and v0.3.0 release notes, client/Debug.tsx and Code.tsx (the debugger), client/App.tsx (figures: orbit,
+# Save), server/session.ts (clear, clc); paperboat v0.5.0's package add <git url>@<tag> (paperboat#432); simplicial v0.1.5
+# docs/user_manual.rst (From Julix); articula v0.1.1 docs/export.rst (linear models).
 label = "Julix"
-line = "A Julia workbench in the style of MATLAB®."
-lede = "Run a line, a cell or a whole script. Inspect the variables and compare figures across runs, all in one Julia session."
+line = "A Julia workbench: scripts, a console, the session's variables and the figures your code draws, in one window."
+screenshot = ""   # the showcased features show the app
+tags = ["Julia"]
+runs = "Your code runs in Paperboat's Julia runtime, in a container: nothing to install on the host but Paperboat and the app."
+about = ["You open a folder of Julia scripts and work through them: run a piece, look at the result, change it, run it again. The editor, the console, the variables and the figures share one window."]
+status = "Where it stands: v0.4.1, from the first stable line (v0.1.0), rebuilt on the new platform. Parts of its manual are not written yet."
 
-[[section]]
-title = "See the shape of your data"
-
-[[section.tab]]
-name = "Variables"
-shot = "variables"
-alt = "A matrix preview and its values in the Julia workspace"
-text = "Read a value beside the line that assigned it. A vector gets a sparkline. A matrix gets a heatmap and its dimensions. Inspect the numbers in the Workspace or try an expression in the console."
-
-[[section]]
-title = "Compare figures by run"
-
-[[section.tab]]
-name = "JulixPlot"
-shot = "results"
-alt = "The Figures tab with plots grouped by run"
-text = "JulixPlot keeps figures together by run. Open the Figures tab to compare the latest result with the one before it, without juggling separate windows."
-
-[[section.tab]]
-name = "3D plots"
+[[feature]]
+title = "Run a script, a cell or a line"
+text = "F5 or Ctrl Shift Enter runs the whole script, Ctrl Enter the cell at the cursor and Shift Enter the current line or the selection; a cell starts at a ## line. Each line's result shows at its end: a value, a sparkline for a vector, a heatmap for a matrix, or a figure to open. Focus mode (Ctrl Shift F, or View › Focus mode) collapses Files, Figure, Console and Workspace so the script takes the window; the same key brings them back as they were."
 shot = "scripts"
-alt = "A Julia script with a surface plot in the Figure panel"
-text = "Pan and zoom a line plot or orbit a surface to inspect it from another angle. Click a point on a 2D plot to pin a reading."
 
-[[section.tab]]
-name = "Export"
+[[feature]]
+title = "Figures sorted by run"
+text = "Every figure your code shows is kept under the run that drew it, in the Figures tab: the script, the time and how many figures, newest first, each with a thumbnail. Nothing opens in a window of its own, so the screen doesn't fill up with plots; open one to see it beside the editor, pan and zoom it. Close a run's figures with its ×."
+shot = "results"
+
+[[feature]]
+title = "Files land in the folder you opened"
+text = "A script writes into the folder you opened, as you: save(\"figure.svg\", fig), or a CSV it writes, lands beside the script, and the file is yours. Code runs in its file's folder, so a plain name means that folder. Julia still has no network. An example opened in place stays read-only. The Figure panel's Save key, at the right of its header, saves the figure shown as SVG or PNG, chosen by the file's extension, through the system's save dialog in the folder you opened (for an example, in your Documents folder). A JulixPlot figure saves as the script drew it, not with your pan or zoom; a figure your code showed as SVG or PNG saves as it came."
 shot = "save"
-alt = "A saved figure beside the script that drew it"
-text = "Save a figure as SVG for a paper or PNG for a presentation. Relative paths in your script resolve inside the folder you opened."
 
-[[section]]
-title = "Step through a calculation"
-
-[[section.tab]]
-name = "Debugger"
-shot = "debug"
-alt = "A paused Julia script and its call stack"
-text = "Set a breakpoint where the result starts to look wrong. Step through the script and inspect the local variables in each call."
-
-[[section.tab]]
-name = "Focus"
+[[feature]]
+title = "A narrow window"
+text = "The script keeps at least 320 px. In a window too narrow for every open panel beside it, Files, the Figure and the Workspace fold to their slim bars, the Figure kept longest. A folded panel opened again takes its place if it fits, or else lies over the script without squeezing it, and a click in the script or Escape folds it again. Widen the window and the panels come back as you left them. In a window narrower still, the bar's keys show their icons only and the menus fold into one key."
 shot = "narrow"
-alt = "The script editor in a narrow window"
-text = "Press Ctrl Shift F to give the script more room. On a narrow screen, open the panel you need while keeping the code in view."
 
-[[section]]
-title = "Design with a model"
-id = "together"
-
-[[section.tab]]
-name = "Articula"
-shot = "articula/export"
-alt = "Articula’s export dialog for a model to use in Julia"
-text = "Open the A, B, C and D matrices exported from Articula. Design a feedback gain in Julia, then choose that variable under From Julix in Simplicial."
-
-[[section.tab]]
-name = "Malachite"
-shot = "hub"
-alt = "Julia scripts and notes together in a Malachite hub"
-text = "Keep your scripts in the same hub as your notes. Embed a script in Malachite with `![[models/tank_step.jl]]` and run it from the report."
-
-[[section]]
-title = "Share the result"
-
-[[section.tab]]
-name = "Annotate"
+[[feature]]
+title = "Take and annotate a screenshot"
+text = "Alt S (View › Screenshot and annotate…) captures the window, a panel or a region, in light, dark or both, at the window's size or the docs' 1440 × 900. Mark it up with a focus, numbers, letters, arrows, boxes, text, redaction and a crop, then Copy it, or Save… it into the folder's screenshots/ with a scene file that Shots can replay to take it again, headless. The dialog and the annotate window are the same in every Paperboat app."
 shot = "annotate"
-alt = "A figure open in the screenshot annotation tool"
-text = "Press Alt S to mark the part of a plot you want a colleague to see. To share the calculation too, select the Julia files and choose Make a package from these… in Files."
+
+[[feature]]
+title = "Debug a script"
+text = "Click the margin, or press F9, for a breakpoint: on or off, or with a condition that is Julia code read where it stops. Start debugging from the Debug tab and step with the keys in the run notch: the call stack shows each frame with its locals, and Watch reads expressions in the frame."
+shot = "debug"
+
+[[feature]]
+title = "Work in your lab notebook's hub"
+text = "Julix opens a Malachite hub as well as a folder, so the scripts sit beside the notes, data and results they belong to, and Malachite's history keeps the scripts' versions with the notes'. The hub's menu opens the same hub in Malachite, where a note can embed a script as a run card with its output and figures."
+shot = "hub"
+
+[[feature]]
+title = "F1 opens these docs where you are"
+text = "F1 on a panel or a dialog (Files, the Console, Settings, the command search) opens that part's section in the docs of the Julix version you run, and a notification's Learn more opens its entry in the message reference. In the script's text and the Console's line F1 still opens Julia's docs."
+
+[[feature]]
+title = "Find a file's place, look at a web page"
+text = "A tab's menu has Reveal in Files: Files opens, the folders open down to the script, and it is chosen and scrolled to. A .html file shows its source with a bar above it, and Open in browser in its menu shows the page itself in your browser, served from the folder so its links and images work. Open in, in a file's menu, opens a file another app takes (a .mo, .pst or .md) there."
+
+[[feature]]
+title = "Julix says when its server is gone"
+text = "When nothing answers at the window's address any more, or another Julix server took its place and knows nothing of what the window shows, the window says so and takes nothing else until you choose: Reload opens Julix again there once it runs, and in a Paperboat window Close window closes it."
+
+[[feature]]
+title = "Check variables, try things in the console"
+text = "Variables lists what the session holds, with types, sizes and a preview, updated after every run. The console runs an expression in the same session as the scripts."
+shot = "variables"
+
+[[feature]]
+title = "Look at a script without keeping it"
+text = "A script you only look at opens in one preview tab, its name in italic: a click in Files, a search result, a run's error line, a debug stop. The next one takes its place, so browsing a folder leaves one tab. Typing in it, running it, a double click, Pin or Keep open (also in Ctrl K) keeps it. Up to twelve kept tabs stay open; the preview doesn't count. Settings › Editor › Preview tabs turns it off."
+
+[[feature]]
+title = "Undo in scripts and in Files"
+text = "Each script keeps its own undo while another one shows, and a change made on disk comes in as one step that Ctrl Z takes back. In Files, a rename, a move (a drag included), a new script or folder, Duplicate and Move to trash are steps too: Ctrl Z and Ctrl Shift Z in the tree, and Edit › Undo names the step (\"Undo rename of fit.jl\"). The disk is checked before an undo or redo; when something is in the way it says why and changes nothing. Move to trash no longer asks, and ⋯ › Trash lists what went there to restore it. A drag of a folder of over 100 files still asks first."
+
+[[feature]]
+title = "Make a package from your scripts"
+text = "Choose .jl files in Files with Ctrl or Shift click, then Make a package from these… in their menu (Ctrl K has it too). They become a Julia package named after yours (my-tools is MyTools) that includes your files and exports their top-level functions. The dialog warns when a package of that name is installed from elsewhere, and Add files… brings in the folder's other files that something takes, a .pss subsystem for one. In a hub it goes in the hub's packages/ and travels with the hub; otherwise in a folder you choose. The files are copied, never moved. Installed for you, using MyTools works in every folder, and Save as .pbpkg… makes one file to share."
+
+[[feature]]
+title = "3D figures"
+text = "JulixPlot draws 3D axes too, to orbit, pan and zoom."
+
+[[feature]]
+title = "Start afresh mid-script"
+text = "clear() on a line of its own starts the session afresh in the middle of a script, and clc() clears the console."
+
+[[feature]]
+title = "Shared with Simplicial"
+text = "While Julix is open, Simplicial lists the session's variables under From Julix after every run, and a block's setting can bind to one."
+
+[[feature]]
+title = "Linear models from Articula"
+text = "Articula exports a model's A, B, C and D as a Julia file: include it in a script to design a controller, and Articula's Import › Linear model takes the gain back into the model."
+
+[[compare]]
+with = "Plain scripts, not notebooks"
+text = "Notebook tools keep the code and its output in one document. Julix works on plain .jl files that run wherever Julia does; the outputs stay in the window. Julia itself runs in a container, so it isn't installed on the computer."
+
+[[step]]
+title = "Install it"
+code = "paperboat app install julix"
+text = "Installing pulls the Julia runtime too. Julia packages install once, for you, in every folder: from the Launcher's Packages page or with paperboat package add julia <name>. One installed while Julix is open works with using at once; an update takes effect after a session restart."
+
+[[step]]
+title = "Install JulixPlot yourself (optional)"
+code = "paperboat package add julia https://github.com/paperboatlab/JulixPlot.jl@v0.2.0"
+text = "Julix adds JulixPlot, its figures, to a folder's project when you don't have it. To have it once, for every folder, add it from its repository at a release: Paperboat 0.5.0 installs the commit that tag names. JulixPlot isn't in Julia's General registry, so adding it by name fails."
+
+[[step]]
+title = "Open a folder"
+code = "paperboat app open julix ~/work/tank-level"
+text = "A folder of .jl scripts, or a Malachite hub; the read-only examples are in every one. Without one it opens on the Start page."
+
+[[step]]
+title = "Run a cell"
+code = "## A first cell\nx = range(0, 10; length = 100)\ny = sin.(x)"
+text = "Put the cursor in the cell and press Ctrl Enter; x and y appear under Variables."
+
+[works]
+apps = ["Simplicial", "Articula", "Malachite"]
+text = "Julix shares its variables with Simplicial, includes the linear models Articula exports, and works in a Malachite hub, where a note runs a script and shows its figures."
