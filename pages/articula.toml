@@ -15,14 +15,8 @@ text = "Find a motor, a spring or a sensor in the Modelica Standard Library and 
 [[section.tab]]
 name = "Connections"
 shot = "diagram"
-alt = "A motor and load with their Modelica source beside the diagram"
+alt = "A DC motor coupled to a load through a spring and damper, beside its Modelica source"
 text = "Wire a motor to a load just as you would on a schematic. Modelica works out how the quantities depend on one another. Check the equation and variable counts as you go."
-
-[[section.tab]]
-name = "Layout"
-shot = "turned"
-alt = "Rotated components with their connections intact"
-text = "Turn a part with R or flip it with F. The wires follow its ports, so you can rearrange a crowded diagram without reconnecting the parts."
 
 [[section]]
 title = "Simulate and plot"
@@ -33,12 +27,6 @@ shot = "simulate"
 alt = "Simulation results with the variables browser and time plots"
 text = "Press Ctrl R to simulate. Pick the variables you want to plot against time, or plot one against another. Compare motor speed and current as the load changes."
 
-[[section.tab]]
-name = "Focus"
-shot = "narrow"
-alt = "The model and variables in a narrow Articula window"
-text = "Open the Variables sheet to choose a signal on a small screen. Switch to focus mode with Ctrl Shift F when you want more room for the model."
-
 [[section]]
 title = "Try a different value"
 
@@ -46,7 +34,7 @@ title = "Try a different value"
 name = "Parameters"
 shot = "resimulate"
 alt = "New and previous responses on the same plot"
-text = "Change a parameter after a run and choose Re-simulate. The previous curve stays visible as a dashed line. Choose Keep in model to save the new value in the Modelica file."
+text = "Increase the load inertia and choose Re-simulate. The motor takes longer to reach the same speed. Dashed lines show the previous run. Choose Keep in model to save the new value in the Modelica file."
 
 [[section]]
 title = "Watch the motion in 3D"
@@ -54,15 +42,21 @@ title = "Watch the motion in 3D"
 [[section.tab]]
 name = "Playback"
 shot = "3d"
-alt = "A simulated double pendulum in the 3D view"
-text = "Play back a MultiBody simulation and follow the joints through the motion. Compare the direction of a swing with the angle you see on the plot."
+alt = "The Hummingbird quadrotor lifts off in Articula beside its time plots"
+text = "Play back a MultiBody simulation and orbit the model. Watch the quadrotor lift off as the contact force falls to zero."
 
 [[section]]
 title = "Take the model further"
 id = "together"
 
 [[section.tab]]
-name = "Export"
+name = "Simplicial"
 shot = "export"
-alt = "The export dialog for a Modelica model"
-text = "Export a station for Simplicial or send the linear model’s A, B, C and D matrices to Julix to design a controller. Link the original `.mo` file in a Malachite note so readers can open it in Articula."
+alt = "Articula set to export Hummingbird as a Simplicial station"
+text = "Export a station for Simplicial. The four motor commands become inputs to the model. Wire them to a controller and feed the measured motion back into the flow."
+
+[[section.tab]]
+name = "Julix"
+shot = "linear"
+alt = "Articula set to export the linear model as Julia code"
+text = "Linearize the model at an operating point. Open the exported A, B, C and D matrices in Julix to design a controller."

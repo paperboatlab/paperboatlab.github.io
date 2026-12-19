@@ -160,7 +160,8 @@ def checkout(work: Path, name: str, url: str, fetch: bool = False) -> Path:
     if LOCAL and (LOCAL / Path(url).stem / ".git").exists():
         return LOCAL / Path(url).stem
     if not path.exists():
-        subprocess.run(["git", "clone", "-q", "--filter=blob:none", url, str(path)], check=True)
+        # We archive historical tags too. Fetch their files up front so git archive can run offline.
+        subprocess.run(["git", "clone", "-q", url, str(path)], check=True)
     elif fetch and git_ok(path, "remote", "get-url", "origin"):
         subprocess.run(
             ["git", "-C", str(path), "fetch", "-q", "--tags", "--prune", "origin", "+refs/heads/*:refs/remotes/origin/*"],

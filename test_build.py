@@ -583,6 +583,29 @@ class AppPages(unittest.TestCase):
             for theme in ("light", "dark"):
                 self.assertIn(b"ANIM", (build.PAGES / "malachite" / f"{shot}-{theme}.webp").read_bytes()[:64])
 
+    def test_explore_demonstrations_loop_in_both_themes(self) -> None:
+        for app, shot in (("articula", "3d"), ("julix", "results"), ("malachite", "chain")):
+            page = build.app_page(app)
+            for mode in ("light", "dark"):
+                name = f"{shot}-{mode}.webp"
+                self.assertIn(name, page)
+                with (build.PAGES / app / name).open("rb") as media:
+                    header = media.read(64)
+                self.assertIn(b"ANIM", header, name)
+                start = header.index(b"ANIM") + 12
+                self.assertEqual(header[start:start + 2], bytes(2), name)
+
+    def test_explore_subsections(self) -> None:
+        for app in build.APPS:
+            page = build.app_page(app)
+            self.assertNotIn(">Focus</button>", page)
+            self.assertNotIn("Ctrl Shift F", page)
+        self.assertNotIn(">Layout</button>", build.app_page("articula"))
+        self.assertNotIn("Replay", build.app_page("simplicial"))
+        julix = build.app_page("julix")
+        for text in (">Figures</button>", ">Board</button>", "board-light.webp", "board-dark.webp"):
+            self.assertIn(text, julix)
+
     def test_articula_model_to_station(self) -> None:
         page = build.app_page("articula")
         for text in ("Modelica Standard Library", "Re-simulate", "MultiBody", "station for Simplicial", "Julix"):
@@ -591,7 +614,8 @@ class AppPages(unittest.TestCase):
 
     def test_simplicial_station_and_flow(self) -> None:
         page = build.app_page("simplicial")
-        for text in ("station", "flow", "Board", "solver", ".pbr", "From Julix", "Packages page", "OpenCV"):
+        for text in ("station", "flow", "Board", "solver", ".pbr", "From Julix", "Packages page", "OpenCV",
+                     "ISA-88", "CVODE", "IDA", "C++", "WebAssembly", ".pst"):
             self.assertIn(text, page)
         self.assertNotIn("runs as an FMU", page)
 

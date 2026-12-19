@@ -1,55 +1,55 @@
 accent = "c0"
 label = "Simplicial"
 line = "One station, many experiments."
-lede = "Model the equipment in a station. Wire a flow to control it and watch the results on a board that follows the simulation."
+lede = "Keep the equipment in a station and the control logic in a flow. Try a new controller without rebuilding the model."
 
 [[section]]
-title = "Keep the equipment separate"
+title = "Station and flow"
 
 [[section.tab]]
 name = "Station"
 shot = "setup"
-alt = "The pendulum station with its initial conditions and 3D view"
-text = "Set up the parts, properties and initial conditions in a station. Try several controllers on the same pendulum by giving each one its own flow."
+alt = "Hummingbird in the 3D station view above its landing pad"
+text = "Simplicial borrows a distinction from ISA-88. The station describes the equipment. The flow defines what it should do. Export a Modelica model from Articula to turn it into a station."
 
 [[section.tab]]
 name = "Flow"
 shot = "flow"
-alt = "A controller wired to the pendulum on the flow canvas"
-text = "Connect outputs to inputs to build a feedback loop. Choose Arrange to tidy the wiring. A block setting can be a number, a variable or a formula such as `kp / 5`."
+alt = "The figure-eight reference, position and attitude controllers, motor mixer and quadrotor connected in a feedback loop"
+text = "Follow the reference across the top row. The controller sends four motor commands down to the quadrotor, and measured motion feeds back into the controller. A single wire can carry a whole vector."
 
 [[section]]
-title = "Watch a run unfold"
+title = "Build a simulation board"
 
 [[section.tab]]
 name = "Board"
-shot = "run"
-alt = "The station, control flow and live plots on the Board"
-text = "Add a scope, display or switch to the flow and it appears on the Board. Arrange the instruments in tabs. Replay a run to see the plots and the 3D view move together."
-
-[[section.tab]]
-name = "Results"
-shot = "annotate"
-alt = "Marking a simulation screenshot for a report"
-text = "Each run saves its samples in a `.pbr` results file. Replay the moment a signal starts to drift, then use Alt S to mark it on a screenshot for your report."
+shot = "board"
+alt = "Hummingbird motor speeds and loads on the Simplicial Board"
+text = "Add scopes and displays to the flow, then arrange them on the Board. Put related signals on the same tab so you can compare them as the simulation runs. Save the results in a `.pbr` file."
 
 [[section]]
-title = "Choose the time step"
+title = "Use familiar solvers"
 
 [[section.tab]]
 name = "Solver"
 shot = "solver"
-alt = "Fixed step and adaptive solver settings for a flow"
-text = "Choose a fixed step for a sampled controller, or use an adaptive solver and set its tolerances. The sample time view colours the blocks by how often they run."
+alt = "Simplicial’s solver menu with CVODE, IDA and fixed-step options"
+text = "Articula and Simplicial both offer the industry-standard SUNDIALS solvers CVODE and IDA. Match the solver and tolerances when comparing runs, or choose a fixed step for a sampled controller."
 
 [[section]]
-title = "Extend the block library"
+title = "Build your own station"
 
 [[section.tab]]
-name = "Toolkits"
+name = "C++"
+shot = "pantograph"
+alt = "A C++ station simulating a train pantograph beneath an overhead wire"
+text = "Write a station in C++ and pack it with `paperboat pack`. Paperboat compiles the code to WebAssembly and includes it in the portable `.pst` file. Open it in Simplicial on another supported computer without a C++ compiler."
+
+[[section.tab]]
+name = "Python and Julia"
 shot = "toolkit"
-alt = "A toolkit station with a camera view and image processing blocks"
-text = "Install toolkits for control, optimisation, OpenCV or mesh operations from the Launcher’s Packages page. You can also bundle your own subsystems into a package to share."
+alt = "A custom station with camera input, image processing and a live dashboard"
+text = "You can also write a station in Python or Julia. Paperboat starts the matching runtime. Add tools such as OpenCV or optimisation blocks from the Launcher’s Packages page."
 
 [[section]]
 title = "Connect the other apps"
@@ -57,18 +57,18 @@ id = "together"
 
 [[section.tab]]
 name = "Articula"
-shot = "articula"
-alt = "An Articula model represented by a block on the canvas"
-text = "Export a Modelica model from Articula as a station. Its parameters become station properties. Wire the model’s inputs and outputs into your controller."
+shot = "articula/export"
+alt = "Exporting a Modelica model from Articula as a Simplicial station"
+text = "Export a station from Articula and connect the model’s inputs and outputs to your flow. Here the model handles the motor drives and the flow steers the aircraft."
 
 [[section.tab]]
 name = "Julix"
 shot = "julix"
-alt = "Choosing a Julix variable for a block setting"
+alt = "The feedback gains computed in Julix with the results in the Workspace"
 text = "Calculate a gain in Julia and select it under From Julix in the block settings. Bind the variable to the block to use the result in your flow."
 
 [[section.tab]]
 name = "Malachite"
-shot = "malachite/chain"
-alt = "A Simplicial flow embedded in a Malachite lab note"
-text = "Type `![[flows/mix.psf]]` in a Malachite note to show the blocks and wires from that file. Open the flow in Simplicial to edit or run it."
+shot = "malachite/mixer"
+alt = "The Rotor mixer subsystem embedded in the flight report"
+text = "Write `![[tracking.psf#Rotor mixer]]` in a Malachite note to show the subsystem beside the explanation. Open it in Simplicial to edit or run the flow."

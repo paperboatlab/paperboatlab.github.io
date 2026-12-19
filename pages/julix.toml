@@ -14,24 +14,30 @@ alt = "A matrix preview and its values in the Julia workspace"
 text = "Read a value beside the line that assigned it. A vector gets a sparkline. A matrix gets a heatmap and its dimensions. Inspect the numbers in the Workspace or try an expression in the console."
 
 [[section]]
-title = "Compare figures by run"
+title = "No more figure windows cluttering the screen"
 
 [[section.tab]]
-name = "JulixPlot"
+name = "Figures"
 shot = "results"
-alt = "The Figures tab with plots grouped by run"
-text = "JulixPlot keeps figures together by run. Open the Figures tab to compare the latest result with the one before it, without juggling separate windows."
+alt = "Switching plots in Figures, dragging a cost surface onto the Board and resizing it next to two plots"
+text = "JulixPlot groups figures by run. Click a thumbnail to inspect a plot beside your script, or drag it onto a Board to compare several plots at once."
+
+[[section.tab]]
+name = "Board"
+shot = "board"
+alt = "A custom Julix Board with the fitted curve and residuals on the left and a 3D cost surface on the right"
+text = "Choose Arrange to move plots and drag their corners to resize them. Line up the fitted curve and residuals to see where the model misses, then enlarge the cost surface to compare parameter choices."
 
 [[section.tab]]
 name = "3D plots"
 shot = "scripts"
-alt = "A Julia script with a surface plot in the Figure panel"
+alt = "A 3D surface showing tracking error along Hummingbird’s figure eight"
 text = "Pan and zoom a line plot or orbit a surface to inspect it from another angle. Click a point on a 2D plot to pin a reading."
 
 [[section.tab]]
 name = "Export"
 shot = "save"
-alt = "A saved figure beside the script that drew it"
+alt = "Saving the step response as an SVG from the Figure panel"
 text = "Save a figure as SVG for a paper or PNG for a presentation. Relative paths in your script resolve inside the folder you opened."
 
 [[section]]
@@ -43,27 +49,21 @@ shot = "debug"
 alt = "A paused Julia script and its call stack"
 text = "Set a breakpoint where the result starts to look wrong. Step through the script and inspect the local variables in each call."
 
-[[section.tab]]
-name = "Focus"
-shot = "narrow"
-alt = "The script editor in a narrow window"
-text = "Press Ctrl Shift F to give the script more room. On a narrow screen, open the panel you need while keeping the code in view."
-
 [[section]]
 title = "Design with a model"
 id = "together"
 
 [[section.tab]]
 name = "Articula"
-shot = "articula/export"
+shot = "articula/linear"
 alt = "Articula’s export dialog for a model to use in Julia"
 text = "Open the A, B, C and D matrices exported from Articula. Design a feedback gain in Julia, then choose that variable under From Julix in Simplicial."
 
 [[section.tab]]
 name = "Malachite"
-shot = "hub"
-alt = "Julia scripts and notes together in a Malachite hub"
-text = "Keep your scripts in the same hub as your notes. Embed a script in Malachite with `![[models/tank_step.jl]]` and run it from the report."
+shot = "malachite/equations"
+alt = "Julia gains and their calculated values beside the flight control equation in Malachite"
+text = "Keep your scripts in the same hub as your notes. Embed a script in Malachite with `![[julia/gains.jl]]` and run it from the report."
 
 [[section]]
 title = "Share the result"
@@ -71,5 +71,5 @@ title = "Share the result"
 [[section.tab]]
 name = "Annotate"
 shot = "annotate"
-alt = "A figure open in the screenshot annotation tool"
-text = "Press Alt S to mark the part of a plot you want a colleague to see. To share the calculation too, select the Julia files and choose Make a package from these… in Files."
+alt = "The Julix screenshot menu open over a cost surface"
+text = "Press Alt S to capture a figure, then mark the part of a plot you want a colleague to see. To share the calculation too, select the Julia files and choose Make a package from these… in Files."

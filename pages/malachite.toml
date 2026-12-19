@@ -9,13 +9,13 @@ title = "A hub for your research"
 [[section.tab]]
 name = "Graph"
 shot = "graph"
-alt = "A graph connecting the model, notes and scripts in the Pendulum lab hub"
-text = "Follow the links from a bench note to the pendulum model, its controller and the plots they produced. Each point in the graph opens a file in your project."
+alt = "Hummingbird’s notes, Modelica model, control flow and Julia scripts on the hub graph"
+text = "Follow the flight report back to the quadrotor model, the controller and the scripts behind the plots. Each point in the graph opens a file in your project."
 
 [[section.tab]]
 name = "Files"
 shot = "hub"
-alt = "Open a hub in Malachite"
+alt = "The Hummingbird hub with project files, the index note and backlinks"
 text = "Open a folder as a hub. Keep your notes, data and scripts in the layout you like. Articula, Simplicial and Julix can open the same folder."
 
 [[section.tab]]
@@ -36,7 +36,7 @@ title = "Write in Markdown"
 [[section.tab]]
 name = "Equations"
 shot = "equations"
-alt = "Editing the cart pendulum equations in place"
+alt = "The acceleration equation and a linked Julia calculation in the flight report"
 text = "Write the equation of motion beside your observations. Type LaTeX and watch the formula take shape, then click it to make a change."
 
 [[section.tab]]
@@ -58,8 +58,8 @@ id = "together"
 [[section.tab]]
 name = "Model and flow"
 shot = "chain"
-alt = "The pendulum model and its feedback loop embedded in a note"
-text = "Embed an Articula model and its Simplicial flow in the same note. Follow the wires through the controller, then open the flow in Simplicial to run it."
+alt = "The flight control diagram, acceleration equation, Julia gains and Simplicial rotor mixer in one note"
+text = "Trace the feedback loop from a diagram to the code behind it. Type `![[tracking.psf#Rotor mixer]]` to show just the mixer, then open the flow in Simplicial to run it."
 
 [[section.tab]]
 name = "Scripts"
