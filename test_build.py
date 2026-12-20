@@ -240,7 +240,8 @@ class BuildVersioningTests(unittest.TestCase):
             # The app's page at /<app>/: its Docs links open its guide, on Getting started.
             self.assertIn('href="/docs/julix/"', (out / "julix/index.html").read_text())
             self.assertTrue((out / "julix/tile.png").exists())
-            self.assertIn("An engineering environment", (out / "index.html").read_text())
+            self.assertEqual((out / "index.html").read_bytes(), (build.HERE / "landing.html").read_bytes())
+            self.assertTrue((out / "home/media/simplicial-dark.mp4").is_file())
 
             # The platform's docs from before its hub: nothing at /paperboat/ or /docs/paperboat/.
             self.assertFalse((out / "paperboat").exists())
@@ -367,38 +368,245 @@ class LinkCheck(unittest.TestCase):
             self.assertEqual(build.links_report(site, "https://paperboatlab.org/"), 0)
 
 
+class Homepage(unittest.TestCase):
+    def test_modular_apps_shows_only_the_project_connections(self) -> None:
+        page = (build.HERE / "landing.html").read_text()
+        section = page.split("<h2>Modular apps, one project</h2>")[1].split("</article>")[0]
+        self.assertIn('id="appmap"', section)
+        self.assertEqual(section.count('aria-controls="example"'), len(build.APPS))
+        self.assertNotIn('id="planned"', section)
+        self.assertNotIn('id="showPlan"', section)
+        self.assertNotIn('figure eight', section.lower())
+
+    def test_packages_follow_the_open_source_projects(self) -> None:
+        page = (build.HERE / "landing.html").read_text()
+        section = page.split("<h2>Never reinvent the wheel</h2>")[1].split("<h2>Repeatable by design</h2>")[0]
+        self.assertIn('<h2>Extensible</h2>', section)
+        self.assertIn('href="https://github.com/paperboatlab/paperboat-index"', section.split("</ul>")[-1])
+        packages = section.split('<h2>Extensible</h2>')[1].split("</ul>")[0]
+        for repo, title in (
+            ("paperboatlab/simplicial-toolkit-opencv", "OpenCV"),
+            ("paperboatlab/simplicial-toolkit-optimization", "Optimization"),
+        ):
+            self.assertIn(f'href="https://github.com/{repo}"', packages)
+            self.assertIn(f"<strong>{title}</strong>", packages)
+
+    def test_fold_buttons_have_resting_icons_and_animation_strips(self) -> None:
+        page = (build.HERE / "landing.html").read_text()
+        self.assertIn('src="home/folds.js"', page)
+        apps = re.findall(r'<button[^>]+class="fold"[^>]*>\s*<img[^>]+src="home/icons/(\w+)\.webp"', page)
+        self.assertCountEqual(apps, [*build.APPS, "chiselwork"])
+        for app in apps:
+            for suffix in (".webp", "-fold.webp"):
+                image = build.HERE / "home/icons" / (app + suffix)
+                self.assertEqual(image.read_bytes()[8:12], b"WEBP", image)
+
+    def test_homepage_banner_uses_resonance_and_the_original_mark(self) -> None:
+        page = (build.HERE / "landing.html").read_text()
+        hero = page.split('<h1 class="hero">')[1].split("</h1>")[0]
+        self.assertIn('<canvas id="resonance" role="img">', hero)
+        self.assertIn('src="home/resonance.js"', page)
+        self.assertNotIn(">The apps<", page)
+        self.assertIn('id="apps" aria-label="Apps"', page)
+        self.assertEqual(re.findall(r"<span>(.*?)</span>", hero),
+                         ["Built on open science.", "Designed to work together."])
+        self.assertNotIn("<svg", hero)
+        self.assertIn('id="horizontal-logomark"', page)
+        self.assertNotIn("<video", hero)
+        self.assertNotIn("<button", hero)
+
+    def test_faq_has_answers_and_next_steps(self) -> None:
+        page = (build.HERE / "landing.html").read_text()
+        faq = page.split('id="faq"', 1)[1].split("</section>", 1)[0]
+        entries = re.findall(r"<details>(.*?)</details>", faq, re.S)
+        self.assertTrue(entries)
+        for entry in entries:
+            self.assertRegex(entry, r"<summary>[^<]+\?</summary>")
+            self.assertRegex(entry, r"<p>\s*\S")
+        self.assertIn('href="/download/"', faq)
+        self.assertIn("open-an-example.html", faq)
+
+    def test_published_home_has_both_edits_and_posters(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            site = Path(temp)
+            build.publish_home(site)
+            page = (site / "index.html").read_text()
+            for asset in re.findall(r'(?:src|href)="(home/[^"]+)"', page):
+                self.assertTrue((site / asset).is_file(), asset)
+            for font in re.findall(r'url\("([^"]+)"\)', (site / "home/home.css").read_text()):
+                self.assertTrue((site / "home" / font).is_file(), font)
+            films = re.findall(r"<video[^>]+>", page)
+            self.assertCountEqual([re.search(r'data-film="(\w+)"', v)[1] for v in films],
+                                  list(build.APPS))
+            for video in films:
+                for attr in ("muted", "autoplay", "loop", "playsinline"):
+                    self.assertIn(attr, video)
+                self.assertNotIn("controls", video)
+            for film in (*build.APPS, "montage"):
+                for theme in ("light", "dark"):
+                    for ext in ("mp4", "webp"):
+                        asset = site / "home/media" / f"{film}-{theme}.{ext}"
+                        self.assertGreater(asset.stat().st_size, 0, asset)
+            for app in build.APPS:
+                self.assertIn(f'href="/{app}/"', page)
+                self.assertIn(f'href="/docs/{app}/"', page)
+
+
 class AppPages(unittest.TestCase):
     def test_every_page_renders_and_links_its_manual(self) -> None:
-        for content in sorted(build.PAGES.glob("*.toml")):
-            app = content.stem
+        for app in build.APPS:
             page = build.app_page(app)
             self.assertNotIn("{{", page, app)
             self.assertIn(f'data-app="{app}"', page)
-            self.assertIn(f'href="/docs/{app}/"', page)   # the Docs links open its guide (on its Getting started)
-            self.assertNotIn('href="/apps/', page, app)
+            self.assertIn(f'href="/docs/{app}/"', page)
+            self.assertIn('href="/download/"', page)
+            self.assertIn('href="/#apps"', page)
+            self.assertIn('href="/#faq"', page)
+            self.assertIn(f'href="https://github.com/paperboatlab/{app}"', page)
+            self.assertNotIn('href="/apps/', page)
+            self.assertNotIn("Screenshot to come", page)
             self.assertTrue((build.PAGES / app / "tile.png").exists(), app)
-            c = tomllib.loads(content.read_text())
-            for f in c["feature"] + c.get("together", []) + [c.get("connect", {})]:   # each shot has its pictures
-                if f.get("shot"):
-                    for t in ("light", "dark"):
-                        self.assertTrue((build.PAGES / app / f"{f['shot']}-{t}.webp").exists(), f"{app}: {f['shot']}-{t}.webp")
-            if c.get("connect"):   # the map: the drawn graph inline, and every edge in words too
-                self.assertIn('<figure class="map"><div class="graph"><svg', page, app)
-                self.assertEqual(page.count('<li><span class="ends">'), len(c["connect"]["edge"]), app)
-            if c.get("works"):   # the strip links to the map
-                self.assertIn('href="/malachite/#together"', page, app)
-            if c.get("screenshot"):
-                self.assertTrue((build.PAGES / app / "light.webp").exists() and (build.PAGES / app / "dark.webp").exists(), app)
+            self.assertIn(f'href="/{app}/"', (build.HERE / "landing.html").read_text())
 
-    @unittest.skipUnless((Path(build.HERE) / "work/platform/.git").exists(), "needs the platform checkout (CI: work/platform)")
+    def test_explore_uses_the_homepage_artwork(self) -> None:
+        for app in build.APPS:
+            page = build.app_page(app)
+            self.assertIn('data-mode="light"', page)
+            self.assertIn('muted autoplay loop playsinline', page)
+            self.assertNotIn(" controls", page.split("<video")[1].split(">")[0])
+            self.assertIn(f'poster="/home/media/{app}-light.webp"', page)
+            self.assertIn(f'src="/home/icons/{app}.webp"', page)
+            for asset in ("home.css", "explore.css", "explore.js", "folds.js"):
+                self.assertIn(f'"/home/{asset}"', page)
+                self.assertTrue((build.HERE / "home" / asset).is_file())
+
+    def test_each_example_has_a_caption_and_two_real_screenshots(self) -> None:
+        for app in build.APPS:
+            page = build.app_page(app)
+            groups = tomllib.loads((build.PAGES / f"{app}.toml").read_text())["section"]
+            self.assertEqual(page.count('class="feature split"'), len(groups))
+            self.assertEqual(page.count('class="choices"'), sum(len(s["tab"]) > 1 for s in groups))
+            for section in groups:
+                self.assertTrue(section["tab"])
+                for tab in section["tab"]:
+                    self.assertTrue(all(tab[k] for k in ("name", "text", "shot", "alt")))
+                    shot = tab["shot"]
+                    for theme in ("light", "dark"):
+                        file = f"{shot}-{theme}.webp"
+                        self.assertIn(file + '"', page)
+                        asset = build.PAGES / (file if "/" in shot else f"{app}/{file}")
+                        self.assertEqual(asset.read_bytes()[8:12], b"WEBP", str(asset))
+
+    def test_first_example_is_selected_and_the_others_keep_their_space(self) -> None:
+        for app in build.APPS:
+            for group in build.app_page(app).split('<section class="feature split"')[1:]:
+                section = group.split("</section>")[0]
+                n = section.count('class="shot"')
+                self.assertGreater(n, 0)
+                self.assertEqual(section.count('aria-pressed="true"'), int(n > 1))
+                self.assertEqual(section.count('aria-pressed="false"'), n - 1)
+                self.assertEqual(section.count('<p hidden>'), n - 1)
+                self.assertEqual(section.count('aria-haspopup="dialog" hidden'), n - 1)
+                self.assertIn('aria-live="polite"><p>', section)
+
+    def test_explore_escapes_text_and_handles_inline_code(self) -> None:
+        t = {"name": "A & B", "shot": "run", "text": "Test `x < y` & <tag>", "alt": 'A "plot"'}
+        page = build.explore_section({"title": "<title>", "tab": [t]})
+        self.assertIn("&lt;title&gt;", page)
+        self.assertIn("<code>x &lt; y</code> &amp; &lt;tag&gt;", page)
+        self.assertIn('alt="A &quot;plot&quot;"', page)
+        self.assertNotIn('class="choices"', page)
+
+    def test_explore_release_gates_hide_unavailable_examples(self) -> None:
+        early = {"name": "Early", "shot": "early", "text": "A", "alt": "A"}
+        late = dict(early, name="Later", shot="later", since="julix 0.9.0")
+        section = {"title": "Plot", "tab": [late, early]}
+        before = build.explore_section(build.gate(section, {"julix": "v0.8.0"}))
+        after = build.explore_section(build.gate(section, {"julix": "v0.9.0"}))
+        self.assertNotIn("later-light", before)
+        self.assertNotIn('class="choices"', before)
+        self.assertIn('aria-pressed="true">Later', after)
+        self.assertIn('aria-pressed="false">Early', after)
+        self.assertEqual(build.explore_section({"title": "Empty", "tab": []}), "")
+
+    def test_explore_describes_the_apps_without_release_notes(self) -> None:
+        for app in build.APPS:
+            page = build.app_page(app)
+            self.assertNotRegex(re.sub(r"<[^>]+>", " ", page), r"\bv?\d+\.\d+\.\d+\b")
+            self.assertNotIn("Where it stands", page)
+            self.assertNotIn("Compared with other tools", page)
+            self.assertIn('id="together"', page)
+
+    def test_malachite_notebook(self) -> None:
+        page = build.app_page("malachite")
+        self.assertIn("Everything is now in one place.", page)
+        self.assertIn("<code>![[design/lqr.jl]]</code>", page)
+        for shot in ("hub", "syntax", "equations", "media", "housekeeping", "graph", "views", "apps-in-a-note",
+                     "cells", "restore", "toctree", "export-site", "chain"):
+            self.assertIn(f"{shot}-light.webp", page)
+        for shot in ("syntax", "cells", "restore"):
+            for theme in ("light", "dark"):
+                self.assertIn(b"ANIM", (build.PAGES / "malachite" / f"{shot}-{theme}.webp").read_bytes()[:64])
+
+    def test_explore_demonstrations_loop_in_both_themes(self) -> None:
+        for app, shot in (("articula", "3d"), ("julix", "results"), ("malachite", "chain")):
+            page = build.app_page(app)
+            for mode in ("light", "dark"):
+                name = f"{shot}-{mode}.webp"
+                self.assertIn(name, page)
+                with (build.PAGES / app / name).open("rb") as media:
+                    header = media.read(64)
+                self.assertIn(b"ANIM", header, name)
+                start = header.index(b"ANIM") + 12
+                self.assertEqual(header[start:start + 2], bytes(2), name)
+
+    def test_explore_subsections(self) -> None:
+        for app in build.APPS:
+            page = build.app_page(app)
+            self.assertNotIn(">Focus</button>", page)
+            self.assertNotIn("Ctrl Shift F", page)
+        self.assertNotIn(">Layout</button>", build.app_page("articula"))
+        self.assertNotIn("Replay", build.app_page("simplicial"))
+        julix = build.app_page("julix")
+        for text in (">Figures</button>", ">Board</button>", "board-light.webp", "board-dark.webp"):
+            self.assertIn(text, julix)
+
+    def test_articula_model_to_station(self) -> None:
+        page = build.app_page("articula")
+        for text in ("Modelica Standard Library", "Re-simulate", "MultiBody", "station for Simplicial", "Julix"):
+            self.assertIn(text, page)
+        self.assertNotIn("FMU path", page)
+
+    def test_simplicial_station_and_flow(self) -> None:
+        page = build.app_page("simplicial")
+        for text in ("Scratchpad", "station", "flow", "Board", "solver", ".pbr", "From Julix", "Packages page", "OpenCV",
+                     "ISA-88", "CVODE", "IDA", "C++", "WebAssembly", ".pst"):
+            self.assertIn(text, page)
+        self.assertNotIn("runs as an FMU", page)
+
+    def test_julix_workbench(self) -> None:
+        page = build.app_page("julix")
+        for text in ("heatmap", "sparkline", "JulixPlot", "SVG", "PNG", "From Julix", "Malachite", "The MathWorks"):
+            self.assertIn(text, page)
+        self.assertNotIn("package install julixplot", page)
+
     def test_download_page_renders(self) -> None:
         page = build.download_page()
+        self.assertIn('class="promise">Manager</p>', page)
+        self.assertIn('id="pbLauncher-tile32"', page)
+        self.assertIn('href="/docs/paperboat/next/user/launcher.html"', page)
+        self.assertIn('href="https://github.com/paperboatlab/paperboat/releases"', page)
+        anchors = [page.index(f'id="{name}"') for name in ("then", "pkgs", "get", "dls")]
+        self.assertEqual(anchors, sorted(anchors))
+        self.assertLess(page.index("<h2>Add packages</h2>"), page.index("Get release files"))
+        self.assertLess(page.index("Get release files"), page.index("<footer"))
         self.assertNotIn("{{", page)
         self.assertIn('aria-current="page">Download', page)
         self.assertIn("api.github.com/repos/paperboatlab/paperboat/releases", page)
         self.assertIn('href="/docs/paperboat/next/user/install.html"', page)
         self.assertIn('href="/docs/paperboat/0.9.0/user/install.html"', build.download_page(docs="/docs/paperboat/0.9.0/"))
 
+    @unittest.skipUnless((Path(build.HERE) / "work/platform/.git").exists(), "needs the platform checkout (CI: work/platform)")
     def test_every_registered_app_has_a_page(self) -> None:
         registry = tomllib.loads(build.git(Path(build.HERE) / "work/platform", "show", "HEAD:apps.toml"))
         for a in registry.get("apps", []):
@@ -475,232 +683,15 @@ class ReleaseGate(unittest.TestCase):
             self.assertIsNone(build.latest_release("malachite"))
         self.assertEqual(seen, ["https://api.github.com/repos/paperboatlab/malachite/releases/latest"])
 
-    def test_preview_tabs_in_each_apps_release(self) -> None:
-        """Preview tabs are in Julix's 0.2.0 (julix#120), Malachite's 0.2.1 (malachite#212) and Articula's 0.2.0
-        (articula#219): each page shows them with no release known, with only what that app does."""
-        julix = build.app_page("julix")   # Malachite's page is the owner's draft, with no card for them
-        self.assertIn("one preview tab", julix)
-        self.assertIn("Settings › Editor › Preview tabs", julix)
-        self.assertEqual(julix, build.app_page("julix", {"julix": None}))
-        self.assertIn("a debug stop", julix)
-        articula = build.app_page("articula")
-        self.assertIn("one preview tab", articula)
-        self.assertNotIn("backlink", articula)
-        self.assertNotIn("twelve", articula)                                    # Articula sets no cap
-
-    def test_undo_history_in_each_apps_release(self) -> None:
-        """Undo history is in Julix's 0.2.0 (julix#121), Malachite's 0.2.1 (malachite#208/#209) and Articula's 0.2.0
-        (articula#218/#220), each with only what it does: Articula's Files undo has no new or Duplicate steps and no
-        100-file question."""
-        self.assertIn("<h3>Undo in scripts and in Files</h3>", build.app_page("julix"))
-        julix = build.app_page("julix")
-        self.assertIn("Duplicate and Move to trash are steps", julix)
-        articula = build.app_page("articula").split("<h3>Undo in the text and in Files</h3>", 1)[1]
-        articula = articula.split("</p>", 1)[0]
-        self.assertNotIn("100 files", articula)
-        self.assertNotIn("new ", articula)
-        self.assertIn("starts afresh with each model", articula)                # the canvas (articula#214)
-
-    def test_needs_and_make_a_package_before_and_after_each_apps_release(self) -> None:
-        """P7 (paperboat#259): a file's needs and Make a package show from each app's next release, with only what that
-        app does: Julix shows no needs of its own. Articula's and Julix's are in their 0.2.0, with Add files… and the
-        name-taken warning (articula#227, julix#129)."""
-        for title in ("A model says what it needs", "Make a package from your models"):
-            self.assertIn(f"<h3>{title}</h3>", build.app_page("articula"))
-        self.assertIn("<h3>Make a package from your scripts</h3>", build.app_page("julix"))
-        self.assertIn("<h3>Make a package from your subsystems</h3>", build.app_page("simplicial"))   # simplicial 0.3.0
-        articula = build.app_page("articula").split("Make a package from your models", 1)[1]
-        articula = articula.split("</p>", 1)[0]
-        self.assertIn("Add files", articula)
-        self.assertIn("installed from elsewhere", articula)
-        self.assertNotIn("needs", build.app_page("julix").split("Make a package from your scripts", 1)[1]
-                         .split("</p>", 1)[0])
-        self.assertIn("A subsystem file says what it needs", build.app_page("simplicial"))
+    def test_download_package_and_station_instructions(self) -> None:
         page = build.download_page()
         self.assertIn("<h3>Make your own</h3>", page)
         self.assertIn("paperboat package make mytools", page)
-
-    def test_articula_030(self) -> None:
-        """Articula 0.3.0: focus mode on Ctrl Shift F, a narrow window with the Variables sheet in the fit (articula#284,
-        #285) over its own shot, and no articula gate left."""
-        page = build.app_page("articula")
-        self.assertIn("Focus mode (Ctrl Shift F", page)
-        self.assertIn("The model keeps at least 420 px", page)
-        self.assertIn("The Variables sheet is in the fit", page)
-        self.assertIn("narrow-light.webp", page)
-        self.assertNotIn("articula", build.gated_repos())
-
-    def test_articula_051(self) -> None:
-        """Articula 0.5.1 (0.5.0 was tagged, never published): turned and flipped parts with their wires, Screenshot and
-        annotate, F1 on panels, the Modelica Standard Library offer; every screenshot taken, none waiting."""
-        page = build.app_page("articula")
-        for title in ("Turn and flip parts", "Screenshot and annotate", "Help where you are",
-                      "The Modelica Standard Library, offered"):
-            self.assertIn(f"<h3>{title}</h3>", page)
-        for shot in ("turned", "resimulate", "3d", "export"):
-            self.assertIn(f"{shot}-light.webp", page)
-        self.assertNotIn("Screenshot to come", page)
-        self.assertNotIn("v0.5.0", page.replace("v0.5.0 was tagged, never published", ""))
-
-    def test_articula_040(self) -> None:
-        """Articula 0.4.0: no FMU path (articula#291), export --from-pst keeping the old package and never writing over
-        one it kept (articula#295), the bar's icons only (articula#288); every page that named the FMU path says an
-        older Articula made it. Simplicial refusing an FMU .pst is not released: no page says it does."""
-        page = build.app_page("articula")
-        self.assertIn("v0.5.1", page)
-        self.assertNotIn("v0.3.0", page)
-        export = page.split("Export to the other apps", 1)[1].split("</p>", 1)[0]
-        self.assertIn("there is no FMU path", export)
-        self.assertIn("articula export --from-pst", export)
-        for kept in ("Ends.old.pst", "Ends.old-2.pst", "--out writes"):
-            self.assertIn(kept, export)
-        self.assertNotIn("goes to an FMU", export)
-        self.assertIn("icons only", page)
-        self.assertNotIn("articula", build.gated_repos())
-        self.assertNotIn("runs as an FMU", build.app_page("simplicial"))
-        for page in (build.download_page(), build.app_page("simplicial")):
-            self.assertNotIn("one on Articula&#x27;s FMU path", page)
-            self.assertNotIn("one on Articula's FMU path", page)
-            self.assertNotIn("Simplicial refuses", page)
-
-    def test_malachite_product_page(self) -> None:
-        """Malachite's page is the owner's product page (design hub, Product pages/Malachite.md): its promise, its
-        sections in order as the showcased features, the bells and whistles named over the first of theirs, and what
-        isn't shipped in Coming; no version, release or issue number in what a visitor reads. The earlier facts the
-        owner's text doesn't replace stay as cards (0.5.1 to 0.6.2's docs). No malachite gate."""
-        page = build.app_page("malachite")
-        self.assertIn("<p>Everything is now in one place.</p>", page)
-        titles = ["A hub for your research", "Standard syntax", "Equations", "Media", "Notes housekeeping",
-                  "A graph of the whole hub", "Views of your notes", "Integration", "Scripts that run in a note",
-                  "Traceability", "Indexing support", "Portability"]
-        shows = page.split('<div class="feats">', 1)[0]
-        self.assertEqual(re.findall(r'<div class="show"><div class="txt">(?:<p class="part">[^<]*</p>)?<h3>([^<]*)</h3>', shows), titles)
-        self.assertIn('<p class="part">All the bells and whistles of a Markdown editor</p><h3>Equations</h3>', page)
-        coming = page.split('<h2 id="coming">Coming</h2>', 1)[1].split("</section>", 1)[0]
-        for text in ("A result in a note: with the .pbr file standard", "Cloud hub.", "LaTeX conversion.", "Self-hosted server."):
-            self.assertIn(text, coming)
-        visible = re.sub(r"<(script|style)[^>]*>.*?</\1>", "", page, flags=re.S)
-        self.assertIsNone(re.search(r"\bv?\d+\.\d+\.\d+\b", re.sub(r"<[^>]+>", " ", visible)))   # no version
-        self.assertIsNone(re.search(r"[a-z-]+#\d+", visible))   # no issue number
-        self.assertNotIn("Paperboat 0.6.0", page)
-        for dated in ("no longer", "an older Malachite", "without jitter", "now reads", "still makes", "its settings and its history",
-                      "exactly the showcase"):   # the page says what is, not what changed
-            self.assertNotIn(dated, page)
-        self.assertIn("such as its settings, is in one hidden .malachite folder", page)
-        for text in ("a node you drag follows the pointer.", "Unified or Split view", "3 rapid edits",
-                     "pick Image, Video or Audio from the / menu"):
-            self.assertIn(text, page)
-        for gone in ("Compared with other tools", "What it runs", "What you do with it", "Get started", "With the other apps",
-                     "Where it stands", "Link your files together", "Undo in notes", "Make it a station", "Reveal in Files"):
-            self.assertNotIn(gone, page)   # the page holds the owner's draft and nothing else
-        self.assertNotIn('class="feat"', page)   # no cards
-        self.assertEqual(page.count('<div class="shot">'), len(titles) + 1)   # and the hero
-        self.assertIn('<a class="k qui" href="/docs/malachite/">Read the docs</a>', page)
-        self.assertIn("<i>Markdown</i>", page)
-        c = tomllib.loads((build.PAGES / "malachite.toml").read_text())
-        for key in ("runs", "status", "compare", "step", "together", "connect"):
-            self.assertNotIn(key, c)
-        self.assertNotIn("Screenshot to come", page)
-        self.assertNotIn("malachite", build.gated_repos())
-        for shot in ("hub", "syntax", "equations", "media", "housekeeping", "graph", "views", "apps-in-a-note", "cells",
-                     "restore", "toctree", "export-site"):
-            self.assertIn(f"{shot}-light.webp", page)
-            self.assertIn(f"{shot}-dark.webp", page)
-        for shot in ("syntax", "cells", "restore"):   # animated: frames of the real window
-            for theme in ("light", "dark"):
-                self.assertIn(b"ANIM", (build.PAGES / "malachite" / f"{shot}-{theme}.webp").read_bytes()[:64])
-        # chain-light/dark.webp and connect.svg stay in the folder for the pendulum example's move to the Paperboat page
-        self.assertEqual(sorted(p.name for p in (build.PAGES / "malachite").glob("*.webp")),
-                         sorted([f"{n}-{t}.webp" for n in ("hub", "syntax", "equations", "media", "housekeeping", "graph",
-                                                         "views", "apps-in-a-note", "cells", "restore", "toctree",
-                                                         "export-site", "chain") for t in ("light", "dark")]
-                                + ["dark.webp", "light.webp"]))
-
-    def test_coming_list_is_any_pages(self) -> None:
-        """[[coming]] is generic: a page without it has no Coming section, and an entry is gated like any table."""
-        self.assertNotIn('id="coming"', build.app_page("julix"))
-        from unittest import mock
-        c = {"label": "X", "line": "x", "tags": [], "runs": "", "step": [], "feature": [{"title": "t", "text": "x"}],
-             "coming": [{"text": "Soon.", "until": "0.9.0"}, {"text": "Later."}]}
-        with mock.patch.object(build.tomllib, "loads", return_value=c):
-            self.assertIn("<li>Soon.</li><li>Later.</li>", build.app_page("julix", {"paperboat": "v0.8.0"}))
-            self.assertNotIn("Soon.", build.app_page("julix", {"paperboat": "v0.9.0"}))
-
-    def test_simplicial_050(self) -> None:
-        """Simplicial 0.5.0, over 0.4.1 (0.4.0 was tagged, never published): every run's results file (.pbr, run
-        --results) and the canvas selection drawn from the kit, with no simplicial gate and the 0.4.1 text kept:
-        Screenshot and annotate (Alt S), F1, the bar's icons
-        only down to 560 px, faster runs, a station that runs an FMU refused with articula export --from-pst (#401),
-        and no simplicial gate. Faces from the build image (simplicial#413) need paperboat#452, which paperboat 0.6.0 has:
-        that text shows plainly, over the toolkit-station shot taken at 0.6.0, and the installed-toolkit text is gone."""
-        page = build.app_page("simplicial")
-        self.assertIn("v0.5.0", page)
-        self.assertNotIn("v0.4.1", page)
-        self.assertNotIn("v0.3.0", page)
-        self.assertIn("read only the folder you have open", page)
-        self.assertIn("Every run keeps its results", page)
-        self.assertIn("paperboat run &lt;flow&gt;.psf --results run.pbr", page)
-        self.assertIn("Ctrl-drag on the canvas selects blocks", page)
-        self.assertNotIn("Screenshot to come", page)
-        self.assertIn("Screenshot and annotate… (Alt S)", page)
-        self.assertIn("F1 opens the docs", page)
-        self.assertIn("down to 560 px", page)
-        self.assertIn("articula export --from-pst &lt;file&gt;.pst", page)
-        self.assertNotIn("FMU path, whose FMU is native code", page)
-        self.assertNotIn("simplicial", build.gated_repos())
-        for t in (build.app_page("simplicial", {"paperboat": t}) for t in ("v0.5.0", "v0.6.0", None)):
-            self.assertIn("from the build image (Paperboat 0.6.0 or newer), also when they arrive", t)
-            self.assertNotIn("once the toolkit is installed", t)
-            self.assertNotIn("Load again and Install…", t)
-            self.assertEqual(t.count("<h3>Toolkit stations</h3>"), 1)
-        for shot in ("setup", "run", "flow", "toolkit", "annotate", "solver", "articula", "julix"):
-            self.assertIn(f"{shot}-light.webp", page)
-            for theme in ("light", "dark"):
-                self.assertTrue((build.PAGES / "simplicial" / f"{shot}-{theme}.webp").exists())
-        download = build.download_page()
-        self.assertIn("Simplicial, from 0.4.1, refuses it", download)
-        self.assertNotIn("or one an Articula older than 0.4.0 made on its FMU path, still builds", download)
-
-    def test_julix_030(self) -> None:
-        """Julix 0.3.0: focus mode on Ctrl Shift F, Ctrl Shift Enter runs the script; scripts write into the opened
-        folder, examples read-only (julix#158); the Figure panel's Save as SVG or PNG (julix#162), which replaced Export…;
-        a narrow window (julix#164, #165); JulixPlot added from its repository at v0.2.0 with the runtime named
-        (paperboat#432), never by name from the index (paperboat-index#5), and no julix gate left."""
-        page = build.app_page("julix")
-        self.assertIn("Focus mode (Ctrl Shift F", page)
-        self.assertIn("F5 or Ctrl Shift Enter runs the whole script", page)
-        self.assertIn("v0.4.1", page)
-        self.assertIn("An example opened in place stays read-only", page)
-        self.assertIn("Save key, at the right of its header", page)
-        self.assertNotIn("Export…", page)
-        self.assertIn("The script keeps at least 320 px", page)
-        self.assertIn("paperboat package add julia https://github.com/paperboatlab/JulixPlot.jl@v0.2.0", page)
-        self.assertNotIn("package install julixplot", page)
-        for shot in ("save", "narrow"):
-            self.assertIn(f"{shot}-light.webp", page)
-        self.assertNotIn("julix", build.gated_repos())
-
-    def test_julix_041(self) -> None:
-        """Julix 0.4.1 (0.4.0 was tagged, never published): Screenshot and annotate (julix#183), F1 opening the docs
-        (julix#171), Reveal in Files and Open in browser (julix#220), the debugger and the hub shown, plainly, no julix
-        gate, no screenshot left to come."""
-        page = build.app_page("julix")
-        for text in ("Alt S (View › Screenshot and annotate…)", "F1 on a panel or a dialog", "Reveal in Files",
-                     "Open in browser", "Julix says when its server is gone", "Where it stands: v0.4.1"):
-            self.assertIn(text, page)
-        for shot in ("annotate", "debug", "hub"):
-            for theme in ("light", "dark"):
-                self.assertTrue((build.PAGES / "julix" / f"{shot}-{theme}.webp").exists())
-        self.assertNotIn("Screenshot to come", page)
-        self.assertNotIn("julix", build.gated_repos())
+        self.assertIn("Simplicial, from 0.4.1, refuses it", page)
+        self.assertNotIn("or one an Articula older than 0.4.0 made on its FMU path, still builds", page)
+        self.assertNotIn("one on Articula&#x27;s FMU path", page)
 
     def test_packages_text_needs_no_release(self) -> None:
-        """P5 to P7 are out (paperboat v0.3.1): the packages text shows with no release known, and the text it
-        replaced (a folder's --project, the until-0.2.9 Toolkits) is gone."""
-        for app in ("articula", "julix", "simplicial"):
-            self.assertIn("Packages page", build.app_page(app), app)
-        self.assertNotIn("--project", build.app_page("articula"))
-        self.assertEqual(build.app_page("simplicial").count("<h3>Toolkits</h3>"), 1)
         page = build.download_page()
         self.assertNotIn("<!-- since", page)
         self.assertIn("Then add packages", page)
@@ -740,28 +731,8 @@ class ReleaseGate(unittest.TestCase):
         self.assertIn("paperboat module toolkits ~/flows", page)
         self.assertIn("paperboat-station", page)
         self.assertNotIn("still needs CMake and a C++ compiler", page)
-        page = build.app_page("simplicial")
-        for title in ("A C++ station&#x27;s module, built in a container", "C++ stations run from their module",
-                      "Toolkit stations", "Narrow windows and focus mode"):
-            self.assertIn(f"<h3>{title}</h3>", page)
-        self.assertNotIn("Rebuild a station&#x27;s module once", page)
-        self.assertNotIn("build_station_module.sh", page)
-        self.assertNotIn("For now a C++ station is compiled", page)
-        title = "Export to the other apps"
-        page = build.app_page("articula")
-        self.assertEqual(page.count(f"<h3>{title}</h3>"), 1)
-        self.assertIn("podman or docker", page.split(title, 1)[1].split("</p>", 1)[0])
-        export = build.app_page("articula").split("Export to the other apps", 1)[1].split("</p>", 1)[0]
-        self.assertIn("writes no .pst", export)
-        self.assertNotIn("without a module", export)
 
     def test_paperboat_050_and_simplicial_030(self) -> None:
-        """Paperboat 0.5.0 and Simplicial 0.3.0: the minimum Paperboat, an upgrade restarting an idle daemon, package
-        add at a tag (runtime first), and no simplicial gate left."""
-        page = build.app_page("simplicial")
-        self.assertIn("needs Paperboat 0.5.0 or newer", page)
-        self.assertIn("station ABI 2", page)
-        self.assertIn("Ctrl Shift F", page)
         self.assertNotIn("simplicial", build.gated_repos())
         page = build.download_page()
         self.assertIn("paperboat package add julia https://github.com/paperboatlab/JulixPlot.jl@v0.2.0", page)
@@ -775,25 +746,18 @@ class ReleaseGate(unittest.TestCase):
         release), app update installing again the add-ons an app hosts and doctor saying stale ones, with paperboat#537,
         an index entry's prebuilt plugin (optimization 0.2.3), an app's app.toml in an index and app check, #538's
         libraries; the retaken Launcher shots. No page carries a 0.6.0 gate any more, and the .pbr file type is said on
-        /download/ (Paperboat 0.7.0) and on Simplicial's page, which has it from 0.5.0; Malachite's names it only in its Coming
-        list, as a .pbr in a note isn't shipped."""
+        /download/ (Paperboat 0.7.0) and on Simplicial's Explore page."""
         page = build.download_page()
         for text in ("Node.js 22.18 or newer", "the rpm and the deb recommend nodejs", "opening it refuses, naming the command",
-                     "also when the Launcher is opened from the Finder or the Dock", "its GitHub release",
+                     "its GitHub release", "macOS 14+ · Apple silicon",
                      "paperboat app update simplicial", "paperboat package doctor says when one went in for another version",
                      "paperboat/issues/537", "paperboat package remove optimization", "prebuilt WebAssembly plugin",
                      "from its 0.2.3", "packages/&lt;app&gt;/&lt;version&gt;/app.toml", "check_index", "paperboat app check",
-                     "mesa-libgbm and alsa-lib", "libgbm1", "paperboat/issues/538", "Paperboat 0.7.0: each card says where"):
+                     "mesa-libgbm and alsa-lib", "libgbm1", "paperboat/issues/538", "Malachite, Julix and Simplicial installed"):
             self.assertIn(text, page)
         for app in ("simplicial", "malachite"):
             self.assertNotIn('"0.6.0"', (build.PAGES / f"{app}.toml").read_text())
         self.assertIn("A results file (.pbr) opens in the app that wrote it", page)   # from 0.7.0, on /download/
-        for f in build.PAGES.glob("*.toml"):
-            if f.name not in ("simplicial.toml", "malachite.toml"):
-                self.assertNotIn(".pbr", f.read_text(), f.name)
-        mal = tomllib.loads((build.PAGES / "malachite.toml").read_text())   # a .pbr in a note: Malachite's Coming only
-        self.assertNotIn(".pbr", json.dumps({k: v for k, v in mal.items() if k != "coming"}))
-        self.assertIn(".pbr", json.dumps(mal["coming"]))
         for shot in ("launcher-apps", "launcher-packages"):
             for theme in ("light", "dark"):
                 self.assertTrue((build.PAGES / "download" / f"{shot}-{theme}.webp").exists())

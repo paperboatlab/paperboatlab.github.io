@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-app="montage">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Download Paperboat Launcher</title>
+    <meta name="description" content="Install the apps you need, check running sessions and share packages across projects.">
+    <link rel="icon" href="/_hub/tiles/paperboat.png">
+    <link rel="stylesheet" href="/home/home.css">
+    <link rel="stylesheet" href="/home/explore.css">
+    <link rel="stylesheet" href="download.css">
+    <script defer src="/home/explore.js"></script>
+  </head>
+  <body>
+    <div id="page" data-mode="light">
+      {{header}}
+      <main>
+        <section class="intro">
+          <video class="backfilm" muted autoplay loop playsinline disablepictureinpicture
+                 poster="/home/media/montage-light.webp" aria-hidden="true"></video>
+          <div class="words">
+            <div class="app-title">
+              {{tile}}
+              <h1>Paperboat Launcher</h1>
+            </div>
+            <p class="promise">Manager</p>
+            <p class="lede">Install the apps you need, check running sessions and share packages across projects.</p>
+            <div class="actions">
+              <a href="#get">Download options ↓</a>
+              <a href="{{paperboat_docs}}user/launcher.html">Read the docs →</a>
+            </div>
+          </div>
+        </section>
+        {{sections}}
+        {{content}}
+      </main>
+      <dialog aria-label="Full screenshot">
+        <button type="button" aria-label="Close screenshot">×</button>
+        <img alt="">
+      </dialog>
+      {{footer}}
+    </div>
+  </body>
+</html>

@@ -1,117 +1,62 @@
-# Articula's page at /articula/ (pages/app.html). Facts from articula at v0.5.1 (v0.5.0 was tagged, never published): README, docs/getting_started.rst,
-# the v0.3.0, v0.4.0 and v0.5.1 release notes, docs/workbench.rst (a narrow window with the Variables sheet in the fit, articula#284 and
-# #285; the bar's icons only, articula#288; focus mode, simulate, re-simulate, plots, a stopped run, preview tabs, undo, a model's needs, Make a
-# package from these…), docs/export.rst (export and import, the equations path, the station module, articula#200,
-# #255; no FMU path and export --from-pst, articula#291, #295), src/popover/ComponentDialog.tsx (the component dialog) and
-# src/library/LibraryClass.tsx (Open, Duplicate, Extend).
+accent = "c1"
 label = "Articula"
-line = "Acausal modelling: an OpenModelica editor with a library browser, a diagram, the model's text, a model check, and Simulate with a plot and a variables browser."
-screenshot = ""   # none: the showcased features show the app
-note = "v0.5 runs on Linux x86_64."
-tags = ["Modelica", "OpenModelica"]
-runs = "OpenModelica's omc runs as Paperboat's omc runtime, in a container: nothing to install on the host but Paperboat and the app."
-about = ["You build a physical model from parts, as you would draw its schematic, and simulate it. Modelica connects parts by equations, so you wire a motor to a load without choosing which way each signal flows; OpenModelica's compiler, omc, works out the rest."]
-status = "Where it stands: v0.5.1 (v0.5.0 was tagged, never published), from the first stable line (v0.1.0), Linux x86_64 only, rebuilt on the new platform from Squero Studio OM."
+line = "Draw a physical model and see it move."
+lede = "Build a model from standard Modelica components. Simulate it with OpenModelica and use the same model in Simplicial and Julix."
 
-[[feature]]
-title = "Find parts in the library"
-text = "The Modelica Standard Library and your own packages are one tree. Drag a part onto the diagram; F1 reads its class's documentation. A library class opens read-only, its diagram or its text, and Duplicate or Extend makes a class of your own from it."
+[[section]]
+title = "Build the model as a diagram"
+
+[[section.tab]]
+name = "Library"
 shot = "library"
+alt = "Modelica libraries beside the motor diagram"
+text = "Find a motor, a spring or a sensor in the Modelica Standard Library and drag it onto the canvas. Browse your own packages in the same tree. Press F1 to read about a part."
 
-[[feature]]
-title = "Wire a diagram, check the model"
-text = "Connect the parts' ports on the canvas, or edit the .mo as text. Every edit goes through omc, so the file stays standard Modelica that OpenModelica reads, and the bar under the diagram counts equations and unknowns as you go. Check (Model › Check) lists omc's messages in the Console. Focus mode (Ctrl Shift F, or View › Focus mode) folds both side cards and the Variables sheet away so the model has the window; the same key brings them back as they were."
+[[section.tab]]
+name = "Connections"
 shot = "diagram"
+alt = "A DC motor coupled to a load through a spring and damper, beside its Modelica source"
+text = "Wire a motor to a load just as you would on a schematic. Modelica works out how the quantities depend on one another. Check the equation and variable counts as you go."
 
-[[feature]]
-title = "Turn and flip parts"
-text = "Select a part and press R to turn it a quarter clockwise (Shift R, the other way), F to flip it left to right, Shift F top to bottom. A turned or flipped part's wires follow its ports and leave from the side each is on, and its labels stay upright. The wires are routed together, round the parts in their way and off each other, and a wire you bent keeps its bends. The .mo keeps standard Modelica: a turn is the part's rotation, a flip its mirrored extent."
-shot = "turned"
-
-[[feature]]
+[[section]]
 title = "Simulate and plot"
-text = "Simulate (Ctrl R) runs the model; its stop time, solver and the rest of its setup sit in the run notch, and can be kept in the model. Tick variables in the browser to plot them over time, or two against each other as x–y, in as many plot tabs as you need. The last six runs stay as chips under the plot to show side by side, and CSV saves what a plot shows."
+
+[[section.tab]]
+name = "Variables"
 shot = "simulate"
+alt = "Simulation results with the variables browser and time plots"
+text = "Press Ctrl R to simulate. Pick the variables you want to plot against time, or plot one against another. Compare motor speed and current as the load changes."
 
-[[feature]]
-title = "A narrow window"
-text = "The model keeps at least 420 px. In a window too narrow for every open card, Files and Simulate fold to their slim bars, Simulate kept longest. The Variables sheet is in the fit: it lies over a docked Simulate, takes its own room once Simulate folds, and never covers the model or a slim bar. A folded card opened again takes its place if it fits, or else lies over the model without squeezing it, and a click in the model or Esc folds it again. A wider window brings back the layout you had. When the bar's keys don't fit, they show their icons only: the menus become one Menu key (Alt or F10), and a key showing only its icon names itself in a tooltip."
-shot = "narrow"
+[[section]]
+title = "Try a different value"
 
-[[feature]]
-title = "Change a parameter, run again"
-text = "After a run the model's parameters head the variables browser. Type a new value and Re-simulate runs the model again without compiling it, the run before dashed beside the new one. Revert drops the change; Keep in model writes it into the .mo."
+[[section.tab]]
+name = "Parameters"
 shot = "resimulate"
+alt = "New and previous responses on the same plot"
+text = "Increase the load inertia and choose Re-simulate. The motor takes longer to reach the same speed. Dashed lines show the previous run. Choose Keep in model to save the new value in the Modelica file."
 
-[[feature]]
-title = "Watch a 3D model move"
-text = "A Modelica.Mechanics.MultiBody model that has been simulated also shows in 3D, its shapes played back against the run's time. Ctrl K, Open example: 05 Double pendulum shows one."
+[[section]]
+title = "Watch the motion in 3D"
+
+[[section.tab]]
+name = "Playback"
 shot = "3d"
+alt = "The Hummingbird quadrotor lifts off in Articula beside its time plots"
+text = "Play back a MultiBody simulation and orbit the model. Watch the quadrotor lift off as the contact force falls to zero."
 
-[[feature]]
-title = "Export to the other apps"
-text = "Model › Export… (Ctrl E) writes the model as a Simplicial station (its parameters become the station's settings) or a linear station, a linear model (A, B, C and D as Julia, Python or Modelica code) for Julix, an FMU (FMI 2.0 or 3.0) for another FMI tool, the flat model, its equations, or the last run's results as CSV. The equations path, which a station is built on, takes torn sets, linear and nonlinear, initial equations, relations and when-clauses as events, external C functions and the MSL's tables. A Station or Linear station export builds the station's module (station.wasm) with paperboat module build, in Paperboat's build image, and packs it: that needs podman or docker, which omc uses already, and no CMake or compiler on the computer. When the module can't be built, the export fails, says why in Paperboat's words, and writes no .pst. A station is always on the equations path (Auto is the equations path): there is no FMU path, as a station runs as WebAssembly and an FMU is native code. A model the equations path can't take yet isn't a station yet, and the export says why. A .pst an older Articula made on the FMU path converts with articula export --from-pst stations/Ends.pst: it exports the model the package carries on the equations path and writes the new .pst in its place, keeping the old one beside it as Ends.old.pst. A package it kept is never written over: run in place again, it stops, and with --replace it converts again and sets the current one aside as Ends.old-2.pst, then Ends.old-3.pst. --out writes the new .pst elsewhere and leaves the old one as it is. Each export also shows the same articula export command for a terminal. Import brings parameters in from a .toml or .json, a .csv as a data table, or a gain designed in Julix as a block."
+[[section]]
+title = "Take the model further"
+id = "together"
+
+[[section.tab]]
+name = "Simplicial"
 shot = "export"
+alt = "Articula set to export Hummingbird as a Simplicial station"
+text = "Export a station for Simplicial. The four motor commands become inputs to the model. Wire them to a controller and feed the measured motion back into the flow."
 
-[[feature]]
-title = "Look at a model without keeping it"
-text = "A model you only look at opens in one preview tab, its name in italic: a click in Files, a file picked in Ctrl K, Open (read-only) on a library class, a stopped run's line. The next one takes its place. Editing it, running it, a double click, Pin or Keep open (also in Ctrl K) keeps it, and kept library classes stand side by side. Kept tabs stay until you close them. Settings › Editor › Preview tabs turns it off."
-
-[[feature]]
-title = "Undo in the text and in Files"
-text = "Each file's text keeps its own undo while another model shows, and a change made on disk comes in as one step that Ctrl Z takes back. A class or package you delete goes to the trash, with no question. In Files, Move to trash, a class rename and a class dragged to another package are steps: Ctrl Z and Ctrl Shift Z in the tree, and Edit › Undo names the step (\"Undo rename of Tank\"). The disk is checked first; when something is in the way it says why and changes nothing. ⋯ › Trash lists what went to the trash and restores it. The diagram's own undo still starts afresh with each model."
-
-[[feature]]
-title = "A model says what it needs"
-text = "When a .mo opens, the libraries its uses() annotation names are checked, and what you don't have shows in a line at the top of the bay: \"PumpStation.mo uses 2 libraries you don't have\". The model opens either way. Each library has a row with the one install known to fit: Install, Update, or Install all with several; one no index has offers Find in Packages…. The install runs in the background, then the library is loaded into the session and the model is checked again."
-
-[[feature]]
-title = "Make a package from your models"
-text = "Choose models in Files with Ctrl or Shift click, then Make a package from these… in their menu (Ctrl K has it too). They become one Modelica library named after the package (my-tools is MyTools); a single model is wrapped in a package.mo. The dialog warns when a package of that name is installed from elsewhere, and Add files… brings in the folder's other .mo files. In a hub it goes in the hub's packages/ and travels with the hub; otherwise in a folder you choose. The files are copied, never moved. Install it for me now loads the library into the session at once, and Save as .pbpkg… makes one file to share."
-
-[[feature]]
-title = "A part's parameters in one dialog"
-text = "Double-click a part for its parameters, laid out in tabs and groups as its class describes them. Nothing is written until OK, and then the whole change is one undo step."
-
-[[feature]]
-title = "When a run stops"
-text = "A model that builds but stops running gets a card that says when and why: the assert's own words, its line as a link, and a plot of the variables in its condition up to the stop."
-
-[[feature]]
-title = "Screenshot and annotate"
-text = "View › Screenshot and annotate… (Alt S, or Ctrl K) takes a screenshot of the window, a panel or a region, light, dark or both, to mark up and then Copy or Save…. Save… writes <name>-light.webp, <name>-dark.webp and a <name>.scene.toml into the folder's screenshots/, the scene Shots reads to take it again."
-
-[[feature]]
-title = "Help where you are"
-text = "F1 on a panel or a dialog opens its page in these docs, and a toast's Learn more opens its message. On a part, F1 still reads its class's documentation. Reveal in Files (a tab's menu) opens the tree down to the model, chooses it and scrolls to it, even in a package you had shut."
-
-[[feature]]
-title = "The Modelica Standard Library, offered"
-text = "On its first run Articula offers the index's Modelica Standard Library: Install when you have none, or Replace when a Modelica of your own is in its way, naming yours. Not now and Keep mine are kept, and a first model never installs it behind your back."
-
-[[feature]]
-title = "Folders and hubs"
-text = "Work in a folder or a Malachite hub; omc sees only that workspace. Open in Malachite and Switch app turn the window into the other app, or open a new one, as Settings › General › Other apps says."
-
-[[compare]]
-with = "Standard Modelica"
-text = "Articula uses OpenModelica's compiler, so a .mo saved here is standard Modelica that OpenModelica reads. omc runs in a container, so OpenModelica isn't installed on the computer, and a model exports straight to a Simplicial station."
-
-[[step]]
-title = "Install it"
-code = "paperboat app install articula"
-text = "Installing pulls the omc runtime too."
-
-[[step]]
-title = "Open a folder"
-code = "paperboat app open articula ~/models"
-text = "Articula opens a folder of .mo files, or a hub. Without one it opens on the Start page."
-
-[[step]]
-title = "Add the standard library"
-code = "paperboat package add omc Modelica"
-text = "Once, for you: every folder has it. A library installed while Articula is open, in a terminal or on the Launcher's Packages page, shows in the Library with no restart. Then drag parts from Library onto the diagram, wire their ports and press Simulate (Ctrl R)."
-
-[works]
-apps = ["Simplicial", "Julix", "Malachite"]
-text = "Articula exports a model as a Simplicial station or as a linear model for Julix, takes Julix's gain back in, and keeps its models and results in a Malachite hub, where a note shows them."
+[[section.tab]]
+name = "Julix"
+shot = "linear"
+alt = "Articula set to export the linear model as Julia code"
+text = "Linearize the model at an operating point. Open the exported A, B, C and D matrices in Julix to design a controller."

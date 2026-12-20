@@ -53,5 +53,5 @@ $python build.py --work work --out _site --engine work/build/tools/paperboat-cat
 
 if ((serve)); then
   echo "Serving the site at $url (Ctrl+C stops)"
-  exec $python -m http.server -d _site -b 127.0.0.1 "$port"
+  exec $python serve.py "$port"
 fi

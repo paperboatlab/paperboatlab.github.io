@@ -160,7 +160,8 @@ def checkout(work: Path, name: str, url: str, fetch: bool = False) -> Path:
     if LOCAL and (LOCAL / Path(url).stem / ".git").exists():
         return LOCAL / Path(url).stem
     if not path.exists():
-        subprocess.run(["git", "clone", "-q", "--filter=blob:none", url, str(path)], check=True)
+        # We archive historical tags too. Fetch their files up front so git archive can run offline.
+        subprocess.run(["git", "clone", "-q", url, str(path)], check=True)
     elif fetch and git_ok(path, "remote", "get-url", "origin"):
         subprocess.run(
             ["git", "-C", str(path), "fetch", "-q", "--tags", "--prune", "origin", "+refs/heads/*:refs/remotes/origin/*"],
@@ -702,120 +703,81 @@ PAGES = HERE / "pages"
 APPS = ("simplicial", "articula", "julix", "malachite")
 
 
-def _tile(name: str) -> str:
-    """An app's tile before its name, or the name alone for anything else ("Every app")."""
-    a = name.lower()
-    return (f'<img src="/_hub/tiles/{a}.png" alt="" width="20" height="20">' if a in APPS else "") + html.escape(name)
-
-
-def connect_map(app: str, x: dict) -> str:
-    """Malachite's map of the apps: the drawn graph (pages/<app>/<svg>, inline so it takes the page's tokens; hidden
-    on phones and from screen readers), the same edges as a list everyone gets, then one chain walked through."""
+def explore_section(section: dict) -> str:
+    """All captions occupy one grid cell to keep headings still when a tab changes."""
     esc = html.escape
-    svg = (PAGES / app / x["svg"]).read_text()
-    edges = "".join(
-        f'<li><span class="ends">{_tile(e["from"])}<span aria-label="to"> → </span>{_tile(e["to"])}</span>'
-        f'<b>{esc(e["what"])}</b><p>{esc(e["text"])}</p></li>' for e in x["edge"])
-    steps = "".join(f'<li><h4>{esc(s["title"])}</h4><p>{esc(s["text"])}</p></li>' for s in x["step"])
-    return (f'<div class="intro"><p>{esc(x["intro"])}</p></div>'
-            f'<figure class="map"><div class="graph">{svg}</div>'
-            f'<figcaption class="sr">What travels between the apps, listed below.</figcaption></figure>'
-            f'<ul class="edges" aria-label="What travels between the apps">{edges}</ul>'
-            f'<h3 class="chain-h">{esc(x["example"])}</h3><ol class="chain">{steps}</ol>'
-            + (f'<p class="limits">{esc(x["limits"])}</p>' if x.get("limits") else "")
-            + (f'<div class="shot"><img class="lt" src="{esc(x["shot"])}-light.webp" alt="{esc(x["example"])}" loading="lazy">'
-               f'<img class="dk" src="{esc(x["shot"])}-dark.webp" alt="{esc(x["example"])}" loading="lazy"></div>' if x.get("shot") else
-               f'<div class="shot empty todo" role="img" aria-label="Screenshot to come"><span>Screenshot to come: {esc(x["todo"])}</span></div>'
-               if x.get("todo") else ""))
+    title = esc(section["title"])
+    controls, captions, pictures = [], [], []
+    for tab in section["tab"]:
+        active = not captions
+        hidden = "" if active else " hidden"
+        controls.append(f'<button type="button" aria-pressed="{str(active).lower()}">{esc(tab["name"])}</button>')
+        text = re.sub(r"`([^`]+)`", r"<code>\1</code>", esc(tab["text"]))
+        captions.append(f'<p{hidden}>{text}</p>')
+        shot, alt = esc(tab["shot"]), esc(tab["alt"])
+        # A cross-app example may show a screenshot from the other app.
+        if "/" in shot:
+            shot = "/" + shot
+        pictures.append(
+            f'<button type="button" class="shot" aria-label="Enlarge screenshot — {alt}" aria-haspopup="dialog"{hidden}>'
+            f'<img src="{shot}-light.webp" data-dark="{shot}-dark.webp" width="1440" height="900" '
+            f'loading="lazy" alt="{alt}"></button>')
+    if not captions:
+        return ""
+    tabs = (f'<div class="choices" role="group" aria-label="{title}">{"".join(controls)}</div>'
+            if len(controls) > 1 else "")
+    anchor = f' id="{esc(section["id"])}"' if section.get("id") else ""
+    return (f'<section class="feature split"{anchor}><div class="words"><h2>{title}</h2>{tabs}'
+            f'<div class="explain" aria-live="polite">{"".join(captions)}</div></div>'
+            f'<div class="shots">{"".join(pictures)}</div></section>')
 
 
-def works_strip(x: dict) -> str:
-    """The short strip on an app's page that names the apps it works with and links to Malachite's map of them."""
-    tiles = "".join(f'<img src="/_hub/tiles/{a.lower()}.png" alt="{html.escape(a)}" width="40" height="40">' for a in x["apps"])
-    return (f'<section aria-labelledby="works"><h2 id="works">Works with</h2><div class="works"><div class="wt">{tiles}</div>'
-            f'<p>{html.escape(x["text"])}</p><a class="more" href="/malachite/#together">See how the apps connect</a></div></section>')
+def explore_navigation(home: str) -> tuple[str, str]:
+    """Reuse the homepage bar and footer on product pages."""
+    header = home[home.index('<svg class="defs"'):home.index('</header>') + len('</header>')]
+    footer = home[home.index('<footer'):home.index('</footer>') + len('</footer>')]
+
+    def home_links(fragment):
+        return fragment.replace('href="#page"', 'href="/"').replace('href="#', 'href="/#')
+
+    return home_links(header), home_links(footer)
 
 
 def app_page(app: str, release=None) -> str:
-    """An app's page at /<app>/: pages/app.html filled from pages/<app>.toml (what it is, from its README
-    and manual), as of `release` (gate: paperboat's tag, or {repository: tag}). Every value is text; the template
-    holds all the markup."""
-    c = gate(tomllib.loads((PAGES / f"{app}.toml").read_text()), release)
-    esc = html.escape
-    if c.get("screenshot"):
-        shot = ('<div class="shot"><img class="lt" src="light.webp" alt="{0} in light mode">'
-                '<img class="dk" src="dark.webp" alt="{0} in dark mode"></div>').format(esc(c["label"]))
-    elif any(f.get("shot") or f.get("todo") for f in c["feature"]):   # the features show the app
-        shot = ""
-    else:  # no screenshot yet: an empty window frame with the tile
-        shot = '<div class="shot empty" role="img" aria-label="No screenshot yet"><img src="tile.png" alt=""></div>'
+    """Render the Explore page with the homepage navigation, app colours and recordings."""
+    content = gate(tomllib.loads((PAGES / f"{app}.toml").read_text()), release)
+    header, footer = explore_navigation((HERE / "landing.html").read_text())
     fill = {
         "app": app,
-        "label": esc(c["label"]),
-        "line": esc(c["line"]),
-        "shot": shot,
-        "about": "".join(f"<p>{esc(p)}</p>" for p in c.get("about", [])),
-        # how it differs from the tools people usually use for this: one card per tool, then where it stands
-        # a section a page has nothing for (no compare and no status, no runs line and no tags, no steps) isn't there
-        "differs": "" if not (c.get("compare") or c.get("status")) else (
-            '<section aria-labelledby="differs"><h2 id="differs">Compared with other tools</h2><div class="feats cmp">'
-            + "".join(f'<div class="feat"><h3>{esc(x["with"])}</h3><p>{esc(x["text"])}</p></div>' for x in c.get("compare", []))
-            + '</div>' + (f'<p class="status">{esc(c["status"])}</p>' if c.get("status") else "") + '</section>'),
-        # the heading over the intro and the showcase: "What you do with it", or heading = "" for none
-        "does_h": f'<h2 id="does">{esc(c.get("heading", "What you do with it"))}</h2>' if c.get("heading", "x") else "",
-        "does_label": ' aria-labelledby="does"' if c.get("heading", "x") else "",
-        # a feature with a shot is shown large over its picture; one with todo, over an empty frame saying so
-        "showcase": "".join(
-            f'<div class="show"><div class="txt">' + (f'<p class="part">{esc(f["part"])}</p>' if f.get("part") else "")
-            + f'<h3>{esc(f["title"])}</h3><p>{esc(f["text"])}</p></div>'
-            + (f'<div class="shot"><img class="lt" src="{esc(f["shot"])}-light.webp" alt="{esc(f["title"])}" loading="lazy">'
-               f'<img class="dk" src="{esc(f["shot"])}-dark.webp" alt="{esc(f["title"])}" loading="lazy"></div></div>' if f.get("shot") else
-               f'<div class="shot empty todo" role="img" aria-label="Screenshot to come"><span>Screenshot to come: {esc(f["todo"])}</span></div></div>')
-            for f in c["feature"] if f.get("shot") or f.get("todo")),
-        # how it works with the other apps: the map of what travels between them (connect), then a card per app,
-        # each over its own picture (or an empty frame saying which); an app without them links to that map (works)
-        "together": works_strip(c["works"]) if c.get("works") else "" if not c.get("together") else (
-            '<section aria-labelledby="together"><h2 id="together">With the other apps</h2>'
-            + (connect_map(app, c["connect"]) if c.get("connect") else "") + '<div class="duo">'
-            + "".join(f'<div class="feat"><h3>{esc(x["app"])}</h3><p>{esc(x["text"])}</p>'
-                      + (f'<div class="shot"><img class="lt" src="{esc(x["shot"])}-light.webp" alt="{esc(x["app"])} with {esc(c["label"])}" loading="lazy">'
-                         f'<img class="dk" src="{esc(x["shot"])}-dark.webp" alt="{esc(x["app"])} with {esc(c["label"])}" loading="lazy"></div></div>' if x.get("shot") else
-                         f'<div class="shot empty todo" role="img" aria-label="Screenshot to come"><span>Screenshot to come: {esc(x["todo"])}</span></div></div>')
-                      for x in c["together"])
-            + '</div></section>'),
-        # what isn't there yet, after what it does: a [[coming]] list (text), each gated like any table
-        "coming": "" if not c.get("coming") else (
-            '<section aria-labelledby="coming"><h2 id="coming">Coming</h2><ul class="coming">'
-            + "".join(f'<li>{esc(x["text"])}</li>' for x in c["coming"]) + '</ul></section>'),
-        "features": "".join(f'<div class="feat"><h3>{esc(f["title"])}</h3><p>{esc(f["text"])}</p></div>' for f in c["feature"] if not (f.get("shot") or f.get("todo"))),
-        "runs": "" if not (c.get("runs") or c.get("tags")) else (
-            '<section' + (' aria-labelledby="runs"><h2 id="runs">What it runs</h2>' if c.get("runs") else ' aria-label="Tags">')
-            + '<div class="runs"><div class="tags">' + "".join(f"<i>{esc(t)}</i>" for t in c.get("tags", [])) + '</div>'
-            + (f'<p>{esc(c["runs"])}</p>' if c.get("runs") else "") + '</div></section>'),
-        "start": "" if not c.get("step") else (
-            '<section aria-labelledby="start"><h2 id="start">Get started</h2>' + (f'<p class="note">{esc(c["note"])}</p>' if c.get("note") else "")
-            + f'<p class="note">Apps install into Paperboat: <a href="/download/">download the Launcher</a>, then press Install on {esc(c["label"])}\'s card on its Apps page, or use the commands below.</p><ol class="steps">'
-            + "".join(f'<li><h3>{esc(x["title"])}</h3><pre>{esc(x["code"])}</pre><p>{esc(x["text"])}</p></li>' for x in c["step"])
-            + f'</ol>\n    <a class="more" href="/docs/{app}/">Read the getting started</a></section>'),
+        "label": html.escape(content["label"]),
+        "line": html.escape(content["line"]),
+        "lede": html.escape(content["lede"]),
+        "accent": html.escape(content["accent"]),
+        "header": header.replace('href="/#apps"', 'href="/#apps" aria-current="page"'),
+        "footer": footer,
+        "sections": "\n".join(explore_section(s) for s in content["section"]),
+        "notice": '<p class="notice">' + html.escape(content["notice"]) + '</p>' if content.get("notice") else "",
     }
-    out = (PAGES / "app.html").read_text()
-    for k, v in fill.items():
-        out = out.replace("{{" + k + "}}", v)
-    return out
+    return re.sub(r"\{\{(\w+)\}\}", lambda m: fill[m[1]], (PAGES / "app.html").read_text())
 
 
 def download_page(release=None, docs: str = "/docs/paperboat/next/") -> str:
-    """/download/: pages/download.html (the Launcher, the newest release's packages) in app.html's chrome, as
-    of `release` (gate_html); `docs`, the platform's guide it links (its default version's folder)."""
-    chrome = (PAGES / "app.html").read_text()
-    head, rest = chrome.split('<main class="wrap">', 1)
-    out = head + gate_html((PAGES / "download.html").read_text(), release) + rest.split("</main>", 1)[1]
-    fill = {"app": "paperboat", "label": "Download", "line": "Download the Paperboat Launcher and the paperboat CLI.",
-            "paperboat_docs": docs}
-    for k, v in fill.items():
-        out = out.replace("{{" + k + "}}", v)
-    return out.replace('<a href="/#apps" aria-current="page">Apps</a>', '<a href="/#apps">Apps</a>').replace(
-        '<a href="/download/">Download</a>', '<a href="/download/" aria-current="page">Download</a>', 1)
+    """The Launcher uses the homepage montage and its original inline tile."""
+    home = (HERE / "landing.html").read_text()
+    header, footer = explore_navigation(home)
+    start = home.rindex("<svg", 0, home.index('id="pbLauncher-squircle"'))
+    end = home.index("</svg", home.index('id="pbLauncher-tile32"'))
+    features = tomllib.loads((PAGES / "download.toml").read_text())
+    fill = {
+        "header": header.replace('href="/download/"', 'href="#get" aria-current="page"'),
+        "footer": footer.replace('href="/download/"', 'href="#get"').replace('href="/#horizontal-', 'href="#horizontal-'),
+        "tile": home[start:end] + "</svg>",
+        "sections": "\n".join(explore_section(s) for s in features["section"]),
+        "paperboat_docs": docs,
+    }
+    shell = (PAGES / "download-shell.html").read_text()
+    out = shell.replace("{{content}}", gate_html((PAGES / "download.html").read_text(), release))
+    return re.sub(r"\{\{(\w+)\}\}", lambda m: fill[m[1]], out)
 
 
 def hub(all_sites: list[dict], built: str) -> str:
@@ -1004,6 +966,12 @@ def not_found_page(all_sites: list[dict]) -> str:
     guides = {guide_key(s): [s["version"]] + [d["version"] for d in s["docs"] if d["status"] != "failed" and d["version"] != s["version"]]
               for s in all_sites if s["kind"] in ("app", "platform") and s.get("version")}
     return NOT_FOUND.replace("{guides}", json.dumps(guides, sort_keys=True))
+
+
+def publish_home(out: Path) -> None:
+    """Publish the landing page, app recordings and Launcher montage."""
+    shutil.copy(HERE / "landing.html", out / "index.html")
+    shutil.copytree(HERE / "home", out / "home", dirs_exist_ok=True)
 
 
 def main() -> int:
@@ -1215,7 +1183,7 @@ def main() -> int:
             for s in all_sites
         ],
     }, indent=1))
-    shutil.copy(HERE / "landing.html", args.out / "index.html")   # the landing; built in the design hub's rebrand/apps/site
+    publish_home(args.out)
     (args.out / "docs").mkdir(exist_ok=True)
     (args.out / "docs/index.html").write_text(hub(all_sites, built))
 
