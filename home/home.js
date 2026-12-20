@@ -8,12 +8,11 @@ let preference = new URLSearchParams(location.search).get("theme");
 
 const updateResonance = resonance(byId("resonance"), page, reduce);
 
-function poster(name) {
-  return "home/media/" + name + "-" + page.dataset.mode + ".webp";
+function filmBase(video) {
+  return "home/media/" + video.dataset.film + (video.hasAttribute("data-shared-film") ? "" : "-" + page.dataset.mode);
 }
 function refresh(video) {
-  const name = video.dataset.film;
-  const base = "home/media/" + name + "-" + page.dataset.mode;
+  const base = filmBase(video);
   // Autoplay is muted. Keep a real frame when a browser blocks playback.
   video.muted = true;
   const show = visible.has(video) && !document.hidden && !reduce.matches;
@@ -38,7 +37,7 @@ function appearance() {
   theme.title = "Switch to " + (dark ? "light" : "dark") + " mode";
   theme.setAttribute("aria-label", theme.title);
   for (const film of films) {
-    film.poster = poster(film.dataset.film);
+    film.poster = filmBase(film) + ".webp";
     refresh(film);
   }
   updateResonance();

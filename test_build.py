@@ -437,7 +437,7 @@ class Homepage(unittest.TestCase):
                 self.assertTrue((site / "home" / font).is_file(), font)
             films = re.findall(r"<video[^>]+>", page)
             self.assertCountEqual([re.search(r'data-film="(\w+)"', v)[1] for v in films],
-                                  list(build.APPS))
+                                  [*build.APPS, "collaboration"])
             for video in films:
                 for attr in ("muted", "autoplay", "loop", "playsinline"):
                     self.assertIn(attr, video)
@@ -447,6 +447,9 @@ class Homepage(unittest.TestCase):
                     for ext in ("mp4", "webp"):
                         asset = site / "home/media" / f"{film}-{theme}.{ext}"
                         self.assertGreater(asset.stat().st_size, 0, asset)
+            for ext in ("mp4", "webp"):
+                self.assertGreater((site / "home/media" / f"collaboration.{ext}").stat().st_size, 0)
+            self.assertNotIn("Video coming soon", page)
             for app in build.APPS:
                 self.assertIn(f'href="/{app}/"', page)
                 self.assertIn(f'href="/docs/{app}/"', page)
