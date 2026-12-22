@@ -488,7 +488,8 @@ h3 {
   color: var(--panel);
 }
 .hub svg {
-  margin: 0 0 6px;
+  /* The glyph's 16-unit frame at 26 px draws its 1-unit line at 1.6 px; the margins keep the pill's height. */
+  margin: -2px 0 4px;
 }
 .hub small {
   color: inherit;
