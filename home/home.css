@@ -344,8 +344,21 @@ h3 {
 }
 .desc {
   font-size: clamp(15px, 1.25vw, 19px);
-  margin: 16px 0 22px;
+  margin: 16px 0 10px;
   max-width: 48ch;
+}
+.points {
+  color: var(--soft);
+  font-size: clamp(14px, 1.08vw, 17px);
+  margin: 0 0 22px;
+  padding-left: 1.2em;
+  max-width: 56ch;
+}
+.points li {
+  text-wrap: pretty;
+}
+.points li + li {
+  margin-top: 4px;
 }
 .row {
   gap: 22px;
