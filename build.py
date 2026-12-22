@@ -12,10 +12,11 @@ repository keeps no list of its own. Versions for every repository are tracked d
 (`v*` release tags, and `dev`; a `release` branch stands in for the newest tag it contains, so a docs fix made
 after a release reaches that release's pages).
 
-Each app's docs, and the platform's, are a Malachite hub (docs/.malachite/): main and every release whose tag carries
-the hub are exported by Malachite reader's site export (`malachite hub site`, the release MALACHITE names) into
-OUT/docs/<app>/<version>/ (next for main; build_hub), and /docs/<app>/ leads to the newest release's, else next's,
-Getting started. A version from before the hub isn't published.
+Each app's docs, and the platform's, are a Malachite hub (docs/.paperboat/ holds its hub.toml and reader.toml; the tags
+from before Malachite 0.14.0 keep it as docs/.malachite/): main and every release whose tag carries the hub are exported
+by Malachite reader's site export (`malachite hub site`, the release MALACHITE names) into OUT/docs/<app>/<version>/
+(next for main; build_hub), and /docs/<app>/ leads to the newest release's, else next's, Getting started. A version from
+before the hub isn't published.
 
 Each toolkit's docs (rst) are built by Sphinx with docs/site/build.py, its theme in docs/_static, into
 OUT/toolkits/<name>/<version>/, and its default version (the newest release, from the `release` branch when it holds
@@ -48,8 +49,13 @@ LOCAL: Path | None = None   # --local: use the checkouts here, their HEAD as dev
 DEV_ONLY = False            # --dev-only: skip the release branch and tags
 # The Malachite release that exports the docs hubs: a bump is this line. The apps' CI pins its own (Malachite's hub-site
 # action). --fetch downloads its tarball into WORK/malachite-release/; --malachite takes another.
-MALACHITE = "v0.8.1"
+MALACHITE = "v0.14.0"
 MALACHITE_URL = "https://github.com/paperboatlab/malachite/releases/download/{tag}/malachite-{version}.tar.gz"
+# A docs hub's settings folder (its hub.toml and reader.toml): Malachite 0.14.0 and later read .paperboat/ only, and the
+# tags from before it keep .malachite/ for ever. guide() renames that one in the extracted copy of a version, never in
+# a repository.
+HUB_FOLDER = ".paperboat"
+OLD_HUB_FOLDER = ".malachite"
 
 
 def git(repo: Path, *args: str) -> str:
@@ -392,8 +398,9 @@ def sites(
     def guide(name: str, repo: Path, entry: dict) -> dict:
         ver_entries = []
         for v in discover_versions(repo, include_prereleases=include_prereleases, max_tags=max_tags):
-            if git_ok(repo, "cat-file", "-e", f"{v['ref']}:docs/.malachite"):
+            if any(git_ok(repo, "cat-file", "-e", f"{v['ref']}:docs/{folder}/hub.toml") for folder in (HUB_FOLDER, OLD_HUB_FOLDER)):
                 tree = materialize_ref(repo, v["ref"], trees_root / name / safe_dir_name(v["version"]))
+                rename_old_hub_folder(tree / "docs")
                 v = {**v, "tree": tree, **({"hub": tree / "docs"} if is_hub(tree / "docs") else {})}
             ver_entries.append(v)
         return {**entry, "versions": ver_entries}
@@ -419,9 +426,18 @@ def sites(
 
 
 def is_hub(docs: Path) -> bool:
-    """Whether a docs folder is a Malachite hub (it has .malachite/), read in Malachite reader: its version is exported
-    by `malachite hub site` (build_hub)."""
-    return (docs / ".malachite").is_dir()
+    """Whether a docs folder is a Malachite hub (its .paperboat/ or .malachite/ has a hub.toml), read in Malachite
+    reader: its version is exported by `malachite hub site` (build_hub)."""
+    return any((docs / folder / "hub.toml").is_file() for folder in (HUB_FOLDER, OLD_HUB_FOLDER))
+
+
+def rename_old_hub_folder(docs: Path) -> None:
+    """A version's extracted docs folder with its hub's settings where Malachite reads them: a version from before
+    Malachite 0.14.0 has them in .malachite/, which is renamed .paperboat/ here, in the copy of the version this build
+    made (materialize_ref), as the repository keeps its own."""
+    old = docs / OLD_HUB_FOLDER
+    if old.is_dir() and not (docs / HUB_FOLDER).exists():
+        old.rename(docs / HUB_FOLDER)
 
 
 def malachite_bin(work: Path, given: Path | None = None, fetch: bool = False) -> Path | None:
