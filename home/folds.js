@@ -2,7 +2,7 @@
 // alpha channel plays <app>-fold.webm; the others (Safari) step through <app>-fold.webp, a strip of frames that runs
 // from the folded parcel to the resting icon. An app without a clip below plays its strip in every browser.
 (() => {
-  const clipped = new Set(["simplicial", "julix", "malachite", "chiselwork"]);
+  const clipped = new Set(["articula", "simplicial", "julix", "malachite", "chiselwork"]);
   const buttons = document.querySelectorAll("button.fold");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const header = document.querySelector("header.site");
