@@ -179,7 +179,7 @@ class BuildVersioningTests(unittest.TestCase):
             init_repo(app_remote, {"docs/index.rst": "Julix\n=====\n\nOld docs.\n"}, branch="main")
             git(app_remote, "tag", "v0.1.0")
             git(app_remote, "rm", "-q", "-r", "docs")
-            init_repo(app_remote, {"docs/.malachite/hub.toml": 'name = "Julix docs"\n', "docs/index.md": "# Julix\n"}, branch="main")
+            init_repo(app_remote, {"docs/.paperboat/hub.toml": 'name = "Julix docs"\n', "docs/index.md": "# Julix\n"}, branch="main")
             git(app_remote, "tag", "v0.2.0")
             init_repo(work / "paperboat-index", {"index.toml": ""}, branch="main")
             init_repo(work / "platform", {"apps.toml": f'[[apps]]\nname = "julix"\nrepo = "{app_remote}"\ndescription = "Julia"\n',
@@ -819,14 +819,17 @@ class ReleaseGate(unittest.TestCase):
             for theme in ("light", "dark"):
                 self.assertTrue((build.PAGES / "download" / f"{shot}-{theme}.webp").exists())
 
-# A stand-in for `malachite hub site` (build_hub): it writes a small export, records how it was called (with the
-# guides file it was given), and fails on a hub holding BROKEN, as --check does on an error.
+# A stand-in for `malachite hub site` (build_hub): it reads the hub's settings from .paperboat/ only, as Malachite 0.14.0
+# does (a hub with no .paperboat/hub.toml fails), writes a small export, records how it was called (with the guides
+# file it was given) and which dot folders the hub held, and fails on a hub holding BROKEN, as --check does on an error.
 FAKE_MALACHITE = """#!/usr/bin/env python3
 import json, sys
 from pathlib import Path
 args = sys.argv[1:]
 assert args[:2] == ["hub", "site"], args
 hub, out = Path(args[2]), Path(args[3])
+if not (hub / ".paperboat/hub.toml").is_file():
+    sys.exit("error: " + str(hub) + " is not a hub: no .paperboat/hub.toml")
 opt = lambda k: args[args.index(k) + 1] if k in args else None
 out.mkdir(parents=True, exist_ok=True)
 (out / "reader/fonts").mkdir(parents=True, exist_ok=True)
@@ -840,15 +843,16 @@ title = (hub / "index.md").read_text().splitlines()[0].lstrip("# ")
 (out / "reader/contents.json").write_text(json.dumps({"schema": "malachite-reader-contents/1", "version": opt("--version")}))
 (out / "reader/search.json").write_text(json.dumps({"schema": "malachite-reader-search/1", "pages": [
     {"page": "index", "title": title, "headings": ["Run it"], "text": "Hello from the hub", "url": "index.html"}]}))
-(out / "args.json").write_text(json.dumps({"args": args, "guides": json.loads(Path(opt("--guides")).read_text())}))
+(out / "args.json").write_text(json.dumps({"args": args, "guides": json.loads(Path(opt("--guides")).read_text()),
+                                           "dot_folders": sorted(p.name for p in hub.iterdir() if p.name.startswith("."))}))
 sys.exit(1 if (hub / "BROKEN").exists() else 0)
 """
 
 
 class HubDocs(unittest.TestCase):
-    """A guide (an app's docs, or the platform's), a Malachite hub (it has .malachite/): main and each release whose
-    tag carries the hub exported by `malachite hub site` at /docs/<app>/<version>/; a release from before it isn't
-    published."""
+    """A guide (an app's docs, or the platform's), a Malachite hub (it has .paperboat/hub.toml, or .malachite/hub.toml in
+    a tag from before Malachite 0.14.0): main and each release whose tag carries the hub exported by `malachite hub
+    site` at /docs/<app>/<version>/; a release from before it isn't published."""
 
     def build(self, work: Path, out: Path, malachite: Path, *extra: str) -> None:
         old_argv, old_env = sys.argv, dict(__import__("os").environ)
@@ -873,7 +877,7 @@ class HubDocs(unittest.TestCase):
             ids = lambda app, *i: json.dumps({"schema": "paperboat-help-ids/1", "app": app, "ids": [{"id": x} for x in i]})
             init_repo(work / "simplicial", {"toolkits.toml": ""}, branch="dev")
             init_repo(work / "paperboat-index", {"index.toml": ""}, branch="main")
-            init_repo(work / "platform", {"apps.toml": "", "docs/.malachite/hub.toml": 'name = "Paperboat docs"\n',
+            init_repo(work / "platform", {"apps.toml": "", "docs/.paperboat/hub.toml": 'name = "Paperboat docs"\n',
                                           "docs/index.md": "# Paperboat\n",
                                           "docs/export/launcher/help-ids.json": ids("launcher", "demo.panel.figure"),
                                           "docs/export/paperboat/help-ids.json": ids("paperboat")}, branch="main")
@@ -899,7 +903,7 @@ class HubDocs(unittest.TestCase):
                       branch="main")
             git(remote, "tag", "v0.4.0")
             git(remote, "rm", "-q", "-r", "docs")
-            init_repo(remote, {"docs/.malachite/hub.toml": 'name = "Demo docs"\n', "docs/index.md": "# Demo hub\n",
+            init_repo(remote, {"docs/.paperboat/hub.toml": 'name = "Demo docs"\n', "docs/index.md": "# Demo hub\n",
                                **{f"docs/{k}": v for k, v in export("demo").items()}}, branch="main")
             git(remote, "tag", "v0.5.0")
             init_repo(work / "simplicial", {"toolkits.toml": ""}, branch="dev")
@@ -965,6 +969,58 @@ class HubDocs(unittest.TestCase):
             entry = next(s for s in json.loads((out / "sites.json").read_text()) if s["site"] == "apps/demo")
             self.assertEqual(entry["docs"][0]["status"], "stale")
             self.assertTrue((out / "docs/demo/next/index.html").exists())
+
+    def test_a_tag_keeping_the_old_settings_folder(self) -> None:
+        """A tag from before Malachite 0.14.0 keeps docs/.malachite/: its export is told docs/.paperboat/, renamed in the
+        extracted copy of that version, and the repository keeps its folder. A .malachite/ with no hub.toml is no hub."""
+        with tempfile.TemporaryDirectory() as tmp_str:
+            tmp = Path(tmp_str)
+            work, out, remote = tmp / "work", tmp / "out", tmp / "remotes/demo"
+            malachite = tmp / "malachite"
+            malachite.write_text(FAKE_MALACHITE)
+            malachite.chmod(0o755)
+            hub = lambda folder, title: {f"docs/{folder}/hub.toml": 'name = "Demo docs"\n', f"docs/{folder}/reader.toml": 'title = "Demo docs"\n',
+                                         "docs/index.md": f"# {title}\n", **{f"docs/{k}": v for k, v in export("demo").items()}}
+            # v0.3.0: a .malachite/ with no hub.toml; v0.4.0 and v0.5.0: hubs in the old folder; v0.6.0 and main: in the new one
+            init_repo(remote, {"docs/.malachite/reader.toml": 'title = "Demo docs"\n', "docs/index.md": "# Demo hub\n"}, branch="main")
+            git(remote, "tag", "v0.3.0")
+            for tag in ("v0.4.0", "v0.5.0"):
+                git(remote, "rm", "-q", "-r", "docs")
+                init_repo(remote, hub(".malachite", f"Demo {tag}"), branch="main")
+                git(remote, "tag", tag)
+            git(remote, "rm", "-q", "-r", "docs")
+            init_repo(remote, hub(".paperboat", "Demo v0.6.0"), branch="main")
+            git(remote, "tag", "v0.6.0")
+            init_repo(work / "simplicial", {"toolkits.toml": ""}, branch="dev")
+            init_repo(work / "paperboat-index", {"index.toml": ""}, branch="main")
+            init_repo(work / "platform", {"apps.toml": f'[[apps]]\nname = "demo"\nlabel = "Demo"\nrepo = "{remote}"\n',
+                                          "docs/index.rst": "Paperboat\n=========\n\nThe platform.\n"}, branch="main")
+            self.build(work, out, malachite)
+
+            entry = next(s for s in json.loads((out / "sites.json").read_text()) if s["site"] == "apps/demo")
+            self.assertEqual([(d["version"], d["status"]) for d in entry["docs"]],
+                             [("next", "ok"), ("0.6.0", "ok"), ("0.5.0", "ok"), ("0.4.0", "ok")])   # 0.3.0: no hub
+            self.assertEqual(entry["version"], "0.6.0")
+            for name in ("next", "0.6.0", "0.5.0", "0.4.0"):   # each export was told .paperboat/ and nothing else
+                self.assertEqual(json.loads((out / "docs/demo" / name / "args.json").read_text())["dot_folders"], [".paperboat"], name)
+            self.assertFalse((out / "docs/demo/0.3.0").exists())
+            # the repository keeps what it had: the old tags their .malachite/, main its .paperboat/
+            self.assertEqual(git(work / "demo", "ls-tree", "-r", "--name-only", "v0.5.0", "docs/.malachite"),
+                             "docs/.malachite/hub.toml\ndocs/.malachite/reader.toml")
+            self.assertEqual(git(work / "demo", "ls-tree", "--name-only", "v0.5.0", "docs/.paperboat"), "")
+            self.assertEqual(git(work / "demo", "ls-tree", "-r", "--name-only", "v0.6.0", "docs/.paperboat"),
+                             "docs/.paperboat/hub.toml\ndocs/.paperboat/reader.toml")
+            self.assertEqual(git(work / "demo", "status", "--porcelain"), "")
+            # the helper alone: renames once, leaves a folder already there, and is_hub wants the hub.toml
+            docs = tmp / "docs"
+            (docs / ".malachite").mkdir(parents=True)
+            self.assertFalse(build.is_hub(docs))
+            (docs / ".malachite/hub.toml").write_text("")
+            self.assertTrue(build.is_hub(docs))
+            build.rename_old_hub_folder(docs)
+            self.assertEqual(sorted(p.name for p in docs.iterdir()), [".paperboat"])
+            build.rename_old_hub_folder(docs)
+            self.assertTrue(build.is_hub(docs))
 
     def test_the_malachite_release_or_one_given(self) -> None:
         self.assertRegex(build.MALACHITE, r"^v\d+\.\d+\.\d+$")
