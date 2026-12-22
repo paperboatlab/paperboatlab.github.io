@@ -391,6 +391,41 @@ class Homepage(unittest.TestCase):
             self.assertIn(f'href="https://github.com/{repo}"', packages)
             self.assertIn(f"<strong>{title}</strong>", packages)
 
+    def test_app_accent_text_reaches_aa_contrast_in_both_themes(self) -> None:
+        def rgb(hex_: str) -> list[float]:
+            return [int(hex_[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+
+        def luminance(c: list[float]) -> float:
+            r, g, b = (v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c)
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+        def ratio(a: list[float], b: list[float]) -> float:
+            hi, lo = sorted((luminance(a), luminance(b)), reverse=True)
+            return (hi + 0.05) / (lo + 0.05)
+
+        def over(fg: list[float], share: float, bg: list[float]) -> list[float]:   # color-mix(in srgb, fg share, bg)
+            return [f * share + b * (1 - share) for f, b in zip(fg, bg)]
+
+        css = (build.HERE / "home/home.css").read_text()
+        light, dark = {"paper": "#fbfbfa", "panel": "#ffffff"}, {"paper": "#111113", "panel": "#1b1b1e"}   # #page's --paper and --panel
+        for mode, surfaces in (("", light), ('[data-mode="dark"]', dark)):
+            for n in range(4):
+                block = re.search(r"#page%s \.c%d \{\s*--hue: (#\w{6});\s*--tint: (#\w{6});" % (re.escape(mode), n), css)
+                self.assertTrue(block, f"c{n} {mode}")
+                hue, tint = rgb(block[1]), rgb(block[2])
+                for name, ground in {**{k: rgb(v) for k, v in surfaces.items()}, "panel under a tint of the hue": over(hue, 0.08, rgb(surfaces["panel"]))}.items():
+                    self.assertGreaterEqual(ratio(tint, ground), 4.5, f"c{n} {mode or 'light'} on {name}")
+        # the kit's tokens, with the apps' new accents appended: the label shades on the hub's greys and on the chip they sit in
+        tokens = (build.DOCS / "_static/tokens.css").read_text()
+        shade = {m[1]: rgb(m[2]) for m in re.finditer(r"--([a-z]+-\d+): (#\w{6})", tokens)}   # a later declaration wins, as in CSS
+        greys = {"light": ("#dcdcd8", "#eaeae6", "#f2f2ef", 0.14), "dark": ("#111111", "#1a1a1a", "#222222", 0.20)}
+        for hue in ("vermilion", "blue", "purple", "green", "cyan"):
+            for mode, (ground, panel, raised, chip) in greys.items():
+                label, fill = (shade[f"{hue}-700"], shade[f"{hue}-600"]) if mode == "light" else (shade[f"{hue}-300"],) * 2
+                grounds = {"ground": rgb(ground), "panel": rgb(panel), "raised": rgb(raised), "chip": over(fill, chip, rgb(raised))}
+                for name, under in grounds.items():
+                    self.assertGreaterEqual(ratio(label, under), 4.5, f"{hue} {mode} on {name}")
+
     def test_fold_buttons_have_resting_icons_and_animation_strips(self) -> None:
         page = (build.HERE / "landing.html").read_text()
         self.assertIn('src="home/folds.js"', page)
