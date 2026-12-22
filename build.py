@@ -18,6 +18,9 @@ by Malachite reader's site export (`malachite hub site`, the release MALACHITE n
 (next for main; build_hub), and /docs/<app>/ leads to the newest release's, else next's, Getting started. A version from
 before the hub isn't published.
 
+Every HTML page under /docs/ (the exports, the Launcher's help redirects, the index) carries the notice of docs-notice.html,
+added last (docs_notice); the toolkits' docs, outside /docs/, don't.
+
 Each toolkit's docs (rst) are built by Sphinx with docs/site/build.py, its theme in docs/_static, into
 OUT/toolkits/<name>/<version>/, and its default version (the newest release, from the `release` branch when it holds
 it, > dev) at OUT/toolkits/<name>/ too.
@@ -984,6 +987,54 @@ def not_found_page(all_sites: list[dict]) -> str:
     return NOT_FOUND.replace("{guides}", json.dumps(guides, sort_keys=True))
 
 
+DOCS_NOTICE = HERE / "docs-notice.html"   # the notice on every page under /docs/ (docs_notice): delete it to take it off
+NOTICE_MARKS = re.compile(r"\n?<!--docs-notice-->.*?<!--/docs-notice-->", re.S)
+NOTICE_STYLE = re.compile(r"<style>.*?</style>\s*", re.S)
+HEAD_END = re.compile(r"</head\s*>", re.I)
+BODY_START = re.compile(r"<body\b[^>]*>", re.I)
+
+
+def docs_notice_parts() -> tuple[str, str]:
+    """The notice (DOCS_NOTICE) as (head, body), each wrapped in the marks that find it again: its <style> goes in a
+    page's head, the rest at the top of its body. Both empty when the file is gone: no notice."""
+    if not DOCS_NOTICE.exists():
+        return "", ""
+    text = re.sub(r"<!--.*?-->\s*", "", DOCS_NOTICE.read_text(), flags=re.S)   # the file's own comment stays in the file
+    mark = lambda part: f"\n<!--docs-notice-->{part.strip()}<!--/docs-notice-->" if part.strip() else ""
+    return mark("".join(NOTICE_STYLE.findall(text))), mark(NOTICE_STYLE.sub("", text))
+
+
+def add_docs_notice(page: str, head: str, body: str) -> str:
+    """A page with the notice once: any earlier copy of it (a page reused from the last deploy) is taken off first, so
+    deleting the notice's file clears it from those too, and the page is as it was. The style goes before </head>, the
+    note after <body>; a page with no head has both after its <body>, one with no body after its </head>, a bare one
+    (a redirect of one tag) at its start, where the parser makes them."""
+    page = NOTICE_MARKS.sub("", page)
+    if head and (end := HEAD_END.search(page)):
+        page, head = page[:end.start()] + head + page[end.start():], ""
+    body = head + body
+    if not body:
+        return page
+    if at := BODY_START.search(page) or HEAD_END.search(page):
+        return page[:at.end()] + body + page[at.end():]
+    return body.lstrip("\n") + page
+
+
+def docs_notice(docs: Path) -> int:
+    """Puts the notice on every HTML page under `docs` (the built site's docs/: the guides' exports in every version,
+    the Launcher's help redirects, the index), once, and returns the number of pages. One place for all of them, run
+    last, after the pages reused from the last deploy are back. Nothing outside docs/ is touched."""
+    head, body = docs_notice_parts()
+    n = 0
+    for path in sorted(docs.rglob("*.html")):
+        page = path.read_text(encoding="utf-8", errors="surrogateescape")   # a page's bytes come back as they were
+        new = add_docs_notice(page, head, body)
+        if new != page:
+            path.write_text(new, encoding="utf-8", errors="surrogateescape")
+        n += 1
+    return n
+
+
 def publish_home(out: Path) -> None:
     """Publish the landing page, app recordings and Launcher montage."""
     shutil.copy(HERE / "landing.html", out / "index.html")
@@ -1229,6 +1280,8 @@ def main() -> int:
     (args.out / "download/index.html").write_text(download_page(release, docs))
     (args.out / "404.html").write_text(not_found_page(all_sites))   # old addresses: to the newest docs (not_found_page)
     (args.out / ".nojekyll").touch()  # the toolkits' Sphinx _static and _images folders
+    pages = docs_notice(args.out / "docs")   # last: every page is there, the reused ones too
+    print(f"{pages} pages under /docs/", "carry the documentation notice" if DOCS_NOTICE.exists() else "(no docs-notice.html: none added)")
     print(f"{len(all_sites)} sites, {failed} failed")
     return 0
 

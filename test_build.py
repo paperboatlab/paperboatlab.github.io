@@ -969,6 +969,32 @@ class HubDocs(unittest.TestCase):
             entry = next(s for s in json.loads((out / "sites.json").read_text()) if s["site"] == "apps/demo")
             self.assertEqual(entry["docs"][0]["status"], "stale")
             self.assertTrue((out / "docs/demo/next/index.html").exists())
+            self.assertEqual((out / "docs/demo/next/index.html").read_text().count("<aside"), 1)   # the kept export, once
+
+    def test_every_page_under_docs_carries_the_notice(self) -> None:
+        """The whole build: the index, each export's pages and redirects and the guide's own redirect have the notice
+        (docs-notice.html) once; the homepage, 404 and the old addresses outside /docs/ don't; no data file says it."""
+        with tempfile.TemporaryDirectory() as tmp_str:
+            tmp = Path(tmp_str)
+            work, out = tmp / "work", tmp / "out"
+            malachite = tmp / "malachite"
+            malachite.write_text(FAKE_MALACHITE)
+            malachite.chmod(0o755)
+            init_repo(work / "simplicial", {"toolkits.toml": ""}, branch="dev")
+            init_repo(work / "paperboat-index", {"index.toml": ""}, branch="main")
+            init_repo(work / "platform", {"apps.toml": "", "docs/.paperboat/hub.toml": 'name = "Paperboat docs"\n',
+                                          "docs/index.md": "# Paperboat\n"}, branch="main")
+            self.build(work, out, malachite)
+            words = DocsNotice.SENTENCE
+            inside = sorted(p.relative_to(out).as_posix() for p in (out / "docs").rglob("*.html"))
+            for rel in ("docs/index.html", "docs/paperboat/next/index.html", "docs/paperboat/index.html"):
+                self.assertIn(rel, inside)
+            for rel in inside:
+                self.assertEqual((out / rel).read_text().count(words), 1, rel)
+            for rel in ("index.html", "404.html", "paperboat/index.html", "download/index.html"):
+                self.assertNotIn(words, (out / rel).read_text(), rel)
+            for found in out.rglob("*.json"):
+                self.assertNotIn("not yet finished", found.read_text(), found.name)
 
     def test_a_tag_keeping_the_old_settings_folder(self) -> None:
         """A tag from before Malachite 0.14.0 keeps docs/.malachite/: its export is told docs/.paperboat/, renamed in the
@@ -1033,6 +1059,69 @@ class HubDocs(unittest.TestCase):
             self.assertEqual(build.malachite_bin(work), exe)
             self.assertEqual(build.malachite_bin(work, work / "checkout"), (work / "checkout/bin/malachite").resolve())
             self.assertEqual(build.malachite_bin(work, exe), exe.resolve())
+
+
+class DocsNotice(unittest.TestCase):
+    """docs-notice.html (docs_notice): the "not yet finished" notice on every HTML page under /docs/, once, from one
+    file; nothing outside /docs/ carries it, and the docs' search never sees its words."""
+
+    SENTENCE = "We are working on the documentation, this is not yet finished. The official documentation will be in 1.0.0."
+    FULL = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>A</title>\n</head>\n<body class="x">\n<h1>A</h1>\n</body>\n</html>\n'
+    BARE = '<meta http-equiv="refresh" content="0; url=../hubs.html">'
+    PAGES = {"docs/index.html": FULL, "docs/demo/0.5.0/hubs.html": FULL, "docs/demo/0.5.0/help/a.html": BARE,
+             "index.html": FULL, "apps/demo/index.html": FULL, "toolkits/control/index.html": FULL, "404.html": FULL}
+
+    def site(self, root: Path) -> None:
+        for rel, text in self.PAGES.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(text)
+
+    def test_every_page_under_docs_has_it_once_and_none_outside(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.site(root)
+            self.assertEqual(build.docs_notice(root / "docs"), 3)
+            first = {rel: (root / rel).read_text() for rel in self.PAGES}
+            self.assertEqual(build.docs_notice(root / "docs"), 3)   # a page reused from the last deploy has it: not twice
+            for rel, text in first.items():
+                self.assertEqual((root / rel).read_text(), text, rel)
+                inside = rel.startswith("docs/")
+                self.assertEqual(text.count("<aside"), int(inside), rel)
+                self.assertEqual(text.count(self.SENTENCE), int(inside), rel)
+                if not inside:
+                    self.assertEqual(text, self.PAGES[rel], rel)   # untouched
+            page = first["docs/demo/0.5.0/hubs.html"]   # the style in the head, the note first in the body, the page after it
+            self.assertLess(page.index("<style>"), page.index("</head>"))
+            self.assertRegex(page, r'<body class="x">\n<!--docs-notice--><aside class="pb-docs-notice"')
+            self.assertLess(page.index("<aside"), page.index("<h1>A</h1>"))
+            self.assertTrue(first["docs/demo/0.5.0/help/a.html"].startswith("<!--docs-notice--><style>"))   # no head or body: at its start
+
+    def test_the_file_is_the_only_place_to_take_it_off(self) -> None:
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.site(root)
+            build.docs_notice(root / "docs")
+            self.assertEqual((root / "docs/index.html").read_text().count("<aside"), 1)
+            with mock.patch.object(build, "DOCS_NOTICE", root / "gone.html"):
+                self.assertEqual(build.docs_notice(root / "docs"), 3)   # a reused page's notice goes too
+            for rel, text in self.PAGES.items():
+                self.assertEqual((root / rel).read_text(), text, rel)
+
+    def test_the_words_and_the_look(self) -> None:
+        head, body = build.docs_notice_parts()
+        aside = re.search(r"<aside\b[^>]*>(.*?)</aside>", body, re.S)
+        self.assertEqual(aside[1], self.SENTENCE)   # the owner's words as given: no link, icon, emoji or markup
+        self.assertIn('role="note"', body)
+        self.assertIn('aria-label="Documentation status"', body)
+        self.assertNotIn("<aside", head)
+        style = re.search(r"<style>(.*?)</style>", head, re.S)[1]
+        self.assertNotRegex(style, r"#[0-9a-fA-F]{3,8}\b")   # the tokens, no new colour
+        self.assertNotRegex(style, r"rgb|hsl|font-weight|position:\s*(fixed|sticky)")   # quiet, and it scrolls away
+        for token in ("--surface-sunken", "--text-muted", "--line", "--size-sm", "--font-sans"):
+            self.assertIn(f"var({token})", style)
+        self.assertRegex(style, r"@media print \{ \.pb-docs-notice \{ display: none; \} \}")   # not printed
+        self.assertNotIn("<button", body)   # no close button
 
 
 class NotFound(unittest.TestCase):
