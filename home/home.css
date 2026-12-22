@@ -67,36 +67,36 @@ body {
   color-scheme: dark;
 }
 #page .c0 {
-  --hue: #ed6640;
-  --tint: #ad3918;
+  --hue: #e0765a;
+  --tint: #a33f24;
 }
 #page .c1 {
-  --hue: #4785dc;
-  --tint: #255db1;
+  --hue: #4081c5;
+  --tint: #1f61a3;
 }
 #page .c2 {
-  --hue: #9368cb;
-  --tint: #7542b1;
+  --hue: #8e5cd5;
+  --tint: #7743bb;
 }
 #page .c3 {
-  --hue: #32a57d;
-  --tint: #187656;
+  --hue: #08a880;
+  --tint: #006d52;
 }
 #page[data-mode="dark"] .c0 {
-  --hue: #ff916d;
-  --tint: #ff9e7a;
+  --hue: #f49b82;
+  --tint: #f4b7a6;
 }
 #page[data-mode="dark"] .c1 {
-  --hue: #79aafa;
-  --tint: #9bc0ff;
+  --hue: #5697de;
+  --tint: #77aeed;
 }
 #page[data-mode="dark"] .c2 {
-  --hue: #bd98f6;
-  --tint: #c8abfa;
+  --hue: #a377e6;
+  --tint: #b999f0;
 }
 #page[data-mode="dark"] .c3 {
-  --hue: #61ceaa;
-  --tint: #85ddbc;
+  --hue: #3bd0a2;
+  --tint: #65e1b6;
 }
 h1,
 h2,
@@ -425,16 +425,16 @@ h3 {
   stroke-width: 1.5;
 }
 [data-focus="0"] .link0 {
-  stroke: #5388d4;
+  stroke: #4081c5;
 }
 [data-focus="1"] .link1 {
-  stroke: #ed6640;
+  stroke: #e0765a;
 }
 [data-focus="2"] .link2 {
-  stroke: #9368cb;
+  stroke: #8e5cd5;
 }
 [data-focus="3"] .link3 {
-  stroke: #32a57d;
+  stroke: #08a880;
 }
 .map .node,
 .hub {

@@ -1,0 +1,38 @@
+/*
+ * The apps' accents on the new tile colours (the card stock icons). gen_tokens.py appends this file to the kit's tokens, so
+ * these declarations win; the kit (paperboat-ui) still holds the earlier values for Articula, Simplicial, Julix and Malachite and
+ * has no ChiselWork yet.
+ *
+ * Every shade comes from the tile's two ends (light end → dark end), in OKLCH with the hue kept:
+ *   --tile-*          the tile itself: the two ends.
+ *   --*-600           the accent in light: the tile's middle colour, darkened until it holds 3:1 on white (borders, rings, strokes).
+ *   --*-700           its label in light: darker until it holds ≥ 4.6:1 on every light surface below, so ≥ 4.5:1 with room for rounding.
+ *   --*-300           the accent and its label in dark: the tile's light end, chroma × 0.85, lightened where a surface needs it.
+ * Surfaces a label lands on (WCAG contrast ratio of the label, lowest first):
+ *   light  ground #dcdcd8, panel #eaeae6, raised #f2f2ef, the chip (accent 14 % over raised), the homepage's #fbfbfa and #fff and
+ *          its panel under a 6 or 8 % tint of the accent;
+ *   dark   ground #111111, panel #1a1a1a, raised #222222, the chip (accent 20 % over raised), the homepage's #111113 and #1b1b1e and
+ *          its panel under a 6 or 8 % tint.
+ *   Articula 4.63 (ground) … 6.37   Simplicial 4.64 … 6.38   Julix 4.62 … 6.35   Malachite 4.61 … 6.35   ChiselWork 4.61 … 6.34   (light)
+ *   Articula 4.69 (chip) … 8.15     Simplicial 5.79 … 10.94    Julix 4.62 … 7.98    Malachite 6.11 … 11.69  ChiselWork 5.24 … 9.40   (dark)
+ * Backgrounds are never these colours themselves: the site mixes them into a surface (color-mix) at 6 to 47 %.
+ */
+:root {
+  --blue-600: #4081c5;      --blue-700: #1f61a3;      --blue-300: #77aeed;
+  --vermilion-600: #e0765a; --vermilion-700: #a33f24; --vermilion-300: #f4b7a6;
+  --purple-600: #8e5cd5;    --purple-700: #7743bb;    --purple-300: #b999f0;
+  --green-600: #08a880;     --green-700: #006d52;     --green-300: #65e1b6;
+  --cyan-600: #2699b2;      --cyan-700: #00697c;      --cyan-300: #57c5df;
+
+  --tile-articula: linear-gradient(135deg, #6caef8, #125594);
+  --tile-simplicial: linear-gradient(135deg, #fbb4a0, #da481d);
+  --tile-julix: linear-gradient(135deg, #b891f8, #671cb1);
+  --tile-malachite: linear-gradient(135deg, #43e5b3, #239372);
+  --tile-chiselwork: linear-gradient(135deg, #35c7e7, #196e80);
+}
+
+/* Julix's label is now a darker shade than its accent (it was the same colour); ChiselWork joins the set */
+:root[data-app="julix"],     :root[data-app="julix"] .theme-light      { --accent: var(--purple-600); --accent-text: var(--purple-700); }
+:root[data-app="chiselwork"], :root[data-app="chiselwork"] .theme-light { --accent: var(--cyan-600); --accent-text: var(--cyan-700); }
+:root[data-app="chiselwork"] { --accent-on-screen: var(--cyan-300); }
+:root[data-theme="dark"][data-app="chiselwork"], :root[data-app="chiselwork"] .theme-dark { --accent: var(--cyan-300); --accent-text: var(--cyan-300); }
