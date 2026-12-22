@@ -396,10 +396,29 @@ class Homepage(unittest.TestCase):
         self.assertIn('src="home/folds.js"', page)
         apps = re.findall(r'<button[^>]+class="fold"[^>]*>\s*<img[^>]+src="home/icons/(\w+)\.webp"', page)
         self.assertCountEqual(apps, [*build.APPS, "chiselwork"])
+
+        def webp_size(image: bytes) -> tuple[int, int]:
+            self.assertEqual(image[12:16], b"VP8X")   # the canvas of an image with alpha
+            return int.from_bytes(image[24:27], "little") + 1, int.from_bytes(image[27:30], "little") + 1
+
+        script = (build.HERE / "home/folds.js").read_text()
+        clipped = re.search(r"const clipped = new Set\(\[(.*?)\]\)", script)[1].replace('"', "").replace(" ", "").split(",")
         for app in apps:
             for suffix in (".webp", "-fold.webp"):
                 image = build.HERE / "home/icons" / (app + suffix)
                 self.assertEqual(image.read_bytes()[8:12], b"WEBP", image)
+            width, height = webp_size((build.HERE / "home/icons" / f"{app}.webp").read_bytes())
+            self.assertEqual(width, height, app)   # the still is square
+            width, height = webp_size((build.HERE / "home/icons" / f"{app}-fold.webp").read_bytes())
+            self.assertEqual(width, 25 * height, app)   # the strip is 25 square frames
+            path = build.HERE / "home/icons" / f"{app}-fold.webm"   # the clip that browsers with VP9 alpha play instead
+            self.assertEqual(path.exists(), app in clipped, app)   # folds.js names the apps that have one
+            if path.exists():
+                clip = path.read_bytes()
+                self.assertEqual(clip[:4], b"\x1a\x45\xdf\xa3", app)
+                self.assertTrue(b"webm" in clip[:64] and b"V_VP9" in clip[:2048], app)
+                self.assertTrue(b"\x53\xc0\x81\x01" in clip[:2048], app)   # the track's AlphaMode element: VP9 with alpha
+        self.assertTrue(set(clipped) <= set(apps))
 
     def test_homepage_banner_uses_resonance_and_the_original_mark(self) -> None:
         page = (build.HERE / "landing.html").read_text()
