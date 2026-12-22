@@ -19,6 +19,7 @@ Install Git, Python 3.12, Node.js 22.18+, CMake, Ninja and a C++20 compiler. The
 | Explore | [pages/app.html](pages/app.html), `pages/<app>.toml` and paired light and dark screenshots in `pages/<app>/` |
 | Downloads | [pages/download.html](pages/download.html) and [pages/download-shell.html](pages/download-shell.html) |
 | Documentation | [hub.html](hub.html) for the index and each project’s `docs/` folder for its guide |
+| Documentation notice | [docs-notice.html](docs-notice.html), added to every page under `/docs/`. Delete the file to take it off |
 
 [build.py](build.py) exports guides with Malachite and builds toolkit references with Sphinx.
 

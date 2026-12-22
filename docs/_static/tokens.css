@@ -157,6 +157,7 @@
   --slide-time: 560ms;            /* a page sliding into view, the rail stepping aside, the Board drawer */
   --slide: var(--slide-time) var(--ease);
   --panel-head-height: 36px;
+  --panel-foot-height: 40px;      /* the strip at a bottom panel's foot (Panel foot): as high as a notch open in it */
   /* a row of a list of items (ui.css .item-row, ItemList): one value each, for every list */
   --item-mark-size: 32px;         /* the picture's tile */
   --item-art-size: 28px;          /* a drawing fitted in it */
