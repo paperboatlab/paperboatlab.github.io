@@ -18,9 +18,6 @@ by Malachite reader's site export (`malachite hub site`, the release MALACHITE n
 (next for main; build_hub), and /docs/<app>/ leads to the newest release's, else next's, Getting started. A version from
 before the hub isn't published.
 
-Every HTML page under /docs/ (the exports, the Launcher's help redirects, the index) carries the notice of docs-notice.html,
-added last (docs_notice); the toolkits' docs, outside /docs/, don't.
-
 Each toolkit's docs (rst) are built by Sphinx with docs/site/build.py, its theme in docs/_static, into
 OUT/toolkits/<name>/<version>/, and its default version (the newest release, from the `release` branch when it holds
 it, > dev) at OUT/toolkits/<name>/ too.
