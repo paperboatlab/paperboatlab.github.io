@@ -6,7 +6,7 @@
 
 site.sh runs both, with the catalog tool built in between, and serves the result: the pipeline runs it too.
 
-WORK holds a Simplicial checkout (WORK/simplicial: the engine and its built-in toolkits); every other
+WORK holds a Simplicial checkout (WORK/simplicial: the engine, for the catalog tool); every other
 repository is cloned next to it (the toolkits from paperboat-index, the apps from paperboat's apps.toml), so this
 repository keeps no list of its own. Versions for every repository are tracked directly from git refs
 (`v*` release tags, and `dev`; a `release` branch stands in for the newest tag it contains, so a docs fix made
@@ -21,9 +21,10 @@ before the hub isn't published.
 Every HTML page under /docs/ (the exports, the Launcher's help redirects, the index) carries the notice of docs-notice.html,
 added last (docs_notice); the toolkits' docs, outside /docs/, don't.
 
-Each toolkit's docs (rst) are built by Sphinx with docs/site/build.py, its theme in docs/_static, into
+Each optional toolkit's docs (rst) are built by Sphinx with docs/site/build.py, its theme in docs/_static, into
 OUT/toolkits/<name>/<version>/, and its default version (the newest release, from the `release` branch when it holds
-it, > dev) at OUT/toolkits/<name>/ too.
+it, > dev) at OUT/toolkits/<name>/ too. The toolkits built into Simplicial have none: their blocks' pages are in
+Simplicial's guide (reference/blocks/<toolkit>/<block>.html), where their old addresses lead (not_found_page).
 
 Of each guide and each toolkit, main and the newest KEPT_RELEASES releases are published.
 """
@@ -326,20 +327,13 @@ def sites(
     max_tags: int = KEPT_RELEASES,
 ) -> list[dict]:
     """Every site and its git-tracked versions, from paperboat's package index (toolkits) and apps.toml."""
-    pb_repo = checkout(work, "simplicial", ORG + "simplicial", fetch=fetch)
-
-    pb_versions = discover_versions(pb_repo, include_prereleases=include_prereleases, max_tags=max_tags)
     trees_root = work / ".trees"
 
-    # Extract each tracked Simplicial ref once so the built-in toolkits come from that version.
-    pb_trees: dict[str, Path] = {}
-    builtin_names: list[str] = []
-    for v in pb_versions:
-        tree = materialize_ref(pb_repo, v["ref"], trees_root / "simplicial" / safe_dir_name(v["version"]))
-        pb_trees[v["version"]] = tree
-        for docs in sorted((tree / "engine/toolkit/src").glob("*/docs")):
-            if docs.parent.name not in builtin_names:
-                builtin_names.append(docs.parent.name)
+    # Simplicial's dev, which site.sh builds the catalog tool from (WORK/.trees/simplicial/dev).
+    simplicial = checkout(work, "simplicial", ORG + "simplicial", fetch=fetch)
+    for v in discover_versions(simplicial, max_tags=1):
+        if v["channel"] == "dev":
+            materialize_ref(simplicial, v["ref"], trees_root / "simplicial/dev")
 
     # The apps from the platform's registry (paperboatlab/paperboat), the toolkits from its package index.
     # ponytail: read at origin/HEAD only, not per platform version; version it when the platform tags releases.
@@ -353,28 +347,6 @@ def sites(
     toolkit_defs = index_toolkits(checkout(work, "paperboat-index", ORG + "paperboat-index", fetch=fetch))
 
     out: list[dict] = []
-
-    # Built-in toolkits (versioned with Simplicial)
-    for pkg in sorted(builtin_names):
-        pkg_versions = []
-        for v in pb_versions:
-            tree = pb_trees[v["version"]]
-            docs = tree / "engine/toolkit/src" / pkg / "docs"
-            pkg_versions.append({
-                **v,
-                "tree": tree,
-                "src": docs if (docs / "index.rst").exists() else None,
-                "package": pkg,
-                "blocks": docs.parent,
-            })
-        out.append({
-            "site": f"toolkits/{pkg}",
-            "title": pkg,
-            "kind": "toolkit",
-            "builtin": True,
-            "repo": ORG + "simplicial",
-            "versions": pkg_versions,
-        })
 
     # Optional toolkits (each tracks its own git refs)
     for name, t in toolkit_defs.items():
@@ -697,8 +669,6 @@ def card(s: dict) -> str:
         meta.append(f"<b>{esc(s['commit'])}</b>")
     if s.get("blocks_count"):
         meta.append(f"<b>{s['blocks_count']}</b> blocks")
-    if s.get("builtin"):
-        meta.append("built in")
     for r in s.get("requires", []):
         meta.append(f"needs {esc(r)}")
     if s.get("port"):
@@ -805,20 +775,44 @@ def download_page(release=None, docs: str = "/docs/paperboat/next/") -> str:
     return re.sub(r"\{\{(\w+)\}\}", lambda m: fill[m[1]], out)
 
 
-def hub(all_sites: list[dict], built: str) -> str:
+def block_pages(all_sites: list[dict], out: Path) -> tuple[str, list[str]]:
+    """The block pages of Simplicial's guide, for the toolkits built into it: their folder in the newest release that has
+    them, else in next, and the toolkits with pages there. ("", []) when neither has them."""
+    s = next((s for s in all_sites if s["site"] == "apps/simplicial" and s.get("version")), None)
+    for version in (s["version"], "next") if s else ():
+        root = f"docs/simplicial/{version}/reference/blocks/"
+        if (out / root / "index.html").exists():
+            return root, sorted(p.parent.name for p in (out / root).glob("*/index.html"))
+    return "", []
+
+
+def blocks_card(all_sites: list[dict], out: Path) -> str:
+    """The docs index's card of the built-in toolkits: it opens the guide's list of blocks, and each toolkit's."""
+    root, names = block_pages(all_sites, out)
+    if not root:
+        return ""
+    pills = "".join(f'<a class="vpill" href="{html.escape(root + n)}/index.html">{html.escape(n)}</a>' for n in names)
+    return (f'<article class="card"><a class="card-main" href="{html.escape(root)}index.html">'
+            f'<div class="h"><span class="n">Built-in blocks</span></div>'
+            f'<p>The blocks that come with Simplicial, by toolkit, in its guide.</p></a>'
+            f'<div class="vers">{pills}</div></article>')
+
+
+def hub(all_sites: list[dict], built: str, out: Path) -> str:
     groups = [
         ("Platform", "the Launcher, the CLI and paperboatd", lambda s: s["kind"] == "platform"),
         ("Apps", "paperboat app open <name>", lambda s: s["kind"] == "app"),
-        ("Toolkits", "Simplicial's blocks by package", lambda s: s["kind"] == "toolkit"),
+        ("Toolkits", "more blocks for Simplicial", lambda s: s["kind"] == "toolkit"),
     ]
     body = ""
     for name, note, pick in groups:
         members = [s for s in all_sites if pick(s)]
-        if not members:
+        built_in = blocks_card(all_sites, out) if name == "Toolkits" else ""
+        if not members and not built_in:
             continue
         body += (
             f'<section><div class="sect-h"><h2>{name}</h2><span>{len(members)} · {html.escape(note)}</span><hr></div>'
-            f'<div class="grid">{"".join(card(s) for s in members)}</div></section>'
+            f'<div class="grid">{built_in}{"".join(card(s) for s in members)}</div></section>'
         )
     template = (HERE / "hub.html").read_text()
     return template.replace("{{sections}}", body).replace("{{built}}", built)
@@ -965,8 +959,10 @@ NOT_FOUND = """<!DOCTYPE html>
    have a new address (moved-pages.toml). The first of these that exists (asked with HEAD) opens: the page in the version
    asked for, or in the default one when that isn't published, under its own address, then under its new one; then the
    same two in next. Else the guide's start, or this page when the version is published. So a toolkit's docs (TOOLKITS),
-   /toolkits/<name>/<version>/…: the same page of its newest release, else its start. build.py's not_found_page writes
-   it. */
+   /toolkits/<name>/<version>/…: the same page of its newest release, else its start. A toolkit that isn't there is one
+   built into Simplicial: /toolkits/<name>/[<version>/]blocks/<block>.html is the block's page in Simplicial's guide, in
+   the default version, then in next, and anything else the toolkit's list of blocks there. Its docs also listed the
+   blocks it takes from continuous, discrete and group. build.py's not_found_page writes this page. */
 const GUIDES = {guides};
 const TOOLKITS = {toolkits};
 const MOVED = {moved};
@@ -986,10 +982,18 @@ if (m && own in GUIDES) {
   }
   lead(at, published ? "" : start);
 }
-const t = p.match(/^\\/toolkits\\/([a-z][a-z0-9_-]*)\\/(v?[0-9][^/]*)(?:\\/(.*))?$/);
-if (t && t[1] in TOOLKITS && !TOOLKITS[t[1]].includes(t[2])) {
+const t = p.match(/^\\/toolkits\\/([a-z][a-z0-9_-]*)(?:\\/(v?[0-9][^/]*|dev))?(?:\\/(.*))?$/);
+if (t && t[1] in TOOLKITS) {
   const start = "/toolkits/" + t[1] + "/", rest = (t[3] || "").replace(/\\/$/, "/index.html");
-  lead(rest ? [[start + TOOLKITS[t[1]][0] + "/" + rest, location.hash]] : [], start);
+  if (t[2] && !TOOLKITS[t[1]].includes(t[2]))
+    lead(rest ? [[start + TOOLKITS[t[1]][0] + "/" + rest, location.hash]] : [], start);
+} else if (t && "simplicial" in GUIDES) {
+  const block = (t[3] || "").match(/^blocks\\/(?!index\\b)([^/]+?)(?:\\.html)?$/);
+  const guides = [GUIDES.simplicial[0], "next"].map((v) => "/docs/simplicial/" + v + "/reference/blocks/"), at = [];
+  if (block) for (const guide of guides) for (const name of new Set([t[1], "continuous", "discrete", "group"]))
+    at.push([guide + name + "/" + block[1] + ".html", location.hash]);
+  for (const guide of guides) at.push([guide + t[1] + "/index.html", ""]);
+  lead(at, "");
 }
 async function lead(pages, start) {
   for (const [page, hash] of pages)
@@ -1013,8 +1017,9 @@ def not_found_page(all_sites: list[dict]) -> str:
     A page that has moved (MOVED_PAGES) is found at its new address, in a published version and in next too, and a page
     a release hasn't is looked for in next: a guide's links go to the newest release of the other guides, which may be
     from before the page was written or moved. A toolkit's docs of a release that isn't kept
-    (/toolkits/<name>/<version>/blocks/<block>.html) lead to the newest release's. Routing only: nothing of a guide's
-    own pages is changed."""
+    (/toolkits/<name>/<version>/blocks/<block>.html) lead to the newest release's, and those of a toolkit built into
+    Simplicial, with a version or without, to its blocks' pages in Simplicial's guide. Routing only: nothing of a
+    guide's own pages is changed."""
     guides = {guide_key(s): [s["version"]] + [d["version"] for d in s["docs"] if d["status"] != "failed" and d["version"] != s["version"]]
               for s in all_sites if s["kind"] in ("app", "platform") and s.get("version")}
     moved = {key: pages for key, pages in tomllib.loads(MOVED_PAGES.read_text()).items() if key in guides}
@@ -1274,7 +1279,7 @@ def main() -> int:
     shutil.rmtree(guides_dir, ignore_errors=True)
 
     built = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d %H:%M UTC")
-    keys = ("site", "title", "kind", "description", "repo", "version", "channel", "commit", "status", "help", "builtin", "requires", "port", "blocks_count", "versions", "docs")
+    keys = ("site", "title", "kind", "description", "repo", "version", "channel", "commit", "status", "help", "requires", "port", "blocks_count", "versions", "docs")
     serialized_sites = [{k: s[k] for k in keys if s.get(k) not in (None, "", [])} for s in all_sites]
     (args.out / "sites.json").write_text(json.dumps(serialized_sites, indent=1))
     (args.out / "versions.json").write_text(json.dumps({
@@ -1295,7 +1300,7 @@ def main() -> int:
     defaults = {guide_key(s): s["version"] for s in all_sites if s["kind"] in ("app", "platform") and s.get("version")}
     publish_home(args.out, defaults)
     (args.out / "docs").mkdir(exist_ok=True)
-    (args.out / "docs/index.html").write_text(hub(all_sites, built))
+    (args.out / "docs/index.html").write_text(hub(all_sites, built, args.out))
 
     static_root = DOCS / "_static"
     shutil.copytree(static_root / "fonts", args.out / "_hub/fonts")

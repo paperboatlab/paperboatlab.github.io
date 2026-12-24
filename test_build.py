@@ -134,7 +134,8 @@ class BuildVersioningTests(unittest.TestCase):
             self.assertEqual(toolkits["toolkits/meshop"]["description"], "meshop 0.10.0")
 
     def test_the_newest_releases_of_a_toolkit_only(self) -> None:
-        """A toolkit, built in or its own repository's, keeps dev and its KEPT_RELEASES newest releases."""
+        """A toolkit keeps dev and its KEPT_RELEASES newest releases; one built into Simplicial has no pages, and the
+        catalog tool still finds Simplicial's dev."""
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
             init_repo(work / "simplicial", {"engine/toolkit/src/base/docs/index.rst": "Base\n====\n"})
@@ -147,7 +148,9 @@ class BuildVersioningTests(unittest.TestCase):
                                                  '[[addon]]\nkind = "toolkit"\nsource = { git = "https://example.org/extra" }\n'}, branch="main")
             found = {s["site"]: [v["version"] for v in s["versions"]] for s in build.sites(work) if s["kind"] == "toolkit"}
             kept = ["v0.11.0", "v0.10.0", "v0.9.0", "v0.8.0", "v0.7.0", "dev"]
-            self.assertEqual(found, {"toolkits/base": kept, "toolkits/extra": kept})
+            self.assertEqual(found, {"toolkits/extra": kept})
+            self.assertEqual([p.name for p in (work / ".trees/simplicial").iterdir()], ["dev"])
+            self.assertTrue((work / ".trees/simplicial/dev/engine/toolkit/src/base").is_dir())
 
     def test_prerelease_fallback_when_no_stable_tag(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -168,21 +171,22 @@ class BuildVersioningTests(unittest.TestCase):
             prev = tmp / "prev"
             import shutil
 
-            # Simplicial with a built-in toolkit's docs at v0.1.0, v0.2.0, a release branch from v0.2.0, and dev.
-            docs = "engine/toolkit/src/demo/docs/index.rst"
+            # An optional toolkit's docs at v0.1.0, v0.2.0, a release branch from v0.2.0, and dev.
+            docs = "engine/toolkit/demo/docs/index.rst"
             page = lambda text: f"Demo\n====\n\n{text}\n\n.. toctree::\n\n   blocks/index\n"
-            sim = work / "simplicial"
-            init_repo(sim, {"toolkits.toml": "", docs: page("Version 0.1.0.")}, branch="dev")
-            git(sim, "tag", "v0.1.0")
-            (sim / docs).write_text(page("Version 0.2.0."))
-            git(sim, "commit", "-qam", "v0.2.0")
-            git(sim, "tag", "v0.2.0")
-            git(sim, "checkout", "-q", "-b", "release")
-            (sim / docs).write_text(page("Release channel."))
-            git(sim, "commit", "-qam", "release channel")
-            git(sim, "checkout", "-q", "dev")
-            (sim / docs).write_text(page("Dev channel."))
-            git(sim, "commit", "-qam", "dev channel")
+            init_repo(work / "simplicial", {"engine/toolkit/src/base/docs/index.rst": "Base\n====\n"}, branch="dev")   # built in
+            demo = work / "toolkit-demo"
+            init_repo(demo, {docs: page("Version 0.1.0.")}, branch="dev")
+            git(demo, "tag", "v0.1.0")
+            (demo / docs).write_text(page("Version 0.2.0."))
+            git(demo, "commit", "-qam", "v0.2.0")
+            git(demo, "tag", "v0.2.0")
+            git(demo, "checkout", "-q", "-b", "release")
+            (demo / docs).write_text(page("Release channel."))
+            git(demo, "commit", "-qam", "release channel")
+            git(demo, "checkout", "-q", "dev")
+            (demo / docs).write_text(page("Dev channel."))
+            git(demo, "commit", "-qam", "dev channel")
             engine = tmp / "paperboat-catalog"   # the catalog tool: one block
             engine.write_text("#!/bin/sh\necho '{\"blocks\": [{\"type\": \"demo/gain\", \"label\": \"Gain\", \"group\": \"Math\", \"description\": \"Scales.\"}]}'\n")
             engine.chmod(0o755)
@@ -197,7 +201,8 @@ class BuildVersioningTests(unittest.TestCase):
             git(app_remote, "rm", "-q", "-r", "docs")
             init_repo(app_remote, {"docs/.paperboat/hub.toml": 'name = "Julix docs"\n', "docs/index.md": "# Julix\n"}, branch="main")
             git(app_remote, "tag", "v0.2.0")
-            init_repo(work / "paperboat-index", {"index.toml": ""}, branch="main")
+            init_repo(work / "paperboat-index", {"packages/demo/0.2.0.toml": '[package]\nname = "demo"\nversion = "0.2.0"\n'
+                                                 '[[addon]]\nkind = "toolkit"\nsource = { git = "https://example.org/demo" }\n'}, branch="main")
             init_repo(work / "platform", {"apps.toml": f'[[apps]]\nname = "julix"\nrepo = "{app_remote}"\ndescription = "Julia"\n',
                                           "docs/index.rst": "Paperboat\n=========\n\nThe platform manuals.\n"}, branch="main")
             # The real builder and theme, copied so the theme change below leaves this repository alone.
@@ -217,6 +222,7 @@ class BuildVersioningTests(unittest.TestCase):
 
             # The toolkit: each version, its default at /toolkits/demo/, Shibuya's switcher, sites.json, versions.json.
             site = out / "toolkits/demo"
+            self.assertEqual([p.name for p in (out / "toolkits").iterdir()], ["demo"])   # none for the built-in ones
             self.assertFalse((site / "release").exists())   # the release branch is v0.2.0
             self.assertIn("Release channel.", (site / "v0.2.0/index.html").read_text())
             self.assertTrue((site / "v0.1.0/index.html").exists())
@@ -1310,6 +1316,87 @@ class NotFound(unittest.TestCase):
             "/toolkits/base/blocks/gone.html": "",
         }
         self.assertEqual(not_found_leads(build.not_found_page(self.SITES), have, list(cases)), cases)
+
+
+    @unittest.skipUnless(__import__("shutil").which("node"), "needs node")
+    def test_a_built_in_toolkits_addresses_lead_to_the_guide(self) -> None:
+        """/toolkits/<name>/, with a version, dev or none, of a toolkit built into Simplicial: the block's page in the
+        guide's newest release, else in next; a block it listed from another toolkit; else its list of blocks."""
+        new, nxt = "/docs/simplicial/1.0.0/reference/blocks/", "/docs/simplicial/next/reference/blocks/"
+        have = [nxt + p for p in ("math/index.html", "math/gain.html", "math/new.html", "continuous/pid.html")]
+        cases = {
+            "/toolkits/math/v0.14.1/blocks/gain.html#parameters": "math/gain.html#parameters",
+            "/toolkits/math/dev/blocks/gain.html": "math/gain.html",
+            "/toolkits/math/blocks/gain.html": "math/gain.html",
+            "/toolkits/math/blocks/gain": "math/gain.html",
+            "/toolkits/math/v0.4.1/blocks/pid.html": "continuous/pid.html",   # a block that math's docs listed too
+            "/toolkits/math/v0.4.1/blocks/gone.html": "math/index.html",
+            "/toolkits/math/v0.4.1/blocks/": "math/index.html",
+            "/toolkits/math/dev/blocks/index.html": "math/index.html",
+            "/toolkits/math/v0.4.1/genindex.html#G": "math/index.html",
+            "/toolkits/math/v0.4.1": "math/index.html",
+            "/toolkits/math/dev/": "math/index.html",
+            "/toolkits/math/": "math/index.html",
+            "/toolkits/math": "math/index.html",
+        }
+        site = lambda version: [{"site": "apps/simplicial", "kind": "app", "version": version,
+                                 "docs": [{"version": v, "status": "ok"} for v in dict.fromkeys(("next", version))]}]
+        older = build.not_found_page(site("0.14.1"))   # its guide has no block pages yet
+        self.assertEqual(not_found_leads(older, have, list(cases)), {a: nxt + b for a, b in cases.items()})
+        newest = build.not_found_page(site("1.0.0"))
+        both = have + [p.replace(nxt, new) for p in have if "new" not in p]
+        self.assertEqual(not_found_leads(newest, both, list(cases)), {a: new + b for a, b in cases.items()})
+        self.assertEqual(not_found_leads(newest, both, ["/toolkits/math/dev/blocks/new.html", "/toolkits/nope/", "/toolkits/"]),
+                         {"/toolkits/math/dev/blocks/new.html": nxt + "math/new.html", "/toolkits/nope/": "", "/toolkits/": ""})
+        self.assertEqual(not_found_leads(build.not_found_page([]), both, ["/toolkits/math/"]), {"/toolkits/math/": ""})
+
+
+class DocsIndex(unittest.TestCase):
+    """/docs/ (hub.html): the card of the built-in toolkits' blocks, and the search over the guides and the toolkits."""
+
+    SITES = [{"site": "apps/simplicial", "kind": "app", "title": "Simplicial", "repo": "r", "version": "0.14.1", "status": "ok",
+              "docs": [{"version": "next", "channel": "next", "status": "ok", "url": "docs/simplicial/next/", "search": "next.json"},
+                       {"version": "0.14.1", "channel": "release", "status": "ok", "url": "docs/simplicial/0.14.1/", "search": "rel.json"}]},
+             {"site": "toolkits/control", "kind": "toolkit", "title": "control", "repo": "r", "version": "v0.3.0", "status": "ok",
+              "help": "control.json", "versions": [{"version": "v0.3.0", "channel": "release", "status": "ok", "url": "toolkits/control/v0.3.0/",
+                                                    "help": "control-0.3.0.json"}]}]
+
+    def test_the_built_in_blocks_card(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            self.assertNotIn("Built-in blocks", build.hub(self.SITES, "today", out))   # a guide from before the block pages
+            for version in ("next", "0.14.1"):   # next has them first, then the newest release too
+                blocks = out / f"docs/simplicial/{version}/reference/blocks"
+                for name in ("math", "base"):
+                    (blocks / name).mkdir(parents=True)
+                    (blocks / name / "index.html").write_text("")
+                (blocks / "index.html").write_text("")
+                page = build.hub(self.SITES, "today", out)
+                self.assertIn(f'href="docs/simplicial/{version}/reference/blocks/index.html"', page)
+                self.assertEqual(re.findall(rf'class="vpill" href="docs/simplicial/{re.escape(version)}/reference/blocks/([a-z]+)/index.html"', page),
+                                 ["base", "math"])
+            self.assertIn('href="toolkits/control/"', page)
+
+    @unittest.skipUnless(__import__("shutil").which("node"), "needs node")
+    def test_the_search_reads_the_guides_too(self) -> None:
+        script = build.hub(self.SITES, "today", Path("nowhere")).split("<script>")[-1].split("</script>")[0]
+        script = script[script.index("let sitesCache"):script.index("const q = ")]
+        page = lambda name: {"page": name, "title": name.title(), "headings": ["Ports"], "text": "Text", "url": f"{name}.html"}
+        item = {"id": "blocks/pid", "title": "PID", "page": "PID", "url": "https://paperboatlab.org/toolkits/control/blocks/pid.html",
+                "summary": "", "html": "<p>x</p>"}
+        files = {"sites.json": self.SITES, "next.json": {"pages": [page("index"), page("gain")]}, "rel.json": {"pages": [page("index")]},
+                 "control.json": {"items": [item]}, "control-0.3.0.json": {"items": [item]}}
+        res = subprocess.run(["node", "--input-type=module", "-e", f"const files = {json.dumps(files)};\n"
+                              "const fetch = async (u) => ({ json: async () => structuredClone(files[u]) });\n" + script +
+                              "const out = {}; for (const f of ['default', 'release', 'dev', 'all']) out[f] = (await loadChannel(f)).map((i) => `${i.site}: ${i.url}`);\n"
+                              "console.log(JSON.stringify(out));"], capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        got = json.loads(res.stdout)
+        rel, nxt = "Simplicial · 0.14.1: docs/simplicial/0.14.1/index.html", "Simplicial · next: docs/simplicial/next/"
+        control = f"control · v0.3.0: {item['url']}"
+        self.assertEqual(got, {"default": [rel, nxt + "gain.html", control],   # a page the newest release hasn't: next's
+                               "release": [rel, control], "dev": [nxt + "index.html", nxt + "gain.html", control],
+                               "all": [nxt + "index.html", nxt + "gain.html", rel, control]})
 
 
 class BlockColours(unittest.TestCase):
