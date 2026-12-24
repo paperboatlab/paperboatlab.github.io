@@ -123,6 +123,7 @@
      fills keep --signal and --danger. */
   --signal-text: #b03d0a;
   --danger-text: #b42318;
+  --edited: #b03d0a; /* a results file whose data was edited: its chip and the spans a plot shades (not the accent) */
   --focus: var(--grey-900);
   --text-on-signal: var(--white); /* text on a --signal fill (an active key) */
 
@@ -202,6 +203,7 @@
   --dots: rgb(255 255 255 / 0.1);
   --danger: var(--red-dark);
   --danger-text: var(--red-dark);
+  --edited: #ff9a66;
   --focus: var(--night-900);
   --scene-bg: #1d1d1d;
   --scene-grid: #3c3c3c;
@@ -228,6 +230,7 @@
     --dots: rgb(255 255 255 / 0.1);
     --danger: var(--red-dark);
     --danger-text: var(--red-dark);
+    --edited: #ff9a66;
     --focus: var(--night-900);
     --scene-bg: #1d1d1d;
     --scene-grid: #3c3c3c;
@@ -387,6 +390,26 @@
   --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70;
   --series-4: #c98500; --series-5: #d55181; --series-6: #9085e9;
 }
+/* An accent by name, for a page that is no app's own (a hub's docs, in the colour of the app they are about): on <html>
+   in place of its app's, or on a part of the page (the Reader's `accent`). What the root draws from its accent is drawn
+   again from this one. test/ui.test.ts holds each to its app's and works out what is drawn. */
+[data-accent] {
+  --signal: var(--accent); --signal-text: var(--accent-text); --trace-1: var(--accent);
+  --select-outline: 1.5px solid var(--accent);
+  --accent-select: color-mix(in srgb, var(--accent) 45%, transparent);
+  --code-selection: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+:root[data-accent="vermilion"], [data-accent="vermilion"] { --accent: var(--vermilion-600); --accent-text: var(--vermilion-700); --accent-on-screen: var(--vermilion-300); }
+:root[data-accent="blue"], [data-accent="blue"] { --accent: var(--blue-600); --accent-text: var(--blue-700); --accent-on-screen: var(--blue-300); }
+:root[data-accent="purple"], [data-accent="purple"] { --accent: var(--purple-600); --accent-text: var(--purple-600); --accent-on-screen: var(--purple-300); }
+:root[data-accent="green"], [data-accent="green"] { --accent: var(--green-600); --accent-text: var(--green-700); --accent-on-screen: var(--green-300); }
+:root[data-accent="slate"], [data-accent="slate"] { --accent: var(--slate-700); --accent-text: var(--slate-700); --accent-on-screen: var(--screen-text); }
+:root[data-theme="dark"][data-accent="vermilion"], :root[data-theme="dark"] [data-accent="vermilion"] { --accent: var(--vermilion-300); --accent-text: var(--vermilion-300); }
+:root[data-theme="dark"][data-accent="blue"], :root[data-theme="dark"] [data-accent="blue"] { --accent: var(--blue-300); --accent-text: var(--blue-300); }
+:root[data-theme="dark"][data-accent="purple"], :root[data-theme="dark"] [data-accent="purple"] { --accent: var(--purple-300); --accent-text: var(--purple-300); }
+:root[data-theme="dark"][data-accent="green"], :root[data-theme="dark"] [data-accent="green"] { --accent: var(--green-300); --accent-text: var(--green-300); }
+:root[data-theme="dark"][data-accent="slate"], :root[data-theme="dark"] [data-accent="slate"] { --accent: var(--slate-300); --accent-text: var(--slate-300); }
+
 /* Fleet (the default): Fleet Dark, and its light with the same hues deepened for white */
 :root {
   --syn-bg: #ffffff; --syn-text: #262626; --syn-keyword: #1a7a75; --syn-string: #a8329f; --syn-number: #8a5f00;
@@ -432,6 +455,14 @@
     --diff-add-bg: #16302a; --diff-add-ink: #93d6b9;
     --diff-del-bg: #33291a; --diff-del-ink: #e2b768;
   }
+}
+
+/* Outdated: this is an older version than the one that can be had (the Launcher's version key). A fill, its ink and
+   the fill under the pointer; the ink reads at 4.5:1 or better on both fills, and the words say it too. */
+:root { --outdated-bg: #f3d774; --outdated-ink: #4a3a00; --outdated-hover: #eecb52; }
+:root[data-theme="dark"] { --outdated-bg: #5e4d10; --outdated-ink: #ffe08a; --outdated-hover: #705c14; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --outdated-bg: #5e4d10; --outdated-ink: #ffe08a; --outdated-hover: #705c14; }
 }
 
 /* People (people/PersonDisc.tsx, people/personModel.ts): five colours, given out in this order and then repeated; none
@@ -541,7 +572,7 @@
   --line: var(--grey-300); --line-strong: var(--grey-500); --line-ink: var(--grey-900);
   --dots: rgb(0 0 0 / 0.15);
   --signal: var(--accent); --signal-text: var(--accent-text);
-  --danger: var(--red); --danger-text: #b42318;
+  --danger: var(--red); --danger-text: #b42318; --edited: #b03d0a;
   --focus: var(--grey-900);
   --shadow-1: 0 8px 22px rgb(0 0 0 / 0.16); --shadow-2: 0 16px 40px rgb(0 0 0 / 0.18);
   --shadow-up: 0 -8px 24px rgb(0 0 0 / 0.2); --shadow-key: 0 1px 0 rgb(0 0 0 / 0.06);
@@ -566,6 +597,7 @@
   --dom-signal: #1e3a8a; --dom-electrical: #2563eb; --dom-rotational: #6b7280; --dom-translational: #15803d;
   --dom-multibody: #4b5563; --dom-thermal: #b91c1c; --dom-fluid: #0284c7; --dom-magnetic: #c2410c;
   --diff-add-bg: #e3f1ea; --diff-add-ink: #1c6b51; --diff-del-bg: #fbf0dd; --diff-del-ink: #7a5312;
+  --outdated-bg: #f3d774; --outdated-ink: #4a3a00; --outdated-hover: #eecb52;
   --person-1: #b0287c; --person-2: #2a6ad2; --person-3: #6b2fb5; --person-4: #0b7590; --person-5: #80583a;
   --text-on-person: var(--white);
   --split-grip: var(--line-strong); --split-grip-active: var(--line-ink);
@@ -581,7 +613,7 @@
   --line: #2e2e2e; --line-strong: #4a4a4a; --line-ink: var(--night-850);
   --dots: rgb(255 255 255 / 0.1);
   --signal: var(--accent); --signal-text: var(--accent-text);
-  --danger: var(--red-dark); --danger-text: var(--red-dark);
+  --danger: var(--red-dark); --danger-text: var(--red-dark); --edited: #ff9a66;
   --focus: var(--night-850);
   --shadow-1: 0 8px 22px rgb(0 0 0 / 0.5); --shadow-2: 0 16px 40px rgb(0 0 0 / 0.6);
   --shadow-up: 0 -8px 24px rgb(0 0 0 / 0.5); --shadow-key: 0 1px 0 rgb(0 0 0 / 0.4);
@@ -606,6 +638,7 @@
   --dom-signal: #8da2f0; --dom-electrical: #5b9bff; --dom-rotational: #9ca3af; --dom-translational: #4ade80;
   --dom-multibody: #a1a1aa; --dom-thermal: #f87171; --dom-fluid: #38bdf8; --dom-magnetic: #fb923c;
   --diff-add-bg: #16302a; --diff-add-ink: #93d6b9; --diff-del-bg: #33291a; --diff-del-ink: #e2b768;
+  --outdated-bg: #5e4d10; --outdated-ink: #ffe08a; --outdated-hover: #705c14;
   --person-1: #f07fc0; --person-2: #8fbcff; --person-3: #b78ff8; --person-4: #62c8e2; --person-5: #d0a583;
   --text-on-person: var(--grey-900);
   --split-grip: var(--line-strong); --split-grip-active: var(--line-ink);

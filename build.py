@@ -15,8 +15,8 @@ after a release reaches that release's pages).
 Each app's docs, and the platform's, are a Malachite hub (docs/.paperboat/ holds its hub.toml and reader.toml; the tags
 from before Malachite 0.14.0 keep it as docs/.malachite/): main and every release whose tag carries the hub are exported
 by Malachite reader's site export (`malachite hub site`, the release MALACHITE names) into OUT/docs/<app>/<version>/
-(next for main; build_hub), and /docs/<app>/ leads to the newest release's, else next's, Getting started. A version from
-before the hub isn't published.
+(next for main; build_hub), and /docs/<app>/ leads to the newest release's, else next's, Getting started. The newest
+GUIDE_RELEASES releases of a guide are published; a version from before the hub isn't.
 
 Every HTML page under /docs/ (the exports, the Launcher's help redirects, the index) carries the notice of docs-notice.html,
 added last (docs_notice); the toolkits' docs, outside /docs/, don't.
@@ -59,6 +59,9 @@ MALACHITE_URL = "https://github.com/paperboatlab/malachite/releases/download/{ta
 # a repository.
 HUB_FOLDER = ".paperboat"
 OLD_HUB_FOLDER = ".malachite"
+# The newest releases of each guide the site keeps, beside next. An address of an older one leads to the same help topic
+# or page of the newest (not_found_page). Every copy counts towards GitHub Pages' limit of 1 GB for a site.
+GUIDE_RELEASES = 5
 
 
 def git(repo: Path, *args: str) -> str:
@@ -222,7 +225,7 @@ def discover_versions(repo: Path, *, include_prereleases: bool = False, max_tags
     A `release` branch (the newest release with the docs fixes made since: README, "Release branches") is that
     release's version: it is named for the newest `v*` tag it contains and stands in that tag's place, so the
     switcher lists each version once and the tag's pages carry the fixes. A `release` branch with no tag in it is
-    listed first, as "release"."""
+    listed first, as "release". `max_tags` keeps the newest that many tags (0: all), and the release branch's always."""
     versions: list[dict] = []
     seen_versions: set[str] = set()
 
@@ -400,7 +403,7 @@ def sites(
     # Malachite hub (hub_versions); a version from before the hub isn't extracted, as nothing of it is published.
     def guide(name: str, repo: Path, entry: dict) -> dict:
         ver_entries = []
-        for v in discover_versions(repo, include_prereleases=include_prereleases, max_tags=max_tags):
+        for v in discover_versions(repo, include_prereleases=include_prereleases, max_tags=max_tags or GUIDE_RELEASES):
             if any(git_ok(repo, "cat-file", "-e", f"{v['ref']}:docs/{folder}/hub.toml") for folder in (HUB_FOLDER, OLD_HUB_FOLDER)):
                 tree = materialize_ref(repo, v["ref"], trees_root / name / safe_dir_name(v["version"]))
                 rename_old_hub_folder(tree / "docs")
@@ -1035,9 +1038,12 @@ def docs_notice(docs: Path) -> int:
     return n
 
 
-def publish_home(out: Path) -> None:
-    """Publish the landing page, app recordings and Launcher montage."""
-    shutil.copy(HERE / "landing.html", out / "index.html")
+def publish_home(out: Path, versions: dict[str, str] | None = None) -> None:
+    """Publish the landing page, app recordings and Launcher montage. Its links into a guide's pages, {{<guide>_docs}},
+    go to the guide's default version (`versions`), else to next, so they never name a release that goes away."""
+    page = (HERE / "landing.html").read_text()
+    page = re.sub(r"\{\{(\w+)_docs\}\}", lambda m: f"/docs/{m[1]}/{(versions or {}).get(m[1], 'next')}/", page)
+    (out / "index.html").write_text(page)
     shutil.copytree(HERE / "home", out / "home", dirs_exist_ok=True)
 
 
@@ -1051,7 +1057,8 @@ def main() -> int:
     ap.add_argument("--previous", type=Path, help="the last deploy, for failed sites and cached immutable tags")
     ap.add_argument("--org-url", default=SITE_ORG_URL, help="base URL where the site is served")
     ap.add_argument("--include-prereleases", action="store_true", help="include v*-alpha/rc tags even when stable tags exist")
-    ap.add_argument("--max-tags", type=int, default=0, help="maximum release tags per repository (0 = all)")
+    ap.add_argument("--max-tags", type=int, default=0, help="maximum release tags per repository "
+                    f"(0 = all of a toolkit's, the newest {GUIDE_RELEASES} of a guide's)")
     ap.add_argument("--reuse-tags", action="store_true", help="reuse immutable tag builds from --previous when commit and versions match")
     ap.add_argument("--local", type=Path, help="build the repositories checked out here (their HEAD as dev), cloning the rest")
     ap.add_argument("--dev-only", action="store_true", help="build dev only: no release branch or tags")
@@ -1250,7 +1257,8 @@ def main() -> int:
             for s in all_sites
         ],
     }, indent=1))
-    publish_home(args.out)
+    defaults = {guide_key(s): s["version"] for s in all_sites if s["kind"] in ("app", "platform") and s.get("version")}
+    publish_home(args.out, defaults)
     (args.out / "docs").mkdir(exist_ok=True)
     (args.out / "docs/index.html").write_text(hub(all_sites, built))
 
@@ -1275,8 +1283,7 @@ def main() -> int:
         shutil.copytree(PAGES / app, args.out / app, dirs_exist_ok=True)
         (args.out / app / "index.html").write_text(app_page(app, release))
     shutil.copytree(PAGES / "download", args.out / "download", dirs_exist_ok=True)   # its pictures
-    platform = next((s for s in all_sites if s["kind"] == "platform" and s.get("version")), None)
-    docs = f"/docs/paperboat/{platform['version']}/" if platform else "/docs/paperboat/next/"
+    docs = f"/docs/paperboat/{defaults.get('paperboat', 'next')}/"
     (args.out / "download/index.html").write_text(download_page(release, docs))
     (args.out / "404.html").write_text(not_found_page(all_sites))   # old addresses: to the newest docs (not_found_page)
     (args.out / ".nojekyll").touch()  # the toolkits' Sphinx _static and _images folders

@@ -240,7 +240,9 @@ class BuildVersioningTests(unittest.TestCase):
             # The app's page at /<app>/: its Docs links open its guide, on Getting started.
             self.assertIn('href="/docs/julix/"', (out / "julix/index.html").read_text())
             self.assertTrue((out / "julix/tile.png").exists())
-            self.assertEqual((out / "index.html").read_bytes(), (build.HERE / "landing.html").read_bytes())
+            home = (out / "index.html").read_text()
+            self.assertIn('href="/docs/julix/0.2.0/guides/open-an-example.html"', home)   # a guide's default version
+            self.assertNotIn("{{", home)
             self.assertTrue((out / "home/media/simplicial-dark.mp4").is_file())
 
             # The platform's docs from before its hub: nothing at /paperboat/ or /docs/paperboat/.
@@ -478,13 +480,20 @@ class Homepage(unittest.TestCase):
             self.assertRegex(entry, r"<summary>[^<]+\?</summary>")
             self.assertRegex(entry, r"<p>\s*\S")
         self.assertIn('href="/download/"', faq)
-        self.assertIn("open-an-example.html", faq)
+        self.assertIn('href="{{julix_docs}}guides/open-an-example.html"', faq)
+
+    def test_our_own_pages_name_no_release_of_a_guide(self) -> None:
+        """A link to /docs/<guide>/<release>/ breaks once that release is no longer kept: {{<guide>_docs}} instead."""
+        for page in (build.HERE / "landing.html", build.HERE / "hub.html", *build.PAGES.glob("*.html"), *build.PAGES.glob("*.toml")):
+            self.assertEqual(re.findall(r"/docs/[a-z]+/v?\d[^\"' ]*", page.read_text()), [], page.name)
 
     def test_published_home_has_both_edits_and_posters(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             site = Path(temp)
             build.publish_home(site)
             page = (site / "index.html").read_text()
+            self.assertIn('href="/docs/malachite/next/hubs.html"', page)   # no guide's version given
+            self.assertNotIn("{{", page)
             for asset in re.findall(r'(?:src|href)="(home/[^"]+)"', page):
                 self.assertTrue((site / asset).is_file(), asset)
             for font in re.findall(r'url\("([^"]+)"\)', (site / "home/home.css").read_text()):
@@ -1048,6 +1057,48 @@ class HubDocs(unittest.TestCase):
             build.rename_old_hub_folder(docs)
             self.assertTrue(build.is_hub(docs))
 
+    @unittest.skipUnless(__import__("shutil").which("node"), "needs node")
+    def test_the_newest_releases_of_a_guide_only(self) -> None:
+        """A guide keeps its GUIDE_RELEASES newest releases, and the one its release branch stands for; an address of
+        an older one leads to the same help topic or page of the newest."""
+        self.assertEqual(build.GUIDE_RELEASES, 5)
+        with tempfile.TemporaryDirectory() as tmp_str:
+            tmp = Path(tmp_str)
+            work, out, remote = tmp / "work", tmp / "out", tmp / "remotes/demo"
+            malachite = tmp / "malachite"
+            malachite.write_text(FAKE_MALACHITE)
+            malachite.chmod(0o755)
+            init_repo(remote, {"docs/.paperboat/hub.toml": 'name = "Demo docs"\n', "docs/index.md": "# Demo hub\n"}, branch="main")
+            for minor in range(1, 12):   # v0.1.0 to v0.11.0: by version, not by name
+                git(remote, "tag", f"v0.{minor}.0")
+            git(remote, "branch", "release")
+            init_repo(work / "simplicial", {"toolkits.toml": ""}, branch="dev")
+            init_repo(work / "paperboat-index", {"index.toml": ""}, branch="main")
+            init_repo(work / "platform", {"apps.toml": f'[[apps]]\nname = "demo"\nlabel = "Demo"\nrepo = "{remote}"\n'}, branch="main")
+            self.build(work, out, malachite)
+            kept = ["next", "0.11.0", "0.10.0", "0.9.0", "0.8.0", "0.7.0"]
+            self.assertCountEqual([p.name for p in (out / "docs/demo").iterdir() if p.is_dir()], kept)
+            versions = json.loads((out / "versions.json").read_text())
+            self.assertEqual([v["id"] for g in versions["guides"] for v in g["versions"]], kept)
+            self.assertEqual({p["version"] for p in json.loads((out / "_hub/search.json").read_text())["pages"]}, {"next", "0.11.0"})
+            # what the browser is sent to, with the pages that are really there
+            old, new = "/docs/demo/0.6.0/", "/docs/demo/0.11.0/"
+            leads = {old + "help/demo.panel.figure.html": new + "help/demo.panel.figure.html",
+                     old + "getting-started.html": new + "getting-started.html", old + "gone.html": "/docs/demo/", old: "/docs/demo/"}
+            have = [f"/{p.relative_to(out)}" for p in out.rglob("*.html")]
+            self.assertEqual(not_found_leads((out / "404.html").read_text(), have, list(leads)), leads)
+
+            # a release branch still at an older release: that one stays, in its place
+            repo = tmp / "behind"
+            init_repo(repo, {"docs/index.md": "# Demo\n"}, branch="main")
+            git(repo, "tag", "v0.1.0")
+            git(repo, "branch", "release")
+            for minor in range(2, 8):
+                git(repo, "commit", "-q", "--allow-empty", "-m", str(minor))
+                git(repo, "tag", f"v0.{minor}.0")
+            self.assertEqual([v["version"] for v in build.discover_versions(repo, max_tags=build.GUIDE_RELEASES)],
+                             ["v0.7.0", "v0.6.0", "v0.5.0", "v0.4.0", "v0.3.0", "v0.1.0", "dev"])
+
     def test_the_malachite_release_or_one_given(self) -> None:
         self.assertRegex(build.MALACHITE, r"^v\d+\.\d+\.\d+$")
         with tempfile.TemporaryDirectory() as tmp:
@@ -1124,6 +1175,23 @@ class DocsNotice(unittest.TestCase):
         self.assertNotIn("<button", body)   # no close button
 
 
+def not_found_leads(page: str, have: list[str], paths: list[str]) -> dict[str, str]:
+    """Where 404.html's script (`page`), run in Node.js, sends each of the addresses `paths` ("" when it stays) on a
+    site with the pages `have`."""
+    script = page.split("<script>")[1].split("</script>")[0]
+    harness = (f"const have = new Set({json.dumps(have)}); const out = {{}};\n"
+               f"for (const path of {json.dumps(paths)}) {{\n"
+               "  let went = '';\n"
+               "  const location = { pathname: path, hash: '', replace: (to) => { went = to; } };\n"
+               "  const fetch = async (u) => ({ ok: have.has(u) });\n"
+               f"  await new Function('location', 'fetch', {json.dumps(script)} + ';return new Promise((r) => setTimeout(r, 0));')(location, fetch);\n"
+               "  out[path] = went;\n}\nconsole.log(JSON.stringify(out));\n")
+    res = subprocess.run(["node", "--input-type=module", "-e", harness], capture_output=True, text=True)
+    if res.returncode:
+        raise AssertionError(res.stderr)
+    return json.loads(res.stdout)
+
+
 class NotFound(unittest.TestCase):
     """/404.html (not_found_page): the addresses installed apps open from before the guides were hubs lead to the newest
     docs of that guide, the same help id or page when it has it, else the guide's start."""
@@ -1140,7 +1208,6 @@ class NotFound(unittest.TestCase):
 
     @unittest.skipUnless(__import__("shutil").which("node"), "needs node")
     def test_where_each_address_leads(self) -> None:
-        script = build.not_found_page(self.SITES).split("<script>")[1].split("</script>")[0]
         have = ["/docs/julix/0.5.2/help/julix.panel.figure.html", "/docs/launcher/next/help/launcher.page.apps.html",
                 "/docs/julix/0.5.2/getting-started.html"]
         cases = {
@@ -1157,16 +1224,7 @@ class NotFound(unittest.TestCase):
             "/docs/paperboat/0.8.0/help/paperboat.msg.gone.html": "/docs/paperboat/",
             "/toolkits/nope/": "",
         }
-        harness = (f"const have = new Set({json.dumps(have)}); const out = {{}};\n"
-                   f"for (const path of {json.dumps(list(cases))}) {{\n"
-                   "  let went = '';\n"
-                   "  const location = { pathname: path, hash: '', replace: (to) => { went = to; } };\n"
-                   "  const fetch = async (u) => ({ ok: have.has(u) });\n"
-                   f"  await new Function('location', 'fetch', {json.dumps(script)} + ';return new Promise((r) => setTimeout(r, 0));')(location, fetch);\n"
-                   "  out[path] = went;\n}\nconsole.log(JSON.stringify(out));\n")
-        res = subprocess.run(["node", "--input-type=module", "-e", harness], capture_output=True, text=True)
-        self.assertEqual(res.returncode, 0, res.stderr)
-        self.assertEqual(json.loads(res.stdout), cases)
+        self.assertEqual(not_found_leads(build.not_found_page(self.SITES), have, list(cases)), cases)
 
 
 class BlockColours(unittest.TestCase):

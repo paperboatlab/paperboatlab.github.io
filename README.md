@@ -23,6 +23,10 @@ Install Git, Python 3.12, Node.js 22.18+, CMake, Ninja and a C++20 compiler. The
 
 [build.py](build.py) exports guides with Malachite and builds toolkit references with Sphinx.
 
+## Guide versions
+
+`/docs/` keeps `next` (`main`) and the five newest releases of each guide: `GUIDE_RELEASES` in [build.py](build.py). An address of an older release, which installed apps still open, leads to the same help topic or page of the newest guide (`404.html`). On our own pages, link to a guide’s page with `{{julix_docs}}guides/….html`, never with a version.
+
 ## Release branches
 
 The site builds each project’s `release` branch in place of its latest tag on that branch. Apply guide corrections there and on the development branch.
