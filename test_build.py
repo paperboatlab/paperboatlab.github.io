@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Unit and integration tests of build.py: the guides' hub exports, the toolkits' docs across git-tracked versions."""
 
+import contextlib
 import html
+import io
 import json
 import re
 import subprocess
@@ -391,6 +393,41 @@ class LinkCheck(unittest.TestCase):
             self.assertEqual(build.links_report(site, "https://paperboatlab.org/"), 1)
             (site / "docs/demo/next/a.html").write_text('<h2 id="here">Here</h2>')
             self.assertEqual(build.links_report(site, "https://paperboatlab.org/"), 0)
+
+    def test_a_page_that_only_next_has_yet(self) -> None:
+        """A link to a page a guide's release lacks but its next has is a notice, as 404.html leads there: from the
+        guide itself, from another guide and from the site's own pages. Anything else missing stays an error."""
+        org = "https://paperboatlab.org/"
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            def write(rel: str, text: str = "") -> None:
+                (site / rel).parent.mkdir(parents=True, exist_ok=True)
+                (site / rel).write_text(text)
+            write("docs/demo/next/new.html", '<h2 id="here">Here</h2>')
+            write("docs/demo/next/run/index.html")
+            write("docs/demo/1.0.0/index.html")
+            only_next = {"docs/demo/1.0.0/a.html": f"{org}docs/demo/1.0.0/new.html", "docs/demo/1.0.0/b.html": "new.html#here",
+                         "docs/demo/1.0.0/c.html": "run/", "docs/other/1.0.0/a.html": f"{org}docs/demo/1.0.0/new.html",
+                         "index.html": "/docs/demo/1.0.0/new.html"}
+            for page, link in only_next.items():
+                write(page, f'<a href="{link}">x</a>')
+            self.assertEqual({p: (l, why) for p, l, why in build.check_links(site, org)},
+                             {p: (l, build.NEXT_NOTE) for p, l in only_next.items()})
+            said = io.StringIO()
+            with contextlib.redirect_stderr(said):
+                self.assertEqual(build.links_report(site, org), 0)
+            self.assertEqual(len(re.findall("^::notice ", said.getvalue(), re.M)), len(only_next))
+            self.assertNotIn("::error", said.getvalue())
+            for link, why in {"gone.html": "no such page",   # in neither
+                              "new.html#gone": "no such page",   # its heading isn't in next
+                              f"{org}docs/demo/0.9.0/new.html": "no such page",   # a release that isn't published
+                              f"{org}docs/demo/next/index.html": "no such page"}.items():   # in the release, not in next
+                write("docs/demo/1.0.0/a.html", f'<a href="{link}">x</a>')
+                self.assertIn(("docs/demo/1.0.0/a.html", link, why), build.check_links(site, org))
+                self.assertEqual(build.links_report(site, org), 1, link)
+            write("docs/demo/next/picture.svg")
+            write("docs/demo/1.0.0/a.html", '<img src="picture.svg">')   # 404.html leads to pages only
+            self.assertEqual(build.links_report(site, org), 1)
 
 
 class Homepage(unittest.TestCase):

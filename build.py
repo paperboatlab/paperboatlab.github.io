@@ -585,6 +585,7 @@ LINK_ATTR = re.compile(r'\s(?:href|src)="([^"]*)"')
 ID_ATTR = re.compile(r'\s(?:id|name)="([^"]*)"')
 BASE_TAG = re.compile(r'<base href="([^"]*)"')
 HUB_XREF_NOTE = " (a hub's pb: link into another guide: a page still to be written)"
+NEXT_NOTE = "not in this release, but in next, where 404.html leads"
 
 
 def hub_roots(out: Path) -> tuple[str, ...]:
@@ -603,9 +604,19 @@ def hub_xref(page: str, link: str, org_url: str, roots: tuple[str, ...]) -> bool
     return not link[len(org_url):].startswith(guide)
 
 
+def in_next(out: Path, path: str) -> Path | None:
+    """The page of a guide's next that 404.html opens for `path` (docs/<guide>/<release>/…), a page this release lacks."""
+    m = re.fullmatch(r"(docs/[^/]+)/([^/]+)/(.+\.html)", path)   # a page: nothing leads to a missing picture
+    if not m or m[2] == "next" or not (out / m[1] / m[2]).is_dir():
+        return None
+    page = out / m[1] / "next" / m[3]
+    return page if page.is_file() else None
+
+
 def check_links(out: Path, org_url: str) -> list[tuple[str, str, str]]:
     """Every link from one built page to another in the site, with its #anchor: (page, link, what is wrong).
-    Links leaving the site aren't followed."""
+    Links leaving the site aren't followed. One to a page that a guide's release lacks and its next has is listed with
+    NEXT_NOTE: 404.html leads the reader there."""
     out = out.resolve()
     roots = hub_roots(out)
     ids: dict[Path, set[str]] = {}
@@ -632,7 +643,7 @@ def check_links(out: Path, org_url: str) -> list[tuple[str, str, str]]:
             path, _, frag = path.partition("#")
             path = urllib.request.url2pathname(path.split("?", 1)[0])
             target = (root / path).resolve() if path or root != here else page
-            if target.is_dir():
+            if target.is_dir() or path.endswith("/"):
                 target = target / "index.html"
             try:
                 target.relative_to(out)
@@ -642,7 +653,10 @@ def check_links(out: Path, org_url: str) -> list[tuple[str, str, str]]:
             why = ("no such page" if not target.exists() else
                    f"no #{frag} on that page" if frag and target.suffix == ".html" and not has_id(target, urllib.request.url2pathname(frag))
                    else "")
-            if why:
+            nxt = in_next(out, target.relative_to(out).as_posix()) if not target.exists() else None
+            if nxt and (not frag or has_id(nxt, urllib.request.url2pathname(frag))):
+                broken.append((rel_page, link, NEXT_NOTE))
+            elif why:
                 note = HUB_XREF_NOTE if hub_xref(rel_page, link, org_url, roots) else ""
                 broken.append((rel_page, link, why + note))
     return broken
@@ -1354,14 +1368,18 @@ def check_moved(out: Path) -> list[tuple[str, str, str]]:
 def links_report(site: Path, org_url: str) -> int:
     """--check-links: a broken link on a guide's page (/docs/<app>/<version>/…) fails, unless it is a hub's pb: link to
     a page of another guide still to be written, and so does a moved page's new address that isn't there (check_moved);
-    a link elsewhere (the toolkits' docs, the site's own pages) is a warning."""
-    broken, moved = check_links(site, org_url), check_moved(site)
+    a link elsewhere (the toolkits' docs, the site's own pages) is a warning. One to a page that is only in a guide's
+    next yet (NEXT_NOTE) is a notice, wherever it stands: it goes once the guide's newest release has the page."""
+    found, moved = check_links(site, org_url), check_moved(site)
+    broken, only_next = [b for b in found if b[2] != NEXT_NOTE], [b for b in found if b[2] == NEXT_NOTE]
     strict = [b for b in broken if b[0].startswith("docs/") and b[0].count("/") >= 3 and not b[2].endswith(HUB_XREF_NOTE)] + moved
     broken += moved
     for page, link, why in broken:
         level = "error" if (page, link, why) in strict else "warning"
         print(f"::{level} title=broken link::{page}: {link}: {why}", file=sys.stderr)
-    print(f"{len(broken)} broken links, {len(strict)} on the guides' pages")
+    for page, link, why in only_next:
+        print(f"::notice title=page only in next::{page}: {link}: {why}", file=sys.stderr)
+    print(f"{len(broken)} broken links, {len(strict)} on the guides' pages; {len(only_next)} links to a page only in next")
     return 1 if strict else 0
 
 
