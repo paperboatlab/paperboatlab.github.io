@@ -25,7 +25,11 @@ Install Git, Python 3.12, Node.js 22.18+, CMake, Ninja and a C++20 compiler. The
 
 ## Guide versions
 
-`/docs/` keeps `next` (`main`) and the five newest releases of each guide: `GUIDE_RELEASES` in [build.py](build.py). An address of an older release, which installed apps still open, leads to the same help topic or page of the newest guide (`404.html`). On our own pages, link to a guide’s page with `{{julix_docs}}guides/….html`, never with a version.
+`/docs/` keeps `next` (`main`) and the five newest releases of each guide: `GUIDE_RELEASES` in [build.py](build.py). An address of an older release, which installed apps still open, leads to the same help topic or page of the newest guide (`404.html`).
+
+When a guide’s page moves, add its old and new address to [moved-pages.toml](moved-pages.toml): released apps and installers keep opening the old one, and `404.html` sends the reader on. `build.py --check-links _site` fails on a new address that isn’t there.
+
+On our own pages, link to a guide’s page with `{{julix_docs}}guides/….html`, never with a version.
 
 ## Release branches
 

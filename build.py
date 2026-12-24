@@ -948,6 +948,8 @@ def build_guide(s: dict, out: Path, org_url: str, previous: Path | None, malachi
     return failed
 
 
+MOVED_PAGES = HERE / "moved-pages.toml"   # the guides' pages that have a new address: old = new
+
 NOT_FOUND = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -955,21 +957,33 @@ NOT_FOUND = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page not found</title>
 <script>
-/* An address the site no longer has, from an installed app or an old link: the newest docs of its guide (GUIDES:
-   each guide's default version, then every version published), the same help id or page when that has it (asked with
-   HEAD), else the guide's start. /docs/<guide>/<version>/… of a version not published, /docs/launcher/<version>/…,
-   /apps/<app>/…, /paperboat/…; anything else (a missing page of a published version) stays this page. build.py's
-   not_found_page writes it. */
+/* An address the site hasn't, from an installed app or an old link: /docs/<guide>/<version>/…, /docs/launcher/<version>/…,
+   /apps/<app>/…, /paperboat/…. GUIDES: each guide's default version, then every version published. MOVED: the pages that
+   have a new address (moved-pages.toml). The first of these that exists (asked with HEAD) opens: the page in the version
+   asked for, or in the default one when that isn't published, under its own address, then under its new one; then the
+   same two in next. Else the guide's start, or this page when the version is published. build.py's not_found_page
+   writes it. */
 const GUIDES = {guides};
+const MOVED = {moved};
 const p = location.pathname, m = p.match(/^\\/(?:docs\\/([a-z][a-z0-9-]*)\\/([^/]+)|apps\\/([a-z][a-z0-9-]*)(?:\\/(v[0-9][^/]*|dev))?|(paperboat)(?:\\/(v[0-9][^/]*|dev))?)(\\/.*)?$/);
-const g = m && (m[1] || m[3] || m[5]), launcher = g === "launcher", own = launcher ? "paperboat" : g;
-if (m && own in GUIDES && !(m[1] && GUIDES[own].includes(m[2]))) {
-  const at = launcher ? "launcher" : g, rest = (m[7] || "/").slice(1);
-  const start = "/docs/" + own + "/", same = "/docs/" + at + "/" + GUIDES[own][0] + "/" + rest;
-  const go = (to) => location.replace(to + location.hash);
-  if (!rest || rest.endsWith("/")) go(start);
-  else fetch(same, { method: "HEAD" }).then((r) => go(r.ok ? same : start), () => go(start));
-}
+const g = m && (m[1] || m[3] || m[5]), own = g === "launcher" ? "paperboat" : g;
+(async () => {
+  if (!m || !(own in GUIDES)) return;
+  const published = m[1] && GUIDES[own].includes(m[2]), start = "/docs/" + own + "/";
+  const rest = (m[7] || "/").slice(1).replace(/\\/$/, "/index.html"), name = rest.replace(/\\.html$/, "");
+  const list = g in MOVED ? MOVED[g] : {};
+  const line = list[name + location.hash], [to, heading] = (line || list[name] || "").split("#");
+  const hash = heading ? "#" + heading : line ? "" : location.hash;   // a heading with no line of its own is kept
+  const at = [];
+  for (const v of new Set([published ? m[2] : GUIDES[own][0], "next"])) {
+    if (!rest || !GUIDES[own].includes(v)) continue;
+    if (!(published && v === m[2])) at.push(["/docs/" + g + "/" + v + "/" + rest, location.hash]);
+    if (to) at.push(["/docs/" + g + "/" + v + "/" + to + ".html", hash]);
+  }
+  for (const [page, part] of at)
+    if (await fetch(page, { method: "HEAD" }).then((r) => r.ok, () => false)) return location.replace(page + part);
+  if (!published) location.replace(start + location.hash);
+})();
 </script>
 </head>
 <body>
@@ -984,10 +998,13 @@ def not_found_page(all_sites: list[dict]) -> str:
     guides were hubs, which installed apps still open (F1 and Learn more at /docs/<app>/<version>/help/<id>.html, Help
     at /docs/<app>/<version>/ or /apps/<app>/, the Launcher's at /docs/launcher/<version>/help/<id>.html and
     /paperboat/), lead to the newest docs of that guide: the same help id or page when it has it, else its start.
-    Routing only: nothing of a guide's own pages is changed."""
+    A page that has moved (MOVED_PAGES) is found at its new address, in a published version and in next too, and a page
+    a release hasn't is looked for in next: a guide's links go to the newest release of the other guides, which may be
+    from before the page was written or moved. Routing only: nothing of a guide's own pages is changed."""
     guides = {guide_key(s): [s["version"]] + [d["version"] for d in s["docs"] if d["status"] != "failed" and d["version"] != s["version"]]
               for s in all_sites if s["kind"] in ("app", "platform") and s.get("version")}
-    return NOT_FOUND.replace("{guides}", json.dumps(guides, sort_keys=True))
+    moved = {key: pages for key, pages in tomllib.loads(MOVED_PAGES.read_text()).items() if key in guides}
+    return NOT_FOUND.replace("{guides}", json.dumps(guides, sort_keys=True)).replace("{moved}", json.dumps(moved, separators=(",", ":")))
 
 
 DOCS_NOTICE = HERE / "docs-notice.html"   # the notice on every page under /docs/ (docs_notice): delete it to take it off
@@ -1293,11 +1310,31 @@ def main() -> int:
     return 0
 
 
+def check_moved(out: Path) -> list[tuple[str, str, str]]:
+    """The lines of MOVED_PAGES whose new address, or its #heading, isn't in the built guide's next: (file, new address,
+    what is wrong). A guide whose next still has the old page hasn't moved it yet, so its line is left alone."""
+    broken = []
+    for guide, pages in tomllib.loads(MOVED_PAGES.read_text()).items():
+        root = out / "docs" / guide / "next"
+        for old, new in pages.items() if root.is_dir() else ():
+            page, _, heading = new.partition("#")
+            target = root / f"{page}.html"
+            if (root / f"{old.partition('#')[0]}.html").exists():
+                continue
+            why = ("no such page" if not target.exists() else
+                   f"no #{heading} on that page" if heading and heading not in ID_ATTR.findall(target.read_text(errors="replace")) else "")
+            if why:
+                broken.append((MOVED_PAGES.name, f"{guide}: {new}", why))
+    return broken
+
+
 def links_report(site: Path, org_url: str) -> int:
     """--check-links: a broken link on a guide's page (/docs/<app>/<version>/…) fails, unless it is a hub's pb: link to
-    a page of another guide still to be written; one elsewhere (the toolkits' docs, the site's own pages) is a warning."""
-    broken = check_links(site, org_url)
-    strict = [b for b in broken if b[0].startswith("docs/") and b[0].count("/") >= 3 and not b[2].endswith(HUB_XREF_NOTE)]
+    a page of another guide still to be written, and so does a moved page's new address that isn't there (check_moved);
+    a link elsewhere (the toolkits' docs, the site's own pages) is a warning."""
+    broken, moved = check_links(site, org_url), check_moved(site)
+    strict = [b for b in broken if b[0].startswith("docs/") and b[0].count("/") >= 3 and not b[2].endswith(HUB_XREF_NOTE)] + moved
+    broken += moved
     for page, link, why in broken:
         level = "error" if (page, link, why) in strict else "warning"
         print(f"::{level} title=broken link::{page}: {link}: {why}", file=sys.stderr)
