@@ -133,6 +133,22 @@ class BuildVersioningTests(unittest.TestCase):
             self.assertEqual(toolkits["toolkits/meshop"]["requires"], ["optimization"])
             self.assertEqual(toolkits["toolkits/meshop"]["description"], "meshop 0.10.0")
 
+    def test_the_newest_releases_of_a_toolkit_only(self) -> None:
+        """A toolkit, built in or its own repository's, keeps dev and its KEPT_RELEASES newest releases."""
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            init_repo(work / "simplicial", {"engine/toolkit/src/base/docs/index.rst": "Base\n====\n"})
+            init_repo(work / "toolkit-extra", {"engine/toolkit/extra/docs/index.rst": "Extra\n=====\n"})
+            for repo in ("simplicial", "toolkit-extra"):
+                for minor in range(1, 12):   # v0.1.0 to v0.11.0: by version, not by name
+                    git(work / repo, "tag", f"v0.{minor}.0")
+            init_repo(work / "platform", {"apps.toml": ""}, branch="main")
+            init_repo(work / "paperboat-index", {"packages/extra/0.1.0.toml": '[package]\nname = "extra"\nversion = "0.1.0"\n'
+                                                 '[[addon]]\nkind = "toolkit"\nsource = { git = "https://example.org/extra" }\n'}, branch="main")
+            found = {s["site"]: [v["version"] for v in s["versions"]] for s in build.sites(work) if s["kind"] == "toolkit"}
+            kept = ["v0.11.0", "v0.10.0", "v0.9.0", "v0.8.0", "v0.7.0", "dev"]
+            self.assertEqual(found, {"toolkits/base": kept, "toolkits/extra": kept})
+
     def test_prerelease_fallback_when_no_stable_tag(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp) / "pre"
@@ -230,6 +246,7 @@ class BuildVersioningTests(unittest.TestCase):
             self.assertIn(start, (out / "docs/julix/index.html").read_text())   # the newest release's Getting started
             self.assertIn(start, (out / "apps/julix/index.html").read_text())   # its old address leads there too
             self.assertIn('const GUIDES = {"julix": ["0.2.0", "next"]};', (out / "404.html").read_text())   # older ones: there
+            self.assertIn('const TOOLKITS = {"demo": ["v0.2.0", "v0.1.0", "dev"]};', (out / "404.html").read_text())
             julix = next(s for s in sites_json if s["site"] == "apps/julix")
             self.assertEqual((julix["kind"], julix["version"], julix["status"]), ("app", "0.2.0", "ok"))
             self.assertNotIn("versions", julix)
@@ -1059,9 +1076,9 @@ class HubDocs(unittest.TestCase):
 
     @unittest.skipUnless(__import__("shutil").which("node"), "needs node")
     def test_the_newest_releases_of_a_guide_only(self) -> None:
-        """A guide keeps its GUIDE_RELEASES newest releases, and the one its release branch stands for; an address of
+        """A guide keeps its KEPT_RELEASES newest releases, and the one its release branch stands for; an address of
         an older one leads to the same help topic or page of the newest."""
-        self.assertEqual(build.GUIDE_RELEASES, 5)
+        self.assertEqual(build.KEPT_RELEASES, 5)
         with tempfile.TemporaryDirectory() as tmp_str:
             tmp = Path(tmp_str)
             work, out, remote = tmp / "work", tmp / "out", tmp / "remotes/demo"
@@ -1096,7 +1113,7 @@ class HubDocs(unittest.TestCase):
             for minor in range(2, 8):
                 git(repo, "commit", "-q", "--allow-empty", "-m", str(minor))
                 git(repo, "tag", f"v0.{minor}.0")
-            self.assertEqual([v["version"] for v in build.discover_versions(repo, max_tags=build.GUIDE_RELEASES)],
+            self.assertEqual([v["version"] for v in build.discover_versions(repo, max_tags=build.KEPT_RELEASES)],
                              ["v0.7.0", "v0.6.0", "v0.5.0", "v0.4.0", "v0.3.0", "v0.1.0", "dev"])
 
     def test_the_malachite_release_or_one_given(self) -> None:
@@ -1200,11 +1217,13 @@ class NotFound(unittest.TestCase):
     SITES = [{"site": "apps/julix", "kind": "app", "version": "0.5.2",
               "docs": [{"version": "next", "status": "ok"}, {"version": "0.5.2", "status": "ok"}, {"version": "0.5.1", "status": "failed"}]},
              {"site": "paperboat", "kind": "platform", "version": "next", "docs": [{"version": "next", "status": "ok"}]},
-             {"site": "toolkits/base", "kind": "toolkit", "version": "v0.6.0"}]
+             {"site": "toolkits/base", "kind": "toolkit", "version": "v0.6.0",
+              "versions": [{"version": v, "status": "failed" if v == "v0.5.0" else "ok"} for v in ("v0.6.0", "v0.5.1", "v0.5.0", "dev")]}]
 
     def test_the_guides_and_their_versions(self) -> None:
         page = build.not_found_page(self.SITES)
         self.assertIn('const GUIDES = {"julix": ["0.5.2", "next"], "paperboat": ["next"]};', page)
+        self.assertIn('const TOOLKITS = {"base": ["v0.6.0", "v0.5.1", "dev"]};', page)
         self.assertIn('<a href="/docs/">All docs</a>', page)
 
     @unittest.skipUnless(__import__("shutil").which("node"), "needs node")
@@ -1264,7 +1283,8 @@ class NotFound(unittest.TestCase):
     @unittest.skipUnless(__import__("shutil").which("node"), "needs node")
     def test_where_each_address_leads(self) -> None:
         have = ["/docs/julix/0.5.2/help/julix.panel.figure.html", "/docs/launcher/next/help/launcher.page.apps.html",
-                "/docs/julix/0.5.2/getting-started.html"]
+                "/docs/julix/0.5.2/getting-started.html", "/toolkits/base/v0.6.0/blocks/constant.html",
+                "/toolkits/base/v0.6.0/blocks/index.html"]
         cases = {
             "/docs/julix/0.4.0/help/julix.panel.figure.html": "/docs/julix/0.5.2/help/julix.panel.figure.html",   # F1 of 0.4.0
             "/docs/julix/0.4.0/help/julix.panel.gone.html": "/docs/julix/",   # an id the newest docs haven't
@@ -1278,6 +1298,16 @@ class NotFound(unittest.TestCase):
             "/docs/launcher/0.8.0/help/launcher.page.apps.html": "/docs/launcher/next/help/launcher.page.apps.html",
             "/docs/paperboat/0.8.0/help/paperboat.msg.gone.html": "/docs/paperboat/",
             "/toolkits/nope/": "",
+            "/toolkits/nope/v0.1.0/blocks/constant.html": "",
+            "/toolkits/base/v0.4.1/blocks/constant.html": "/toolkits/base/v0.6.0/blocks/constant.html",   # a release that is gone
+            "/toolkits/base/v0.5.0/blocks/constant.html": "/toolkits/base/v0.6.0/blocks/constant.html",   # one that failed to build
+            "/toolkits/base/v0.4.1/blocks/": "/toolkits/base/v0.6.0/blocks/index.html",
+            "/toolkits/base/v0.4.1/blocks/gone.html": "/toolkits/base/",
+            "/toolkits/base/v0.4.1/": "/toolkits/base/",
+            "/toolkits/base/v0.4.1": "/toolkits/base/",
+            "/toolkits/base/v0.5.1/blocks/gone.html": "",   # a missing page of a published version stays missing
+            "/toolkits/base/dev/blocks/gone.html": "",
+            "/toolkits/base/blocks/gone.html": "",
         }
         self.assertEqual(not_found_leads(build.not_found_page(self.SITES), have, list(cases)), cases)
 

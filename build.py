@@ -15,8 +15,8 @@ after a release reaches that release's pages).
 Each app's docs, and the platform's, are a Malachite hub (docs/.paperboat/ holds its hub.toml and reader.toml; the tags
 from before Malachite 0.14.0 keep it as docs/.malachite/): main and every release whose tag carries the hub are exported
 by Malachite reader's site export (`malachite hub site`, the release MALACHITE names) into OUT/docs/<app>/<version>/
-(next for main; build_hub), and /docs/<app>/ leads to the newest release's, else next's, Getting started. The newest
-GUIDE_RELEASES releases of a guide are published; a version from before the hub isn't.
+(next for main; build_hub), and /docs/<app>/ leads to the newest release's, else next's, Getting started. A version from
+before the hub isn't published.
 
 Every HTML page under /docs/ (the exports, the Launcher's help redirects, the index) carries the notice of docs-notice.html,
 added last (docs_notice); the toolkits' docs, outside /docs/, don't.
@@ -24,6 +24,8 @@ added last (docs_notice); the toolkits' docs, outside /docs/, don't.
 Each toolkit's docs (rst) are built by Sphinx with docs/site/build.py, its theme in docs/_static, into
 OUT/toolkits/<name>/<version>/, and its default version (the newest release, from the `release` branch when it holds
 it, > dev) at OUT/toolkits/<name>/ too.
+
+Of each guide and each toolkit, main and the newest KEPT_RELEASES releases are published.
 """
 
 import argparse
@@ -59,9 +61,10 @@ MALACHITE_URL = "https://github.com/paperboatlab/malachite/releases/download/{ta
 # a repository.
 HUB_FOLDER = ".paperboat"
 OLD_HUB_FOLDER = ".malachite"
-# The newest releases of each guide the site keeps, beside next. An address of an older one leads to the same help topic
-# or page of the newest (not_found_page). Every copy counts towards GitHub Pages' limit of 1 GB for a site.
-GUIDE_RELEASES = 5
+# The newest releases of each guide and of each toolkit's docs the site keeps, beside main's. An address of an older one
+# leads to the same help topic or page of the newest (not_found_page). Every copy counts towards GitHub Pages' limit of
+# 1 GB for a site.
+KEPT_RELEASES = 5
 
 
 def git(repo: Path, *args: str) -> str:
@@ -320,7 +323,7 @@ def sites(
     *,
     fetch: bool = False,
     include_prereleases: bool = False,
-    max_tags: int = 0,
+    max_tags: int = KEPT_RELEASES,
 ) -> list[dict]:
     """Every site and its git-tracked versions, from paperboat's package index (toolkits) and apps.toml."""
     pb_repo = checkout(work, "simplicial", ORG + "simplicial", fetch=fetch)
@@ -403,7 +406,7 @@ def sites(
     # Malachite hub (hub_versions); a version from before the hub isn't extracted, as nothing of it is published.
     def guide(name: str, repo: Path, entry: dict) -> dict:
         ver_entries = []
-        for v in discover_versions(repo, include_prereleases=include_prereleases, max_tags=max_tags or GUIDE_RELEASES):
+        for v in discover_versions(repo, include_prereleases=include_prereleases, max_tags=max_tags):
             if any(git_ok(repo, "cat-file", "-e", f"{v['ref']}:docs/{folder}/hub.toml") for folder in (HUB_FOLDER, OLD_HUB_FOLDER)):
                 tree = materialize_ref(repo, v["ref"], trees_root / name / safe_dir_name(v["version"]))
                 rename_old_hub_folder(tree / "docs")
@@ -961,14 +964,15 @@ NOT_FOUND = """<!DOCTYPE html>
    /apps/<app>/…, /paperboat/…. GUIDES: each guide's default version, then every version published. MOVED: the pages that
    have a new address (moved-pages.toml). The first of these that exists (asked with HEAD) opens: the page in the version
    asked for, or in the default one when that isn't published, under its own address, then under its new one; then the
-   same two in next. Else the guide's start, or this page when the version is published. build.py's not_found_page
-   writes it. */
+   same two in next. Else the guide's start, or this page when the version is published. So a toolkit's docs (TOOLKITS),
+   /toolkits/<name>/<version>/…: the same page of its newest release, else its start. build.py's not_found_page writes
+   it. */
 const GUIDES = {guides};
+const TOOLKITS = {toolkits};
 const MOVED = {moved};
 const p = location.pathname, m = p.match(/^\\/(?:docs\\/([a-z][a-z0-9-]*)\\/([^/]+)|apps\\/([a-z][a-z0-9-]*)(?:\\/(v[0-9][^/]*|dev))?|(paperboat)(?:\\/(v[0-9][^/]*|dev))?)(\\/.*)?$/);
 const g = m && (m[1] || m[3] || m[5]), own = g === "launcher" ? "paperboat" : g;
-(async () => {
-  if (!m || !(own in GUIDES)) return;
+if (m && own in GUIDES) {
   const published = m[1] && GUIDES[own].includes(m[2]), start = "/docs/" + own + "/";
   const rest = (m[7] || "/").slice(1).replace(/\\/$/, "/index.html"), name = rest.replace(/\\.html$/, "");
   const list = g in MOVED ? MOVED[g] : {};
@@ -980,10 +984,18 @@ const g = m && (m[1] || m[3] || m[5]), own = g === "launcher" ? "paperboat" : g;
     if (!(published && v === m[2])) at.push(["/docs/" + g + "/" + v + "/" + rest, location.hash]);
     if (to) at.push(["/docs/" + g + "/" + v + "/" + to + ".html", hash]);
   }
-  for (const [page, part] of at)
-    if (await fetch(page, { method: "HEAD" }).then((r) => r.ok, () => false)) return location.replace(page + part);
-  if (!published) location.replace(start + location.hash);
-})();
+  lead(at, published ? "" : start);
+}
+const t = p.match(/^\\/toolkits\\/([a-z][a-z0-9_-]*)\\/(v?[0-9][^/]*)(?:\\/(.*))?$/);
+if (t && t[1] in TOOLKITS && !TOOLKITS[t[1]].includes(t[2])) {
+  const start = "/toolkits/" + t[1] + "/", rest = (t[3] || "").replace(/\\/$/, "/index.html");
+  lead(rest ? [[start + TOOLKITS[t[1]][0] + "/" + rest, location.hash]] : [], start);
+}
+async function lead(pages, start) {
+  for (const [page, hash] of pages)
+    if (await fetch(page, { method: "HEAD" }).then((r) => r.ok, () => false)) return location.replace(page + hash);
+  if (start) location.replace(start + location.hash);
+}
 </script>
 </head>
 <body>
@@ -1000,11 +1012,17 @@ def not_found_page(all_sites: list[dict]) -> str:
     /paperboat/), lead to the newest docs of that guide: the same help id or page when it has it, else its start.
     A page that has moved (MOVED_PAGES) is found at its new address, in a published version and in next too, and a page
     a release hasn't is looked for in next: a guide's links go to the newest release of the other guides, which may be
-    from before the page was written or moved. Routing only: nothing of a guide's own pages is changed."""
+    from before the page was written or moved. A toolkit's docs of a release that isn't kept
+    (/toolkits/<name>/<version>/blocks/<block>.html) lead to the newest release's. Routing only: nothing of a guide's
+    own pages is changed."""
     guides = {guide_key(s): [s["version"]] + [d["version"] for d in s["docs"] if d["status"] != "failed" and d["version"] != s["version"]]
               for s in all_sites if s["kind"] in ("app", "platform") and s.get("version")}
     moved = {key: pages for key, pages in tomllib.loads(MOVED_PAGES.read_text()).items() if key in guides}
-    return NOT_FOUND.replace("{guides}", json.dumps(guides, sort_keys=True)).replace("{moved}", json.dumps(moved, separators=(",", ":")))
+    toolkits = {s["site"].removeprefix("toolkits/"): [s["version"]] + [v["version"] for v in s.get("versions", []) if v.get("status") in ("ok", "stale") and v["version"] != s["version"]]
+                for s in all_sites if s["kind"] == "toolkit" and s.get("version")}
+    return (NOT_FOUND.replace("{guides}", json.dumps(guides, sort_keys=True))
+            .replace("{toolkits}", json.dumps(toolkits, sort_keys=True))
+            .replace("{moved}", json.dumps(moved, separators=(",", ":"))))
 
 
 DOCS_NOTICE = HERE / "docs-notice.html"   # the notice on every page under /docs/ (docs_notice): delete it to take it off
@@ -1074,8 +1092,8 @@ def main() -> int:
     ap.add_argument("--previous", type=Path, help="the last deploy, for failed sites and cached immutable tags")
     ap.add_argument("--org-url", default=SITE_ORG_URL, help="base URL where the site is served")
     ap.add_argument("--include-prereleases", action="store_true", help="include v*-alpha/rc tags even when stable tags exist")
-    ap.add_argument("--max-tags", type=int, default=0, help="maximum release tags per repository "
-                    f"(0 = all of a toolkit's, the newest {GUIDE_RELEASES} of a guide's)")
+    ap.add_argument("--max-tags", type=int, default=KEPT_RELEASES,
+                    help="the newest release tags of each repository that are built (default %(default)s, 0 = all)")
     ap.add_argument("--reuse-tags", action="store_true", help="reuse immutable tag builds from --previous when commit and versions match")
     ap.add_argument("--local", type=Path, help="build the repositories checked out here (their HEAD as dev), cloning the rest")
     ap.add_argument("--dev-only", action="store_true", help="build dev only: no release branch or tags")
