@@ -1276,16 +1276,18 @@ class NotFound(unittest.TestCase):
         have = ["/docs/julix/1.0.0/guides/write/new-script.html", "/docs/julix/1.0.0/guides/run/stop-or-restart.html",
                 "/docs/julix/next/guides/write/new-script.html", "/docs/julix/1.0.0/guides/run/index.html",
                 "/docs/julix/0.10.1/guides/new-script.html", "/docs/paperboat/next/guides/install/index.html",
-                "/docs/paperboat/next/guides/install/update.html", "/docs/paperboat/next/guides/organise/screenshot.html",
+                "/docs/paperboat/next/guides/install/update.html", "/docs/paperboat/next/guides/install/macos.html",
+                "/docs/paperboat/next/guides/organise/screenshot.html",
                 "/docs/paperboat/0.15.1/user/install.html"]
         sites = [{"site": "apps/julix", "kind": "app", "version": "1.0.0",
                   "docs": [{"version": v, "status": "ok"} for v in ("next", "1.0.0", "0.10.1")]},
                  {"site": "paperboat", "kind": "platform", "version": "0.15.1",
                   "docs": [{"version": v, "status": "ok"} for v in ("next", "0.15.1")]}]
         cases = {
-            "/docs/paperboat/next/user/install.html": "/docs/paperboat/next/guides/install/index.html",   # the Mac installer's
+            "/docs/paperboat/next/user/install.html": "/docs/paperboat/next/guides/install/macos.html",   # the Mac installer's
             "/docs/paperboat/next/user/install.html#updating": "/docs/paperboat/next/guides/install/update.html",   # its own line
-            "/docs/paperboat/next/user/install.html#install": "/docs/paperboat/next/guides/install/index.html#install",   # none: kept
+            "/docs/paperboat/next/user/install.html#install": "/docs/paperboat/next/guides/install/index.html#install",
+            "/docs/paperboat/next/user/install.html#new": "/docs/paperboat/next/guides/install/macos.html#new",   # none: kept
             "/docs/julix/1.0.0/guides/new-script.html#variations": "/docs/julix/1.0.0/guides/write/new-script.html#variations",
             "/docs/julix/1.0.0/guides/new-script": "/docs/julix/1.0.0/guides/write/new-script.html",
             "/docs/julix/0.9.0/guides/new-script.html": "/docs/julix/1.0.0/guides/write/new-script.html",   # a release that is gone
