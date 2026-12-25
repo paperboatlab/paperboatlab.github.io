@@ -25,7 +25,9 @@ Install Git, Python 3.12, Node.js 22.18+, CMake, Ninja and a C++20 compiler. The
 
 ## Versions kept
 
-The site keeps the five newest releases of each guide (`/docs/`) and each toolkit (`/toolkits/`), and what is built from `main`: `KEPT_RELEASES` in [build.py](build.py). An address of an older release, which installed apps still open, leads to the same help topic or page of the newest (`404.html`).
+The site keeps the five newest releases of each guide (`/docs/`) and each optional toolkit (`/toolkits/`), and what is built from `main`: `KEPT_RELEASES` in [build.py](build.py). An address of an older release, which installed apps still open, leads to the same help topic or page of the newest (`404.html`).
+
+The toolkits built into Simplicial have no pages of their own: their blocks are in Simplicial’s guide, and `404.html` sends their old addresses under `/toolkits/` there.
 
 When a guide’s page moves, add its old and new address to [moved-pages.toml](moved-pages.toml): released apps and installers keep opening the old one, and `404.html` sends the reader on. It also works the other way round: while a guide still has its old page, a link to the new address leads there. `build.py --check-links _site` fails on a new address that isn’t there.
 

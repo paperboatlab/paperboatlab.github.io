@@ -403,3 +403,9 @@
 "user_manual#keyboard-shortcuts" = "reference/shortcuts"
 "user_manual#help" = "reference/commands"
 "user_manual#screenshots" = "guides/share/take-a-screenshot"
+# Blocks without a page of their own any more: Simplicial 0.15.0 has one Constant for a number, a matrix, a text and a
+# boolean. These also lead the addresses of the built-in toolkits' own docs, /toolkits/<name>/[<version>/]blocks/<block>.html.
+"reference/blocks/base/boolean" = "reference/blocks/base/constant"
+"reference/blocks/base/text" = "reference/blocks/base/constant"
+"reference/blocks/math/constant" = "reference/blocks/base/constant"
+"reference/blocks/math/matrix_constant" = "reference/blocks/base/constant"

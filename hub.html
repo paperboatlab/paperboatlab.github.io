@@ -169,34 +169,36 @@ section{padding:var(--space-6) 0 var(--space-2)}
 </footer>
 <script>
 document.getElementById("theme").onclick = () => { root.dataset.picked = 1; root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; };
-// Search help.json for the selected version channel, loaded on the first keystroke.
+// Search the pages of the selected version channel, loaded on the first keystroke: a guide's reader/search.json (sites.json
+// lists it in docs), a toolkit's help.json (in versions).
 let sitesCache;
 const docsByChannel = new Map();
 let activeFilter = "default";
 
+const channel = (name) => name === "next" ? "dev" : name;   // a guide's next is its main
+const entries = (file, { base, name, label }) => file.pages
+  ? file.pages.map((p) => ({ title: p.title, page: p.title, url: base + p.url, summary: p.text.slice(0, 200), site: label,
+      key: `${name}/${p.page}`, text: `${p.headings.join(" ")} ${p.text}`.toLowerCase() }))
+  : file.items.map((i) => ({ ...i, site: label, key: `${name}/${i.id}`, text: i.html.replace(/<[^>]+>/g, " ").toLowerCase() }));
 const fetchSites = () => sitesCache ??= fetch("sites.json").then((r) => r.json());
 const loadChannel = (filter) => {
   if (!docsByChannel.has(filter)) {
     docsByChannel.set(filter, fetchSites().then((sites) => {
       const targets = [];
       for (const s of sites) {
-        const vers = s.versions || [];
-        if (filter === "default") {
-          if (s.help) targets.push({ help: s.help, label: s.version ? `${s.title} · ${s.version}` : s.title });
-        } else if (filter === "all") {
-          for (const v of vers) {
-            if (v.help) targets.push({ help: v.help, label: `${s.title} · ${v.version}` });
-          }
-        } else {
-          const match = vers.find((v) => v.channel === filter && v.help) || (filter === "release" ? null : vers.find((v) => v.help));
-          if (match) targets.push({ help: match.help, label: `${s.title} · ${match.version}` });
-        }
+        const own = { help: s.help, version: s.version, channel: "default" };
+        const all = [...(s.docs || []).map((d) => ({ ...d, channel: channel(d.channel) })), ...(s.versions || [])];
+        const vers = all.filter((v) => v.help || v.search);
+        const picked = filter === "all" ? vers
+          : filter === "default" ? (s.help ? [own] : [vers.find((v) => v.version === s.version), vers.find((v) => v.version === "next")])
+          : [vers.find((v) => v.channel === filter) || (filter === "release" ? null : vers[0])];
+        for (const v of new Set(picked.filter(Boolean)))
+          targets.push({ file: v.help || v.search, base: v.url, name: s.title, label: v.version ? `${s.title} · ${v.version}` : s.title });
       }
-      return Promise.all(targets.map((t) =>
-        fetch(t.help).then((r) => r.json()).then((site) => ({ site, label: t.label })).catch(() => null)
-      )).then((all) => all.filter(Boolean).flatMap(({ site, label }) =>
-        site.items.map((i) => ({ ...i, site: label, text: i.html.replace(/<[^>]+>/g, " ").toLowerCase() }))
-      ));
+      return Promise.all(targets.map((t) => fetch(t.file).then((r) => r.json()).then((file) => entries(file, t)).catch(() => []))).then((all) => {
+        const seen = new Set();   // by default a page of next only when the newest release hasn't it
+        return all.flat().filter((i) => filter !== "default" || !seen.has(i.key) && seen.add(i.key));
+      });
     }));
   }
   return docsByChannel.get(filter);
@@ -207,7 +209,7 @@ const renderSearch = async () => {
   const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) { results.replaceChildren(); return; }
   const has = (t) => words.every((w) => t.includes(w));
-  const rank = (i) => has(i.title.toLowerCase()) ? 0 : has(`${i.title} ${i.page}`.toLowerCase()) ? 1 : has(`${i.title} ${i.summary}`.toLowerCase()) ? 2 : has(i.text) ? 3 : 9;
+  const rank = (i) => i.title.toLowerCase() === words.join(" ") ? -1 : has(i.title.toLowerCase()) ? 0 : has(`${i.title} ${i.page}`.toLowerCase()) ? 1 : has(`${i.title} ${i.summary}`.toLowerCase()) ? 2 : has(i.text) ? 3 : 9;
   const hits = (await loadChannel(activeFilter)).map((i) => [rank(i), i]).filter(([r]) => r < 9).sort((a, b) => a[0] - b[0]).slice(0, 20);
   results.replaceChildren(...hits.map(([, i]) => {
     const li = document.createElement("li"), a = document.createElement("a");
@@ -224,8 +226,8 @@ for (const btn of document.querySelectorAll(".channels button")) {
   btn.addEventListener("click", () => {
     activeFilter = btn.dataset.filter;
     for (const b of document.querySelectorAll(".channels button")) b.classList.toggle("on", b === btn);
-    for (const pill of document.querySelectorAll(".vpill")) {
-      const show = activeFilter === "default" || activeFilter === "all" || pill.dataset.channel === activeFilter;
+    for (const pill of document.querySelectorAll(".vpill[data-channel]")) {
+      const show = activeFilter === "default" || activeFilter === "all" || channel(pill.dataset.channel) === activeFilter;
       pill.classList.toggle("dim", !show);
     }
     if (q.value.trim()) void renderSearch();
