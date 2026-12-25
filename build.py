@@ -55,7 +55,7 @@ LOCAL: Path | None = None   # --local: use the checkouts here, their HEAD as dev
 DEV_ONLY = False            # --dev-only: skip the release branch and tags
 # The Malachite release that exports the docs hubs: a bump is this line. The apps' CI pins its own (Malachite's hub-site
 # action). --fetch downloads its tarball into WORK/malachite-release/; --malachite takes another.
-MALACHITE = "v0.16.0"
+MALACHITE = "v0.16.1"
 MALACHITE_URL = "https://github.com/paperboatlab/malachite/releases/download/{tag}/malachite-{version}.tar.gz"
 # A docs hub's settings folder (its hub.toml and reader.toml): Malachite 0.14.0 and later read .paperboat/ only, and the
 # tags from before it keep .malachite/ for ever. guide() renames that one in the extracted copy of a version, never in
@@ -586,6 +586,7 @@ ID_ATTR = re.compile(r'\s(?:id|name)="([^"]*)"')
 BASE_TAG = re.compile(r'<base href="([^"]*)"')
 HUB_XREF_NOTE = " (a hub's pb: link into another guide: a page still to be written)"
 NEXT_NOTE = "not in this release, but in next, where 404.html leads"
+OLD_NOTE = "not there yet, but under its old address, where 404.html leads"
 
 
 def hub_roots(out: Path) -> tuple[str, ...]:
@@ -613,10 +614,22 @@ def in_next(out: Path, path: str) -> Path | None:
     return page if page.is_file() else None
 
 
+def under_old_address(out: Path, path: str) -> bool:
+    """Whether 404.html finds `path` (docs/<guide>/<version>/…), a new address that neither the version nor next has yet,
+    under an old address (MOVED_PAGES) in one of them."""
+    m = re.fullmatch(r"docs/([^/]+)/([^/]+)/(.+)\.html", path)
+    if not m or not (out / "docs" / m[1] / m[2]).is_dir():
+        return False
+    pages = tomllib.loads(MOVED_PAGES.read_text()).get(m[1], {})
+    old = {a.partition("#")[0] for a, to in pages.items() if m[3] in (new.partition("#")[0] for new in moved_to(to))}
+    return any((out / "docs" / m[1] / v / f"{page}.html").is_file() for v in (m[2], "next") for page in old)
+
+
 def check_links(out: Path, org_url: str) -> list[tuple[str, str, str]]:
     """Every link from one built page to another in the site, with its #anchor: (page, link, what is wrong).
     Links leaving the site aren't followed. One to a page that a guide's release lacks and its next has is listed with
-    NEXT_NOTE: 404.html leads the reader there."""
+    NEXT_NOTE, and one to a page that a guide has only under its old address with OLD_NOTE: 404.html leads the reader
+    there."""
     out = out.resolve()
     roots = hub_roots(out)
     ids: dict[Path, set[str]] = {}
@@ -656,6 +669,8 @@ def check_links(out: Path, org_url: str) -> list[tuple[str, str, str]]:
             nxt = in_next(out, target.relative_to(out).as_posix()) if not target.exists() else None
             if nxt and (not frag or has_id(nxt, urllib.request.url2pathname(frag))):
                 broken.append((rel_page, link, NEXT_NOTE))
+            elif not target.exists() and not nxt and under_old_address(out, target.relative_to(out).as_posix()):
+                broken.append((rel_page, link, OLD_NOTE))
             elif why:
                 note = HUB_XREF_NOTE if hub_xref(rel_page, link, org_url, roots) else ""
                 broken.append((rel_page, link, why + note))
@@ -972,7 +987,10 @@ NOT_FOUND = """<!DOCTYPE html>
    /apps/<app>/…, /paperboat/…. GUIDES: each guide's default version, then every version published. MOVED: the pages that
    have a new address (moved-pages.toml). The first of these that exists (asked with HEAD) opens: the page in the version
    asked for, or in the default one when that isn't published, under its own address, then under its new one; then the
-   same two in next. Else the guide's start, or this page when the version is published. So a toolkit's docs (TOOLKITS),
+   same two in next; then the other way round, for a link to a new address of a guide that isn't rewritten yet: the page
+   under its old address, in the same two versions. Else the guide's start; when the version is published, only while
+   next still has the old pages (a link to a page that only the new guide will have), and this page after that.
+   So a toolkit's docs (TOOLKITS),
    /toolkits/<name>/<version>/…: the same page of its newest release, else its start. A toolkit that isn't there is one
    built into Simplicial: /toolkits/<name>/[<version>/]blocks/<block>.html is the block's page in Simplicial's guide, in
    the default version, then in next, and anything else the toolkit's list of blocks there. Its docs also listed the
@@ -990,13 +1008,19 @@ if (m && own in GUIDES) {
   const agent = navigator.userAgent, system = /Macintosh/.test(agent) ? "mac" : /Linux/.test(agent) && !/Android/.test(agent) ? "linux" : "other";
   const [to, heading] = (moved.other ? moved[location.hash ? "other" : system] : moved).split("#");   // a page per system
   const hash = heading ? "#" + heading : line ? "" : location.hash;   // a heading with no line of its own is kept
-  const at = [];
-  for (const v of new Set([published ? m[2] : GUIDES[own][0], "next"])) {
-    if (!rest || !GUIDES[own].includes(v)) continue;
+  // the old addresses of this one: first the line of its very heading, then of the page, then of another heading of it
+  const near = (page) => page === name + location.hash ? 0 : page === name ? 1 : page.startsWith(name + "#") ? 2 : 3;
+  const back = Object.entries(list).map(([old, now]) => [old, Math.min(...(now.other ? Object.values(now) : [now]).map(near))])
+    .filter(([, n]) => n < 3).sort(([a, n], [b, o]) => n - o || a.includes("#") - b.includes("#")).map(([old]) => old.split("#"));
+  const at = [], versions = [...new Set([published ? m[2] : GUIDES[own][0], "next"])].filter((v) => rest && GUIDES[own].includes(v));
+  for (const v of versions) {
     if (!(published && v === m[2])) at.push(["/docs/" + g + "/" + v + "/" + rest, location.hash]);
     if (to) at.push(["/docs/" + g + "/" + v + "/" + to + ".html", hash]);
   }
-  lead(at, published ? "" : start);
+  for (const v of versions) for (const [page, part] of back)
+    at.push(["/docs/" + g + "/" + v + "/" + page + ".html", part ? "#" + part : location.hash]);
+  const [old] = Object.keys(list);   // a page that goes when the guide is rewritten
+  lead(at, start, published && ("/docs/" + g + "/next/" + (old || "").split("#")[0] + ".html"));
 }
 const t = p.match(/^\\/toolkits\\/([a-z][a-z0-9_-]*)(?:\\/(v?[0-9][^/]*|dev))?(?:\\/(.*))?$/);
 if (t && t[1] in TOOLKITS) {
@@ -1011,10 +1035,11 @@ if (t && t[1] in TOOLKITS) {
   for (const guide of guides) at.push([guide + t[1] + "/index.html", ""]);
   lead(at, "");
 }
-async function lead(pages, start) {
-  for (const [page, hash] of pages)
-    if (await fetch(page, { method: "HEAD" }).then((r) => r.ok, () => false)) return location.replace(page + hash);
-  if (start) location.replace(start + location.hash);
+// to the first page that is there, else to the start, when there is one: always, or only while the page `sign` is there
+async function lead(pages, start, sign) {
+  const there = (page) => fetch(page, { method: "HEAD" }).then((r) => r.ok, () => false);
+  for (const [page, hash] of pages) if (await there(page)) return location.replace(page + hash);
+  if (start && (!sign || await there(sign))) location.replace(start + (sign ? "" : location.hash));
 }
 </script>
 </head>
@@ -1032,7 +1057,9 @@ def not_found_page(all_sites: list[dict]) -> str:
     /paperboat/), lead to the newest docs of that guide: the same help id or page when it has it, else its start.
     A page that has moved (MOVED_PAGES) is found at its new address, in a published version and in next too, and a page
     a release hasn't is looked for in next: a guide's links go to the newest release of the other guides, which may be
-    from before the page was written or moved. A toolkit's docs of a release that isn't kept
+    from before the page was written or moved. The guides are rewritten one at a time, and link each other's new
+    addresses: one that is neither in the version nor in next leads to the page's old address, or to the guide's start
+    when the page had none. A toolkit's docs of a release that isn't kept
     (/toolkits/<name>/<version>/blocks/<block>.html) lead to the newest release's, and those of a toolkit built into
     Simplicial, with a version or without, to its blocks' pages in Simplicial's guide. Routing only: nothing of a
     guide's own pages is changed."""
@@ -1376,17 +1403,19 @@ def links_report(site: Path, org_url: str) -> int:
     """--check-links: a broken link on a guide's page (/docs/<app>/<version>/…) fails, unless it is a hub's pb: link to
     a page of another guide still to be written, and so does a moved page's new address that isn't there (check_moved);
     a link elsewhere (the toolkits' docs, the site's own pages) is a warning. One to a page that is only in a guide's
-    next yet (NEXT_NOTE) is a notice, wherever it stands: it goes once the guide's newest release has the page."""
+    next yet (NEXT_NOTE), or only under its old address (OLD_NOTE), is a notice, wherever it stands: it goes once the new
+    guide is in main and in a release."""
     found, moved = check_links(site, org_url), check_moved(site)
-    broken, only_next = [b for b in found if b[2] != NEXT_NOTE], [b for b in found if b[2] == NEXT_NOTE]
+    notes = {NEXT_NOTE: "page only in next", OLD_NOTE: "page under its old address"}
+    broken, led = [b for b in found if b[2] not in notes], [b for b in found if b[2] in notes]
     strict = [b for b in broken if b[0].startswith("docs/") and b[0].count("/") >= 3 and not b[2].endswith(HUB_XREF_NOTE)] + moved
     broken += moved
     for page, link, why in broken:
         level = "error" if (page, link, why) in strict else "warning"
         print(f"::{level} title=broken link::{page}: {link}: {why}", file=sys.stderr)
-    for page, link, why in only_next:
-        print(f"::notice title=page only in next::{page}: {link}: {why}", file=sys.stderr)
-    print(f"{len(broken)} broken links, {len(strict)} on the guides' pages; {len(only_next)} links to a page only in next")
+    for page, link, why in led:
+        print(f"::notice title={notes[why]}::{page}: {link}: {why}", file=sys.stderr)
+    print(f"{len(broken)} broken links, {len(strict)} on the guides' pages; {len(led)} links that 404.html leads on")
     return 1 if strict else 0
 
 

@@ -394,6 +394,32 @@ class LinkCheck(unittest.TestCase):
             (site / "docs/demo/next/a.html").write_text('<h2 id="here">Here</h2>')
             self.assertEqual(build.links_report(site, "https://paperboatlab.org/"), 0)
 
+    def test_a_page_still_under_its_old_address(self) -> None:
+        """A link to a moved page's new address is a notice while the guide has the old page, in that version or in next;
+        an error once it has neither, and for an address that isn't in the list."""
+        org = "https://paperboatlab.org/"
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            def write(rel: str, text: str = "") -> None:
+                (site / rel).parent.mkdir(parents=True, exist_ok=True)
+                (site / rel).write_text(text)
+            def said() -> set[tuple[str, str]]:
+                return {(page, why) for page, _, why in build.check_links(site, org)}
+            link = '<a href="https://paperboatlab.org/docs/paperboat/{}/reference/messages/launcher.html">x</a>'
+            for old in tomllib.loads(build.MOVED_PAGES.read_text())["paperboat"]:   # today's guide
+                write(f"docs/paperboat/next/{old.partition('#')[0]}.html")
+            write("docs/paperboat/next/user/messages-launcher.html", link.format("next"))
+            write("docs/paperboat/0.16.0/user/messages-launcher.html", link.format("0.16.0"))
+            write("index.html", '<a href="/docs/paperboat/0.16.0/guides/install/linux.html">x</a>')
+            self.assertEqual(said(), {(page, build.OLD_NOTE) for page in (
+                "docs/paperboat/next/user/messages-launcher.html", "docs/paperboat/0.16.0/user/messages-launcher.html", "index.html")})
+            self.assertEqual(build.links_report(site, org), 0)
+            write("docs/paperboat/next/a.html", link.format("0.9.0"))   # a release that isn't published
+            self.assertIn(("docs/paperboat/next/a.html", "no such page"), said())
+            write("docs/paperboat/next/a.html", '<a href="reference/nope.html">x</a>')   # not in the list
+            self.assertIn(("docs/paperboat/next/a.html", "no such page"), said())
+            self.assertEqual(build.links_report(site, org), 1)
+
     def test_a_page_that_only_next_has_yet(self) -> None:
         """A link to a page a guide's release lacks but its next has is a notice, as 404.html leads there: from the
         guide itself, from another guide and from the site's own pages. Anything else missing stays an error."""
@@ -1300,6 +1326,41 @@ class NotFound(unittest.TestCase):
         self.assertEqual(not_found_leads(build.not_found_page(sites), have, list(cases)), cases)
 
     @unittest.skipUnless(__import__("shutil").which("node"), "needs node")
+    def test_a_new_address_leads_to_a_guides_old_page(self) -> None:
+        """The guides are rewritten one at a time: a link to the new address of a page that a guide has only under its
+        old one opens the old page, from the site's own pages, from another guide and from the reader's own messages."""
+        sites = lambda *versions: [{"site": "paperboat", "kind": "platform", "version": versions[-1],
+                                    "docs": [{"version": v, "status": "ok"} for v in versions]}]
+        old = ["user/install", "user/messages-launcher", "user/launcher", "user/commands", "user/screenshots"]
+        new = ["guides/install/index", "guides/install/linux", "reference/messages/launcher", "reference/launcher", "reference/commands"]
+        have = lambda version, pages: [f"/docs/paperboat/{version}/{page}.html" for page in pages]
+        cases = {
+            "guides/install/index.html": "user/install.html",   # the homepage's and the download page's links
+            "guides/install/linux.html": "user/install.html",   # one of three for the same old page
+            "guides/install/": "user/install.html",
+            "reference/launcher.html": "user/launcher.html",
+            "reference/messages/launcher.html": "user/messages-launcher.html",   # in every guide's messages
+            "reference/messages/launcher.html#launcher.msg.x": "user/messages-launcher.html#launcher.msg.x",   # the page's line: kept
+            "guides/install/index.html#install": "user/install.html#install",   # the heading's own line
+            "reference/screenshots.html#the-commands": "user/screenshots.html#the-commands",
+        }
+        fresh = ["guides/hubs/share.html", "guides/hubs/share.html#invite"]   # only the new guide will have it: the start
+        first = next(iter(tomllib.loads(build.MOVED_PAGES.read_text())["paperboat"])).partition("#")[0]
+        old.append(first)   # today's guide has every old page
+        for version in ("next", "0.16.0"):
+            leads = {f"/docs/paperboat/{version}/{a}": b and f"/docs/paperboat/{version}/{b}" for a, b in cases.items()}
+            leads |= {f"/docs/paperboat/{version}/{a}": "/docs/paperboat/" for a in fresh}
+            page = build.not_found_page(sites("next", "0.16.0"))
+            self.assertEqual(not_found_leads(page, have("next", old) + have("0.16.0", old), list(leads)), leads)
+        # the rewritten guide in main and not in a release yet: next's new page before the release's old one
+        both = have("next", new) + have("0.16.0", old)
+        self.assertEqual(not_found_leads(page, both, ["/docs/paperboat/0.16.0/reference/launcher.html", "/docs/paperboat/next/user/launcher.html"]),
+                         {"/docs/paperboat/0.16.0/reference/launcher.html": "/docs/paperboat/next/reference/launcher.html",
+                          "/docs/paperboat/next/user/launcher.html": "/docs/paperboat/next/reference/launcher.html"})
+        gone = ["/docs/paperboat/next/guides/hubs/share.html", "/docs/paperboat/0.16.0/nope.html"]   # now a page that is missing
+        self.assertEqual(not_found_leads(page, both, gone), dict.fromkeys(gone, ""))
+
+    @unittest.skipUnless(__import__("shutil").which("node"), "needs node")
     def test_an_old_install_address_leads_by_the_readers_system(self) -> None:
         """The page to install Paperboat for a Mac, for Linux and for any other system, in next, from a release that is
         gone and from /paperboat/; an address with a heading leads to the same page on every system."""
@@ -1351,7 +1412,7 @@ class NotFound(unittest.TestCase):
     def test_where_each_address_leads(self) -> None:
         have = ["/docs/julix/0.5.2/help/julix.panel.figure.html", "/docs/launcher/next/help/launcher.page.apps.html",
                 "/docs/julix/0.5.2/getting-started.html", "/toolkits/base/v0.6.0/blocks/constant.html",
-                "/toolkits/base/v0.6.0/blocks/index.html"]
+                "/toolkits/base/v0.6.0/blocks/index.html", "/toolkits/gone-dev/v0.6.0/blocks/constant.html"]
         cases = {
             "/docs/julix/0.4.0/help/julix.panel.figure.html": "/docs/julix/0.5.2/help/julix.panel.figure.html",   # F1 of 0.4.0
             "/docs/julix/0.4.0/help/julix.panel.gone.html": "/docs/julix/",   # an id the newest docs haven't
@@ -1372,11 +1433,15 @@ class NotFound(unittest.TestCase):
             "/toolkits/base/v0.4.1/blocks/gone.html": "/toolkits/base/",
             "/toolkits/base/v0.4.1/": "/toolkits/base/",
             "/toolkits/base/v0.4.1": "/toolkits/base/",
+            "/toolkits/gone-dev/dev/blocks/constant.html": "/toolkits/gone-dev/v0.6.0/blocks/constant.html",   # main has none any more
+            "/toolkits/gone-dev/dev/": "/toolkits/gone-dev/",
             "/toolkits/base/v0.5.1/blocks/gone.html": "",   # a missing page of a published version stays missing
             "/toolkits/base/dev/blocks/gone.html": "",
             "/toolkits/base/blocks/gone.html": "",
         }
-        self.assertEqual(not_found_leads(build.not_found_page(self.SITES), have, list(cases)), cases)
+        sites = [*self.SITES, {"site": "toolkits/gone-dev", "kind": "toolkit", "version": "v0.6.0",
+                               "versions": [{"version": "v0.6.0", "status": "ok"}, {"version": "dev"}]}]
+        self.assertEqual(not_found_leads(build.not_found_page(sites), have, list(cases)), cases)
 
 
     @unittest.skipUnless(__import__("shutil").which("node"), "needs node")

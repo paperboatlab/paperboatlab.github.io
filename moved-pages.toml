@@ -1,7 +1,8 @@
 # Where the guides' pages went when the guides were rewritten: old address = new address, a table per guide.
 #
 # Released apps, installers and messages open the old addresses for good. 404.html (build.py, not_found_page) reads this
-# list: it sends a reader who opens an old address to the new one, in the version they asked for, or in the newest.
+# list: it sends a reader who opens an old address to the new one, in the version they asked for, or in the newest. And
+# the other way round: a new address of a guide that isn't rewritten yet leads to the old one.
 #
 # An address is a page's path in its guide without .html. One with a #heading is for links to that heading; the heading of
 # a link that has no line of its own is kept as it is. A page that kept its address isn't here.

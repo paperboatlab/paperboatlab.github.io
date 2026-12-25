@@ -22,6 +22,9 @@
   src: url("./fonts/schibsted-grotesk.woff2") format("woff2");
   font-weight: 400 900;
   font-display: swap;
+  /* all but the combining marks: the face has them and no place for them on a letter, so a dot over x would stand
+     beside it; a letter with such a mark is the system's face whole */
+  unicode-range: U+0000-02FF, U+0370-10FFFF;
 }
 @font-face {
   font-family: "IBM Plex Mono";
@@ -522,10 +525,12 @@
   --z-run: 6;                          /* the run dock and the notch, over the main view's content */
   --z-overlay: 30;                     /* a folded side panel opened over the main view, the hub picker's fly-out, a key's popover */
   --z-rail-tip: 40;                    /* the rail's tooltip, over a popover beside it */
+  --z-docs: 45;                        /* the docs window: read beside the work, so under menus and the Console */
   --z-float: 50;                       /* a window or a menu over the page: the Console, a param's hints, a menu */
   --z-peek: 60;                        /* the runtimes key's peek, over the menus */
   --z-morph: 90;                       /* the morph's two cards: over panels and popovers, under dialogs */
   --z-dialog: 100;                     /* a dialog and its scrim */
+  --z-docs-raised: 102;                /* the docs window, asked for from a dialog (F1): over it */
   --z-lightbox: 105;                   /* a picture or video filling the window (the reader's lightbox), over a dialog */
   --z-picker: 110;                     /* Screenshot's part picker, over the dialog it came from */
   --z-context: 120;                    /* a menu at the pointer (Files' right click), its scrim just under it */

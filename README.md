@@ -29,7 +29,7 @@ The site keeps the five newest releases of each guide (`/docs/`) and each option
 
 The toolkits built into Simplicial have no pages of their own: their blocks are in Simplicial’s guide, and `404.html` sends their old addresses under `/toolkits/` there.
 
-When a guide’s page moves, add its old and new address to [moved-pages.toml](moved-pages.toml): released apps and installers keep opening the old one, and `404.html` sends the reader on. `build.py --check-links _site` fails on a new address that isn’t there.
+When a guide’s page moves, add its old and new address to [moved-pages.toml](moved-pages.toml): released apps and installers keep opening the old one, and `404.html` sends the reader on. It also works the other way round: while a guide still has its old page, a link to the new address leads there. `build.py --check-links _site` fails on a new address that isn’t there.
 
 On our own pages, link to a guide’s page with `{{julix_docs}}guides/….html`, never with a version.
 
