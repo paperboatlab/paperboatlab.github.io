@@ -994,7 +994,8 @@ NOT_FOUND = """<!DOCTYPE html>
    have a new address (moved-pages.toml). The first of these that exists (asked with HEAD) opens: the page in the version
    asked for, or in the default one when that isn't published, under its own address, then under its new one; then the
    same two in next; then the other way round, for a link to a new address of a guide that isn't rewritten yet: the page
-   under its old address, in the same two versions. Else the guide's start, or this page when the version is published.
+   under its old address, in the same two versions. Else the guide's start; when the version is published, only while
+   next still has the old pages (a link to a page that only the new guide will have), and this page after that.
    So a toolkit's docs (TOOLKITS),
    /toolkits/<name>/<version>/…: the same page of its newest release, else its start. build.py's not_found_page writes
    it. */
@@ -1022,17 +1023,19 @@ if (m && own in GUIDES) {
   }
   for (const v of versions) for (const [page, part] of back)
     at.push(["/docs/" + g + "/" + v + "/" + page + ".html", part ? "#" + part : location.hash]);
-  lead(at, published ? "" : start);
+  const [old] = Object.keys(list);   // a page that goes when the guide is rewritten
+  lead(at, start, published && ("/docs/" + g + "/next/" + (old || "").split("#")[0] + ".html"));
 }
 const t = p.match(/^\\/toolkits\\/([a-z][a-z0-9_-]*)\\/(v?[0-9][^/]*|dev)(?:\\/(.*))?$/);
 if (t && t[1] in TOOLKITS && !TOOLKITS[t[1]].includes(t[2])) {
   const start = "/toolkits/" + t[1] + "/", rest = (t[3] || "").replace(/\\/$/, "/index.html");
   lead(rest ? [[start + TOOLKITS[t[1]][0] + "/" + rest, location.hash]] : [], start);
 }
-async function lead(pages, start) {
-  for (const [page, hash] of pages)
-    if (await fetch(page, { method: "HEAD" }).then((r) => r.ok, () => false)) return location.replace(page + hash);
-  if (start) location.replace(start + location.hash);
+// to the first page that is there, else to the start: always, or only while the page `sign` is there
+async function lead(pages, start, sign) {
+  const there = (page) => fetch(page, { method: "HEAD" }).then((r) => r.ok, () => false);
+  for (const [page, hash] of pages) if (await there(page)) return location.replace(page + hash);
+  if (!sign || await there(sign)) location.replace(start + (sign ? "" : location.hash));
 }
 </script>
 </head>
@@ -1051,7 +1054,8 @@ def not_found_page(all_sites: list[dict]) -> str:
     A page that has moved (MOVED_PAGES) is found at its new address, in a published version and in next too, and a page
     a release hasn't is looked for in next: a guide's links go to the newest release of the other guides, which may be
     from before the page was written or moved. The guides are rewritten one at a time, and link each other's new
-    addresses: one that is neither in the version nor in next leads to the page's old address. A toolkit's docs of a release that isn't kept
+    addresses: one that is neither in the version nor in next leads to the page's old address, or to the guide's start
+    when the page had none. A toolkit's docs of a release that isn't kept
     (/toolkits/<name>/<version>/blocks/<block>.html) lead to the newest release's. Routing only: nothing of a guide's
     own pages is changed."""
     guides = {guide_key(s): [s["version"]] + [d["version"] for d in s["docs"] if d["status"] != "failed" and d["version"] != s["version"]]

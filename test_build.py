@@ -1337,10 +1337,13 @@ class NotFound(unittest.TestCase):
             "reference/messages/launcher.html#launcher.msg.x": "user/messages-launcher.html#launcher.msg.x",   # the page's line: kept
             "guides/install/index.html#install": "user/install.html#install",   # the heading's own line
             "reference/screenshots.html#the-commands": "user/screenshots.html#the-commands",
-            "reference/nope.html": "",   # not in the list
         }
+        fresh = ["guides/hubs/share.html", "guides/hubs/share.html#invite"]   # only the new guide will have it: the start
+        first = next(iter(tomllib.loads(build.MOVED_PAGES.read_text())["paperboat"])).partition("#")[0]
+        old.append(first)   # today's guide has every old page
         for version in ("next", "0.16.0"):
             leads = {f"/docs/paperboat/{version}/{a}": b and f"/docs/paperboat/{version}/{b}" for a, b in cases.items()}
+            leads |= {f"/docs/paperboat/{version}/{a}": "/docs/paperboat/" for a in fresh}
             page = build.not_found_page(sites("next", "0.16.0"))
             self.assertEqual(not_found_leads(page, have("next", old) + have("0.16.0", old), list(leads)), leads)
         # the rewritten guide in main and not in a release yet: next's new page before the release's old one
@@ -1348,6 +1351,8 @@ class NotFound(unittest.TestCase):
         self.assertEqual(not_found_leads(page, both, ["/docs/paperboat/0.16.0/reference/launcher.html", "/docs/paperboat/next/user/launcher.html"]),
                          {"/docs/paperboat/0.16.0/reference/launcher.html": "/docs/paperboat/next/reference/launcher.html",
                           "/docs/paperboat/next/user/launcher.html": "/docs/paperboat/next/reference/launcher.html"})
+        gone = ["/docs/paperboat/next/guides/hubs/share.html", "/docs/paperboat/0.16.0/nope.html"]   # now a page that is missing
+        self.assertEqual(not_found_leads(page, both, gone), dict.fromkeys(gone, ""))
 
     @unittest.skipUnless(__import__("shutil").which("node"), "needs node")
     def test_an_old_install_address_leads_by_the_readers_system(self) -> None:
