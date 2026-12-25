@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Unit and integration tests of build.py: the guides' hub exports, the toolkits' docs across git-tracked versions."""
 
+import contextlib
 import html
+import io
 import json
 import re
 import subprocess
@@ -258,7 +260,7 @@ class BuildVersioningTests(unittest.TestCase):
             self.assertIn('href="/docs/julix/"', (out / "julix/index.html").read_text())
             self.assertTrue((out / "julix/tile.png").exists())
             home = (out / "index.html").read_text()
-            self.assertIn('href="/docs/julix/0.2.0/guides/open-an-example.html"', home)   # a guide's default version
+            self.assertIn('href="/docs/julix/0.2.0/guides/organise/open-an-example.html"', home)   # a guide's default version
             self.assertNotIn("{{", home)
             self.assertTrue((out / "home/media/simplicial-dark.mp4").is_file())
 
@@ -386,6 +388,67 @@ class LinkCheck(unittest.TestCase):
             (site / "docs/demo/next/a.html").write_text('<h2 id="here">Here</h2>')
             self.assertEqual(build.links_report(site, "https://paperboatlab.org/"), 0)
 
+    def test_a_page_still_under_its_old_address(self) -> None:
+        """A link to a moved page's new address is a notice while the guide has the old page, in that version or in next;
+        an error once it has neither, and for an address that isn't in the list."""
+        org = "https://paperboatlab.org/"
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            def write(rel: str, text: str = "") -> None:
+                (site / rel).parent.mkdir(parents=True, exist_ok=True)
+                (site / rel).write_text(text)
+            def said() -> set[tuple[str, str]]:
+                return {(page, why) for page, _, why in build.check_links(site, org)}
+            link = '<a href="https://paperboatlab.org/docs/paperboat/{}/reference/messages/launcher.html">x</a>'
+            for old in tomllib.loads(build.MOVED_PAGES.read_text())["paperboat"]:   # today's guide
+                write(f"docs/paperboat/next/{old.partition('#')[0]}.html")
+            write("docs/paperboat/next/user/messages-launcher.html", link.format("next"))
+            write("docs/paperboat/0.16.0/user/messages-launcher.html", link.format("0.16.0"))
+            write("index.html", '<a href="/docs/paperboat/0.16.0/guides/install/linux.html">x</a>')
+            self.assertEqual(said(), {(page, build.OLD_NOTE) for page in (
+                "docs/paperboat/next/user/messages-launcher.html", "docs/paperboat/0.16.0/user/messages-launcher.html", "index.html")})
+            self.assertEqual(build.links_report(site, org), 0)
+            write("docs/paperboat/next/a.html", link.format("0.9.0"))   # a release that isn't published
+            self.assertIn(("docs/paperboat/next/a.html", "no such page"), said())
+            write("docs/paperboat/next/a.html", '<a href="reference/nope.html">x</a>')   # not in the list
+            self.assertIn(("docs/paperboat/next/a.html", "no such page"), said())
+            self.assertEqual(build.links_report(site, org), 1)
+
+    def test_a_page_that_only_next_has_yet(self) -> None:
+        """A link to a page a guide's release lacks but its next has is a notice, as 404.html leads there: from the
+        guide itself, from another guide and from the site's own pages. Anything else missing stays an error."""
+        org = "https://paperboatlab.org/"
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            def write(rel: str, text: str = "") -> None:
+                (site / rel).parent.mkdir(parents=True, exist_ok=True)
+                (site / rel).write_text(text)
+            write("docs/demo/next/new.html", '<h2 id="here">Here</h2>')
+            write("docs/demo/next/run/index.html")
+            write("docs/demo/1.0.0/index.html")
+            only_next = {"docs/demo/1.0.0/a.html": f"{org}docs/demo/1.0.0/new.html", "docs/demo/1.0.0/b.html": "new.html#here",
+                         "docs/demo/1.0.0/c.html": "run/", "docs/other/1.0.0/a.html": f"{org}docs/demo/1.0.0/new.html",
+                         "index.html": "/docs/demo/1.0.0/new.html"}
+            for page, link in only_next.items():
+                write(page, f'<a href="{link}">x</a>')
+            self.assertEqual({p: (l, why) for p, l, why in build.check_links(site, org)},
+                             {p: (l, build.NEXT_NOTE) for p, l in only_next.items()})
+            said = io.StringIO()
+            with contextlib.redirect_stderr(said):
+                self.assertEqual(build.links_report(site, org), 0)
+            self.assertEqual(len(re.findall("^::notice ", said.getvalue(), re.M)), len(only_next))
+            self.assertNotIn("::error", said.getvalue())
+            for link, why in {"gone.html": "no such page",   # in neither
+                              "new.html#gone": "no such page",   # its heading isn't in next
+                              f"{org}docs/demo/0.9.0/new.html": "no such page",   # a release that isn't published
+                              f"{org}docs/demo/next/index.html": "no such page"}.items():   # in the release, not in next
+                write("docs/demo/1.0.0/a.html", f'<a href="{link}">x</a>')
+                self.assertIn(("docs/demo/1.0.0/a.html", link, why), build.check_links(site, org))
+                self.assertEqual(build.links_report(site, org), 1, link)
+            write("docs/demo/next/picture.svg")
+            write("docs/demo/1.0.0/a.html", '<img src="picture.svg">')   # 404.html leads to pages only
+            self.assertEqual(build.links_report(site, org), 1)
+
 
 class Homepage(unittest.TestCase):
     def test_modular_apps_shows_only_the_project_connections(self) -> None:
@@ -497,7 +560,7 @@ class Homepage(unittest.TestCase):
             self.assertRegex(entry, r"<summary>[^<]+\?</summary>")
             self.assertRegex(entry, r"<p>\s*\S")
         self.assertIn('href="/download/"', faq)
-        self.assertIn('href="{{julix_docs}}guides/open-an-example.html"', faq)
+        self.assertIn('href="{{julix_docs}}guides/organise/open-an-example.html"', faq)
 
     def test_our_own_pages_name_no_release_of_a_guide(self) -> None:
         """A link to /docs/<guide>/<release>/ breaks once that release is no longer kept: {{<guide>_docs}} instead."""
@@ -509,7 +572,7 @@ class Homepage(unittest.TestCase):
             site = Path(temp)
             build.publish_home(site)
             page = (site / "index.html").read_text()
-            self.assertIn('href="/docs/malachite/next/hubs.html"', page)   # no guide's version given
+            self.assertIn('href="/docs/malachite/next/concepts/hubs-and-files.html"', page)   # no guide's version given
             self.assertNotIn("{{", page)
             for asset in re.findall(r'(?:src|href)="(home/[^"]+)"', page):
                 self.assertTrue((site / asset).is_file(), asset)
@@ -677,7 +740,7 @@ class AppPages(unittest.TestCase):
         page = build.download_page()
         self.assertIn('class="promise">Manager</p>', page)
         self.assertIn('id="pbLauncher-tile32"', page)
-        self.assertIn('href="/docs/paperboat/next/user/launcher.html"', page)
+        self.assertIn('href="/docs/paperboat/next/reference/launcher.html"', page)
         self.assertIn('href="https://github.com/paperboatlab/paperboat/releases"', page)
         anchors = [page.index(f'id="{name}"') for name in ("then", "pkgs", "get", "dls")]
         self.assertEqual(anchors, sorted(anchors))
@@ -686,8 +749,8 @@ class AppPages(unittest.TestCase):
         self.assertNotIn("{{", page)
         self.assertIn('aria-current="page">Download', page)
         self.assertIn("api.github.com/repos/paperboatlab/paperboat/releases", page)
-        self.assertIn('href="/docs/paperboat/next/user/install.html"', page)
-        self.assertIn('href="/docs/paperboat/0.9.0/user/install.html"', build.download_page(docs="/docs/paperboat/0.9.0/"))
+        self.assertIn('href="/docs/paperboat/next/guides/install/index.html"', page)
+        self.assertIn('href="/docs/paperboat/0.9.0/guides/install/index.html"', build.download_page(docs="/docs/paperboat/0.9.0/"))
 
     @unittest.skipUnless((Path(build.HERE) / "work/platform/.git").exists(), "needs the platform checkout (CI: work/platform)")
     def test_every_registered_app_has_a_page(self) -> None:
@@ -1192,16 +1255,17 @@ class DocsNotice(unittest.TestCase):
         self.assertNotIn("<button", body)   # no close button
 
 
-def not_found_leads(page: str, have: list[str], paths: list[str]) -> dict[str, str]:
+def not_found_leads(page: str, have: list[str], paths: list[str], agent: str = "") -> dict[str, str]:
     """Where 404.html's script (`page`), run in Node.js, sends each of the addresses `paths` ("" when it stays) on a
-    site with the pages `have`."""
+    site with the pages `have`, in a browser that calls itself `agent`."""
     script = page.split("<script>")[1].split("</script>")[0]
     harness = (f"const have = new Set({json.dumps(have)}); const out = {{}};\n"
                f"for (const path of {json.dumps(paths)}) {{\n"
                "  let went = '';\n"
-               "  const location = { pathname: path, hash: '', replace: (to) => { went = to; } };\n"
+               "  const [pathname, hash] = path.split('#');\n"
+               "  const location = { pathname, hash: hash ? '#' + hash : '', replace: (to) => { went = to; } };\n"
                "  const fetch = async (u) => ({ ok: have.has(u) });\n"
-               f"  await new Function('location', 'fetch', {json.dumps(script)} + ';return new Promise((r) => setTimeout(r, 0));')(location, fetch);\n"
+               f"  await new Function('location', 'fetch', 'navigator', {json.dumps(script)} + ';return new Promise((r) => setTimeout(r, 0));')(location, fetch, {{ userAgent: {json.dumps(agent)} }});\n"
                "  out[path] = went;\n}\nconsole.log(JSON.stringify(out));\n")
     res = subprocess.run(["node", "--input-type=module", "-e", harness], capture_output=True, text=True)
     if res.returncode:
@@ -1226,10 +1290,123 @@ class NotFound(unittest.TestCase):
         self.assertIn('<a href="/docs/">All docs</a>', page)
 
     @unittest.skipUnless(__import__("shutil").which("node"), "needs node")
+    def test_where_a_moved_page_leads(self) -> None:
+        """The new guides: a page under its old address opens at its new one, in next, in a release that has it and from
+        a release that is gone; a release from before the move sends a new address to next."""
+        have = ["/docs/julix/1.0.0/guides/write/new-script.html", "/docs/julix/1.0.0/guides/run/stop-or-restart.html",
+                "/docs/julix/next/guides/write/new-script.html", "/docs/julix/1.0.0/guides/run/index.html",
+                "/docs/julix/0.10.1/guides/new-script.html", "/docs/paperboat/next/guides/install/index.html",
+                "/docs/paperboat/next/guides/install/update.html", "/docs/paperboat/next/guides/organise/screenshot.html",
+                "/docs/paperboat/0.15.1/user/install.html"]
+        sites = [{"site": "apps/julix", "kind": "app", "version": "1.0.0",
+                  "docs": [{"version": v, "status": "ok"} for v in ("next", "1.0.0", "0.10.1")]},
+                 {"site": "paperboat", "kind": "platform", "version": "0.15.1",
+                  "docs": [{"version": v, "status": "ok"} for v in ("next", "0.15.1")]}]
+        cases = {
+            "/docs/paperboat/next/user/install.html": "/docs/paperboat/next/guides/install/index.html",   # by system: below
+            "/docs/paperboat/next/user/install.html#updating": "/docs/paperboat/next/guides/install/update.html",   # its own line
+            "/docs/paperboat/next/user/install.html#install": "/docs/paperboat/next/guides/install/index.html#install",
+            "/docs/paperboat/next/user/install.html#new": "/docs/paperboat/next/guides/install/index.html#new",   # none: kept
+            "/docs/julix/1.0.0/guides/new-script.html#variations": "/docs/julix/1.0.0/guides/write/new-script.html#variations",
+            "/docs/julix/1.0.0/guides/new-script": "/docs/julix/1.0.0/guides/write/new-script.html",
+            "/docs/julix/0.9.0/guides/new-script.html": "/docs/julix/1.0.0/guides/write/new-script.html",   # a release that is gone
+            "/apps/julix/guides/new-script.html": "/docs/julix/1.0.0/guides/write/new-script.html",
+            "/docs/julix/1.0.0/guides/index.html#run": "/docs/julix/1.0.0/guides/run/index.html",
+            "/docs/paperboat/0.15.1/guides/organise/screenshot.html": "/docs/paperboat/next/guides/organise/screenshot.html",
+            "/docs/paperboat/0.15.1/guides/install/": "/docs/paperboat/next/guides/install/index.html",
+            "/docs/paperboat/0.9.0/user/install.html": "/docs/paperboat/0.15.1/user/install.html",   # still there: not moved yet
+            "/docs/julix/next/guides/run-code.html": "",   # its new page isn't there either
+        }
+        self.assertEqual(not_found_leads(build.not_found_page(sites), have, list(cases)), cases)
+
+    @unittest.skipUnless(__import__("shutil").which("node"), "needs node")
+    def test_a_new_address_leads_to_a_guides_old_page(self) -> None:
+        """The guides are rewritten one at a time: a link to the new address of a page that a guide has only under its
+        old one opens the old page, from the site's own pages, from another guide and from the reader's own messages."""
+        sites = lambda *versions: [{"site": "paperboat", "kind": "platform", "version": versions[-1],
+                                    "docs": [{"version": v, "status": "ok"} for v in versions]}]
+        old = ["user/install", "user/messages-launcher", "user/launcher", "user/commands", "user/screenshots"]
+        new = ["guides/install/index", "guides/install/linux", "reference/messages/launcher", "reference/launcher", "reference/commands"]
+        have = lambda version, pages: [f"/docs/paperboat/{version}/{page}.html" for page in pages]
+        cases = {
+            "guides/install/index.html": "user/install.html",   # the homepage's and the download page's links
+            "guides/install/linux.html": "user/install.html",   # one of three for the same old page
+            "guides/install/": "user/install.html",
+            "reference/launcher.html": "user/launcher.html",
+            "reference/messages/launcher.html": "user/messages-launcher.html",   # in every guide's messages
+            "reference/messages/launcher.html#launcher.msg.x": "user/messages-launcher.html#launcher.msg.x",   # the page's line: kept
+            "guides/install/index.html#install": "user/install.html#install",   # the heading's own line
+            "reference/screenshots.html#the-commands": "user/screenshots.html#the-commands",
+        }
+        fresh = ["guides/hubs/share.html", "guides/hubs/share.html#invite"]   # only the new guide will have it: the start
+        first = next(iter(tomllib.loads(build.MOVED_PAGES.read_text())["paperboat"])).partition("#")[0]
+        old.append(first)   # today's guide has every old page
+        for version in ("next", "0.16.0"):
+            leads = {f"/docs/paperboat/{version}/{a}": b and f"/docs/paperboat/{version}/{b}" for a, b in cases.items()}
+            leads |= {f"/docs/paperboat/{version}/{a}": "/docs/paperboat/" for a in fresh}
+            page = build.not_found_page(sites("next", "0.16.0"))
+            self.assertEqual(not_found_leads(page, have("next", old) + have("0.16.0", old), list(leads)), leads)
+        # the rewritten guide in main and not in a release yet: next's new page before the release's old one
+        both = have("next", new) + have("0.16.0", old)
+        self.assertEqual(not_found_leads(page, both, ["/docs/paperboat/0.16.0/reference/launcher.html", "/docs/paperboat/next/user/launcher.html"]),
+                         {"/docs/paperboat/0.16.0/reference/launcher.html": "/docs/paperboat/next/reference/launcher.html",
+                          "/docs/paperboat/next/user/launcher.html": "/docs/paperboat/next/reference/launcher.html"})
+        gone = ["/docs/paperboat/next/guides/hubs/share.html", "/docs/paperboat/0.16.0/nope.html"]   # now a page that is missing
+        self.assertEqual(not_found_leads(page, both, gone), dict.fromkeys(gone, ""))
+
+    @unittest.skipUnless(__import__("shutil").which("node"), "needs node")
+    def test_an_old_install_address_leads_by_the_readers_system(self) -> None:
+        """The page to install Paperboat for a Mac, for Linux and for any other system, in next, from a release that is
+        gone and from /paperboat/; an address with a heading leads to the same page on every system."""
+        agents = {
+            "macos": ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"],
+            "linux": ["Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+                      "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0"],
+            "index": ["Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+                      "Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36",
+                      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"]}
+        old = [f"/docs/paperboat/{v}/user/install.html" for v in ("next", "1.0.0", "0.9.0")] + ["/paperboat/user/install.html"]
+        sites = [{"site": "paperboat", "kind": "platform", "version": "1.0.0",
+                  "docs": [{"version": v, "status": "ok"} for v in ("next", "1.0.0")]}]
+        page = build.not_found_page(sites)
+        have = [f"/docs/paperboat/{v}/guides/install/{p}.html" for v in ("next", "1.0.0") for p in ("macos", "linux", "index", "update")]
+        for name, browsers in agents.items():
+            for agent in browsers:
+                leads = {a: f"/docs/paperboat/{'next' if '/next/' in a else '1.0.0'}/guides/install/{name}.html" for a in old}
+                leads |= {f"{old[0]}#updating": "/docs/paperboat/next/guides/install/update.html",
+                          f"{old[0]}#install": "/docs/paperboat/next/guides/install/index.html#install"}
+                self.assertEqual(not_found_leads(page, have, list(leads), agent), leads, agent)
+
+    def test_the_list_of_moved_pages(self) -> None:
+        """One step from old to new, no page under both, no .html; --check-links finds a new address that isn't there."""
+        moved = tomllib.loads(build.MOVED_PAGES.read_text())
+        self.assertEqual(sorted(moved), ["articula", "julix", "malachite", "paperboat", "simplicial"])
+        for guide, pages in moved.items():
+            old = {a.partition("#")[0] for a in pages}
+            for a, b in ((a, b) for a, to in pages.items() for b in build.moved_to(to)):
+                self.assertIn(a.partition("#")[0], pages, a)   # a heading's page has a line of its own
+                self.assertNotIn(b.partition("#")[0], old, a)
+                self.assertFalse(a.startswith("/") or b.startswith("/") or ".html" in a + b, a)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            guide = out / "docs/julix/next"
+            for old in {a.partition("#")[0] for a in moved["julix"]}:
+                (guide / old).parent.mkdir(parents=True, exist_ok=True)
+                (guide / f"{old}.html").write_text("<html></html>")
+            self.assertEqual(build.links_report(out, build.SITE_ORG_URL), 0)   # today's guide: nothing has moved
+            (guide / "guides/new-script.html").unlink()
+            (guide / "guides/index.html").unlink()
+            (guide / "getting-started.html").write_text("<html></html>")
+            broken = [b[1:] for b in build.check_moved(out)]
+            self.assertIn(("julix: guides/write/new-script", "no such page"), broken)
+            self.assertIn(("julix: getting-started#contents", "no #contents on that page"), broken)
+            self.assertEqual(build.links_report(out, build.SITE_ORG_URL), 1)
+
+    @unittest.skipUnless(__import__("shutil").which("node"), "needs node")
     def test_where_each_address_leads(self) -> None:
         have = ["/docs/julix/0.5.2/help/julix.panel.figure.html", "/docs/launcher/next/help/launcher.page.apps.html",
                 "/docs/julix/0.5.2/getting-started.html", "/toolkits/base/v0.6.0/blocks/constant.html",
-                "/toolkits/base/v0.6.0/blocks/index.html"]
+                "/toolkits/base/v0.6.0/blocks/index.html", "/toolkits/gone-dev/v0.6.0/blocks/constant.html"]
         cases = {
             "/docs/julix/0.4.0/help/julix.panel.figure.html": "/docs/julix/0.5.2/help/julix.panel.figure.html",   # F1 of 0.4.0
             "/docs/julix/0.4.0/help/julix.panel.gone.html": "/docs/julix/",   # an id the newest docs haven't
@@ -1250,11 +1427,15 @@ class NotFound(unittest.TestCase):
             "/toolkits/base/v0.4.1/blocks/gone.html": "/toolkits/base/",
             "/toolkits/base/v0.4.1/": "/toolkits/base/",
             "/toolkits/base/v0.4.1": "/toolkits/base/",
+            "/toolkits/gone-dev/dev/blocks/constant.html": "/toolkits/gone-dev/v0.6.0/blocks/constant.html",   # main has none any more
+            "/toolkits/gone-dev/dev/": "/toolkits/gone-dev/",
             "/toolkits/base/v0.5.1/blocks/gone.html": "",   # a missing page of a published version stays missing
             "/toolkits/base/dev/blocks/gone.html": "",
             "/toolkits/base/blocks/gone.html": "",
         }
-        self.assertEqual(not_found_leads(build.not_found_page(self.SITES), have, list(cases)), cases)
+        sites = [*self.SITES, {"site": "toolkits/gone-dev", "kind": "toolkit", "version": "v0.6.0",
+                               "versions": [{"version": "v0.6.0", "status": "ok"}, {"version": "dev"}]}]
+        self.assertEqual(not_found_leads(build.not_found_page(sites), have, list(cases)), cases)
 
 
 class BlockColours(unittest.TestCase):

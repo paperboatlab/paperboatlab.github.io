@@ -111,6 +111,8 @@ jobs:
           CMAKE_BUILD_PARALLEL_LEVEL: 4   # every core of the runner; site.sh defaults to 2
       # Every link between the built pages, with its #anchor: one broken on a guide's page (/docs/<app>/…) fails a PR
       # or a push to dev and only warns on a deploy; one elsewhere (the toolkits' docs, the site's own pages) warns.
+      # One to a page that a guide's release lacks and its next has is a notice, and so is one to a page that a
+      # guide still has under its old address: 404.html leads there.
       - name: Check the links across the site
         env:
           DEPLOYS: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/release' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'repository_dispatch') }}
