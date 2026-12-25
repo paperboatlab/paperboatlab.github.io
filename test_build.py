@@ -1474,6 +1474,14 @@ class NotFound(unittest.TestCase):
         self.assertEqual(not_found_leads(newest, both, list(cases)), {a: new + b for a, b in cases.items()})
         self.assertEqual(not_found_leads(newest, both, ["/toolkits/math/dev/blocks/new.html", "/toolkits/nope/", "/toolkits/"]),
                          {"/toolkits/math/dev/blocks/new.html": nxt + "math/new.html", "/toolkits/nope/": "", "/toolkits/": ""})
+        # a block with no page of its own any more: the page that has it now, in a guide that hasn't the block's own
+        one = ["base/index.html", "math/index.html", "base/constant.html"]
+        gone = [f"/toolkits/{t}/{v}blocks/{b}.html" for v in ("", "dev/", "v0.14.1/")
+                for t, b in (("base", "text"), ("base", "boolean"), ("math", "matrix_constant"), ("math", "constant"))]
+        self.assertEqual(not_found_leads(older, [nxt + p for p in one], gone), dict.fromkeys(gone, nxt + "base/constant.html"))
+        self.assertEqual(not_found_leads(newest, [v + p for v in (new, nxt) for p in one], gone), dict.fromkeys(gone, new + "base/constant.html"))
+        own = [v + p for v in (new, nxt) for p in [*one, "base/text.html", "base/boolean.html", "math/matrix_constant.html", "math/constant.html"]]
+        self.assertEqual(not_found_leads(newest, own, gone), {a: new + f"{a.split('/')[2]}/{a.split('/')[-1]}" for a in gone})
         self.assertEqual(not_found_leads(build.not_found_page([]), both, ["/toolkits/math/"]), {"/toolkits/math/": ""})
 
 

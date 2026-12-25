@@ -994,7 +994,8 @@ NOT_FOUND = """<!DOCTYPE html>
    /toolkits/<name>/<version>/…: the same page of its newest release, else its start. A toolkit that isn't there is one
    built into Simplicial: /toolkits/<name>/[<version>/]blocks/<block>.html is the block's page in Simplicial's guide, in
    the default version, then in next, and anything else the toolkit's list of blocks there. Its docs also listed the
-   blocks it takes from continuous, discrete and group. build.py's not_found_page writes this page. */
+   blocks it takes from continuous, discrete and group. A block that a guide has no page for any more has its line in
+   MOVED too. build.py's not_found_page writes this page. */
 const GUIDES = {guides};
 const TOOLKITS = {toolkits};
 const MOVED = {moved};
@@ -1030,8 +1031,11 @@ if (t && t[1] in TOOLKITS) {
 } else if (t && "simplicial" in GUIDES) {
   const block = (t[3] || "").match(/^blocks\\/(?!index\\b)([^/]+?)(?:\\.html)?$/);
   const guides = [GUIDES.simplicial[0], "next"].map((v) => "/docs/simplicial/" + v + "/reference/blocks/"), at = [];
-  if (block) for (const guide of guides) for (const name of new Set([t[1], "continuous", "discrete", "group"]))
-    at.push([guide + name + "/" + block[1] + ".html", location.hash]);
+  const now = block && (MOVED.simplicial || {})["reference/blocks/" + t[1] + "/" + block[1]];
+  if (block) for (const guide of guides) {
+    for (const name of new Set([t[1], "continuous", "discrete", "group"])) at.push([guide + name + "/" + block[1] + ".html", location.hash]);
+    if (now) at.push([guide.replace("reference/blocks/", now + ".html"), location.hash]);
+  }
   for (const guide of guides) at.push([guide + t[1] + "/index.html", ""]);
   lead(at, "");
 }
