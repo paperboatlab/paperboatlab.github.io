@@ -986,7 +986,9 @@ if (m && own in GUIDES) {
   const published = m[1] && GUIDES[own].includes(m[2]), start = "/docs/" + own + "/";
   const rest = (m[7] || "/").slice(1).replace(/\\/$/, "/index.html"), name = rest.replace(/\\.html$/, "");
   const list = g in MOVED ? MOVED[g] : {};
-  const line = list[name + location.hash], [to, heading] = (line || list[name] || "").split("#");
+  const line = list[name + location.hash], moved = line || list[name] || "";
+  const agent = navigator.userAgent, system = /Macintosh/.test(agent) ? "mac" : /Linux/.test(agent) && !/Android/.test(agent) ? "linux" : "other";
+  const [to, heading] = (moved.other ? moved[location.hash ? "other" : system] : moved).split("#");   // a page per system
   const hash = heading ? "#" + heading : line ? "" : location.hash;   // a heading with no line of its own is kept
   const at = [];
   for (const v of new Set([published ? m[2] : GUIDES[own][0], "next"])) {
@@ -1347,13 +1349,18 @@ def main() -> int:
     return 0
 
 
+def moved_to(new: str | dict[str, str]) -> list[str]:
+    """The new addresses of a line of MOVED_PAGES: one, or one for each of the reader's systems."""
+    return list(new.values()) if isinstance(new, dict) else [new]
+
+
 def check_moved(out: Path) -> list[tuple[str, str, str]]:
     """The lines of MOVED_PAGES whose new address, or its #heading, isn't in the built guide's next: (file, new address,
     what is wrong). A guide whose next still has the old page hasn't moved it yet, so its line is left alone."""
     broken = []
     for guide, pages in tomllib.loads(MOVED_PAGES.read_text()).items():
         root = out / "docs" / guide / "next"
-        for old, new in pages.items() if root.is_dir() else ():
+        for old, new in ((o, n) for o, to in pages.items() for n in moved_to(to)) if root.is_dir() else ():
             page, _, heading = new.partition("#")
             target = root / f"{page}.html"
             if (root / f"{old.partition('#')[0]}.html").exists():

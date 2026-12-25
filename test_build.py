@@ -1235,9 +1235,9 @@ class DocsNotice(unittest.TestCase):
         self.assertNotIn("<button", body)   # no close button
 
 
-def not_found_leads(page: str, have: list[str], paths: list[str]) -> dict[str, str]:
+def not_found_leads(page: str, have: list[str], paths: list[str], agent: str = "") -> dict[str, str]:
     """Where 404.html's script (`page`), run in Node.js, sends each of the addresses `paths` ("" when it stays) on a
-    site with the pages `have`."""
+    site with the pages `have`, in a browser that calls itself `agent`."""
     script = page.split("<script>")[1].split("</script>")[0]
     harness = (f"const have = new Set({json.dumps(have)}); const out = {{}};\n"
                f"for (const path of {json.dumps(paths)}) {{\n"
@@ -1245,7 +1245,7 @@ def not_found_leads(page: str, have: list[str], paths: list[str]) -> dict[str, s
                "  const [pathname, hash] = path.split('#');\n"
                "  const location = { pathname, hash: hash ? '#' + hash : '', replace: (to) => { went = to; } };\n"
                "  const fetch = async (u) => ({ ok: have.has(u) });\n"
-               f"  await new Function('location', 'fetch', {json.dumps(script)} + ';return new Promise((r) => setTimeout(r, 0));')(location, fetch);\n"
+               f"  await new Function('location', 'fetch', 'navigator', {json.dumps(script)} + ';return new Promise((r) => setTimeout(r, 0));')(location, fetch, {{ userAgent: {json.dumps(agent)} }});\n"
                "  out[path] = went;\n}\nconsole.log(JSON.stringify(out));\n")
     res = subprocess.run(["node", "--input-type=module", "-e", harness], capture_output=True, text=True)
     if res.returncode:
@@ -1276,18 +1276,17 @@ class NotFound(unittest.TestCase):
         have = ["/docs/julix/1.0.0/guides/write/new-script.html", "/docs/julix/1.0.0/guides/run/stop-or-restart.html",
                 "/docs/julix/next/guides/write/new-script.html", "/docs/julix/1.0.0/guides/run/index.html",
                 "/docs/julix/0.10.1/guides/new-script.html", "/docs/paperboat/next/guides/install/index.html",
-                "/docs/paperboat/next/guides/install/update.html", "/docs/paperboat/next/guides/install/macos.html",
-                "/docs/paperboat/next/guides/organise/screenshot.html",
+                "/docs/paperboat/next/guides/install/update.html", "/docs/paperboat/next/guides/organise/screenshot.html",
                 "/docs/paperboat/0.15.1/user/install.html"]
         sites = [{"site": "apps/julix", "kind": "app", "version": "1.0.0",
                   "docs": [{"version": v, "status": "ok"} for v in ("next", "1.0.0", "0.10.1")]},
                  {"site": "paperboat", "kind": "platform", "version": "0.15.1",
                   "docs": [{"version": v, "status": "ok"} for v in ("next", "0.15.1")]}]
         cases = {
-            "/docs/paperboat/next/user/install.html": "/docs/paperboat/next/guides/install/macos.html",   # the Mac installer's
+            "/docs/paperboat/next/user/install.html": "/docs/paperboat/next/guides/install/index.html",   # by system: below
             "/docs/paperboat/next/user/install.html#updating": "/docs/paperboat/next/guides/install/update.html",   # its own line
             "/docs/paperboat/next/user/install.html#install": "/docs/paperboat/next/guides/install/index.html#install",
-            "/docs/paperboat/next/user/install.html#new": "/docs/paperboat/next/guides/install/macos.html#new",   # none: kept
+            "/docs/paperboat/next/user/install.html#new": "/docs/paperboat/next/guides/install/index.html#new",   # none: kept
             "/docs/julix/1.0.0/guides/new-script.html#variations": "/docs/julix/1.0.0/guides/write/new-script.html#variations",
             "/docs/julix/1.0.0/guides/new-script": "/docs/julix/1.0.0/guides/write/new-script.html",
             "/docs/julix/0.9.0/guides/new-script.html": "/docs/julix/1.0.0/guides/write/new-script.html",   # a release that is gone
@@ -1300,13 +1299,36 @@ class NotFound(unittest.TestCase):
         }
         self.assertEqual(not_found_leads(build.not_found_page(sites), have, list(cases)), cases)
 
+    @unittest.skipUnless(__import__("shutil").which("node"), "needs node")
+    def test_an_old_install_address_leads_by_the_readers_system(self) -> None:
+        """The page to install Paperboat for a Mac, for Linux and for any other system, in next, from a release that is
+        gone and from /paperboat/; an address with a heading leads to the same page on every system."""
+        agents = {
+            "macos": ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"],
+            "linux": ["Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+                      "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0"],
+            "index": ["Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+                      "Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36",
+                      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"]}
+        old = [f"/docs/paperboat/{v}/user/install.html" for v in ("next", "1.0.0", "0.9.0")] + ["/paperboat/user/install.html"]
+        sites = [{"site": "paperboat", "kind": "platform", "version": "1.0.0",
+                  "docs": [{"version": v, "status": "ok"} for v in ("next", "1.0.0")]}]
+        page = build.not_found_page(sites)
+        have = [f"/docs/paperboat/{v}/guides/install/{p}.html" for v in ("next", "1.0.0") for p in ("macos", "linux", "index", "update")]
+        for name, browsers in agents.items():
+            for agent in browsers:
+                leads = {a: f"/docs/paperboat/{'next' if '/next/' in a else '1.0.0'}/guides/install/{name}.html" for a in old}
+                leads |= {f"{old[0]}#updating": "/docs/paperboat/next/guides/install/update.html",
+                          f"{old[0]}#install": "/docs/paperboat/next/guides/install/index.html#install"}
+                self.assertEqual(not_found_leads(page, have, list(leads), agent), leads, agent)
+
     def test_the_list_of_moved_pages(self) -> None:
         """One step from old to new, no page under both, no .html; --check-links finds a new address that isn't there."""
         moved = tomllib.loads(build.MOVED_PAGES.read_text())
         self.assertEqual(sorted(moved), ["articula", "julix", "malachite", "paperboat", "simplicial"])
         for guide, pages in moved.items():
             old = {a.partition("#")[0] for a in pages}
-            for a, b in pages.items():
+            for a, b in ((a, b) for a, to in pages.items() for b in build.moved_to(to)):
                 self.assertIn(a.partition("#")[0], pages, a)   # a heading's page has a line of its own
                 self.assertNotIn(b.partition("#")[0], old, a)
                 self.assertFalse(a.startswith("/") or b.startswith("/") or ".html" in a + b, a)

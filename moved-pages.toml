@@ -5,6 +5,7 @@
 #
 # An address is a page's path in its guide without .html. One with a #heading is for links to that heading; the heading of
 # a link that has no line of its own is kept as it is. A page that kept its address isn't here.
+# { mac = …, linux = …, other = … }: the page for the reader's system; an address with a heading goes to other's.
 
 [paperboat]
 "technical/api" = "develop/api"
@@ -135,7 +136,7 @@
 "user/commands#paperboat" = "reference/commands/paperboat"
 "user/commands#commands-an-installed-app-adds" = "reference/commands#commands-that-simplicial-adds"
 "user/index" = "index"
-"user/install" = "guides/install/macos"
+"user/install" = { mac = "guides/install/macos", linux = "guides/install/linux", other = "guides/install/index" }
 "user/install#what-you-need" = "reference/requirements"
 "user/install#checking-the-packages" = "guides/install/check-a-download"
 "user/install#first-start" = "getting-started"
