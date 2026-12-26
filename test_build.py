@@ -1185,6 +1185,61 @@ class HubDocs(unittest.TestCase):
             self.assertEqual([v["version"] for v in build.discover_versions(repo, max_tags=build.KEPT_RELEASES)],
                              ["v0.7.0", "v0.6.0", "v0.5.0", "v0.4.0", "v0.3.0", "v0.1.0", "dev"])
 
+    @unittest.skipUnless(__import__("shutil").which("node"), "needs node")
+    def test_a_page_a_release_lacks_opens_in_the_newest_release(self) -> None:
+        """A page that a published older release lacks: in the newest release, and in next only when that hasn't it
+        either; the same for a help address, for a moved page and for the page under its old address."""
+        sites = [{"site": "paperboat", "kind": "platform", "version": "0.12.0",
+                  "docs": [{"version": v, "status": "ok"} for v in ("next", "0.12.0", "0.11.2")]}]
+        newest, nxt, old = (f"/docs/paperboat/{v}/" for v in ("0.12.0", "next", "0.11.2"))
+        have = [newest + p for p in ("guides/run/simulate.html", "help/a.html", "guides/run/lost.html", "user/commands.html",
+                                   "reference/launcher.html")]
+        have += [nxt + p for p in ("guides/run/simulate.html", "help/a.html", "help/b.html", "guides/run/new.html",
+                                   "reference/commands.html", "user/launcher.html")]
+        cases = {
+            "guides/run/simulate.html#results": newest + "guides/run/simulate.html#results",
+            "help/a.html": newest + "help/a.html",
+            "help/b.html": nxt + "help/b.html",   # only next has it
+            "guides/run/new.html": nxt + "guides/run/new.html",
+            "guides/run/gone.html": "",   # no version has it
+            "user/launcher.html": newest + "reference/launcher.html",   # moved: the newest release's new page
+            "reference/commands.html": nxt + "reference/commands.html",   # next's own address before an old one
+        }
+        page = build.not_found_page(sites)
+        leads = {old + a: b for a, b in cases.items()}
+        self.assertEqual(not_found_leads(page, have, list(leads)), leads)
+        # a page next has lost is still in the release, and a new address is found under the release's old one
+        leads = {nxt + "guides/run/lost.html": newest + "guides/run/lost.html"}
+        self.assertEqual(not_found_leads(page, have, list(leads)), leads)
+        leads = {old + "reference/commands.html": newest + "user/commands.html"}
+        self.assertEqual(not_found_leads(page, [p for p in have if p != nxt + "reference/commands.html"], list(leads)), leads)
+
+    def test_the_link_check_says_where_a_missing_page_leads(self) -> None:
+        """--check-links on a link to a page a release lacks: a notice naming the newest release when that has it, else
+        next; an error when 404.html would open a page without the heading, and for a page that next has lost."""
+        org = "https://paperboatlab.org/"
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            def write(rel: str, text: str = "") -> None:
+                (site / rel).parent.mkdir(parents=True, exist_ok=True)
+                (site / rel).write_text(text)
+            write("sites.json", json.dumps([{"site": "paperboat", "version": "0.12.0",
+                                             "docs": [{"url": f"docs/paperboat/{v}/"} for v in ("next", "0.12.0", "0.11.2")]}]))
+            write("docs/paperboat/0.12.0/both.html")
+            write("docs/paperboat/next/both.html", '<h2 id="later">Later</h2>')
+            write("docs/paperboat/0.12.0/kept.html")
+            write("docs/paperboat/next/new.html")
+            write("docs/paperboat/0.12.0/user/commands.html")   # moved to reference/commands, in no version yet
+            said = lambda: {link: why for page, link, why in build.check_links(site, org)}
+            links = {"both.html": build.NEWEST_NOTE, "kept.html": build.NEWEST_NOTE, "new.html": build.NEXT_NOTE,
+                     "reference/commands.html": build.OLD_NOTE, "both.html#later": "no such page"}
+            write("docs/paperboat/0.11.2/a.html", "".join(f'<a href="{link}">x</a>' for link in links))
+            self.assertEqual(said(), links)
+            write("docs/paperboat/0.11.2/a.html")
+            write("docs/paperboat/next/a.html", '<a href="kept.html">x</a><a href="reference/commands.html">y</a>')
+            self.assertEqual(said(), {"kept.html": "no such page", "reference/commands.html": "no such page"})
+            self.assertEqual(build.links_report(site, org), 1)
+
     def test_the_malachite_release_or_one_given(self) -> None:
         self.assertRegex(build.MALACHITE, r"^v\d+\.\d+\.\d+$")
         with tempfile.TemporaryDirectory() as tmp:
