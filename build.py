@@ -55,7 +55,7 @@ LOCAL: Path | None = None   # --local: use the checkouts here, their HEAD as dev
 DEV_ONLY = False            # --dev-only: skip the release branch and tags
 # The Malachite release that exports the docs hubs: a bump is this line. The apps' CI pins its own (Malachite's hub-site
 # action). --fetch downloads its tarball into WORK/malachite-release/; --malachite takes another.
-MALACHITE = "v0.18.0"
+MALACHITE = "v0.19.0"
 MALACHITE_URL = "https://github.com/paperboatlab/malachite/releases/download/{tag}/malachite-{version}.tar.gz"
 # A docs hub's settings folder (its hub.toml and reader.toml): Malachite 0.14.0 and later read .paperboat/ only, and the
 # tags from before it keep .malachite/ for ever. guide() renames that one in the extracted copy of a version, never in
