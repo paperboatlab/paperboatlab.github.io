@@ -21,11 +21,10 @@ def load(f):
 
 images = [load(f) for f in frames]
 if len(images) == 1:
-    images[0].save(out, "WEBP", lossless=True, method=6)
-    for quality in (92, 86, 80, 74):
+    for quality in (90, 84, 78):
+        images[0].save(out, "WEBP", quality=quality, method=6)
         if os.path.getsize(out) <= STILL_KB * 1000:
             break
-        images[0].save(out, "WEBP", quality=quality, method=6)
 else:
     # equal neighbours are one frame that stays longer
     kept, times = [images[0]], [frames[0]["ms"]]
