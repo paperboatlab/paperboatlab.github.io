@@ -128,7 +128,7 @@ export default {
       // closer, a wheel notch at a time: events of the mouse would be run together while the view still draws
       await page.locator('[data-help="simplicial.panel.station"] canvas').first().evaluate(async (c) => {
         const r = c.getBoundingClientRect();
-        for (let i = 0; i < 14; i++) {
+        for (let i = 0; i < 26; i++) {
           c.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY: -120, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }));
           await new Promise((ok) => setTimeout(ok, 200));
         }

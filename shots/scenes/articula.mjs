@@ -139,6 +139,12 @@ export default {
     project: "MotorLab",
     async run(page, context) {
       await open(page, "DCMotor");
+      // Files folded away, it has one row: the canvas is wider and the open controls leave the drawing tools free
+      await page.evaluate(() => localStorage.setItem("articula.panels", JSON.stringify({ l: true, r: false })));
+      await page.reload();
+      await page.getByText("balanced", { exact: true }).last().waitFor({ timeout: 120_000 });
+      await page.waitForTimeout(6000);
+      await fit(page);
       await page.evaluate(() => document.activeElement?.blur?.());
       // the run's notch opens under the pointer and counts the equations and the unknowns
       await page.getByText("balanced", { exact: true }).last().hover();

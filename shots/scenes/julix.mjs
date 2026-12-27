@@ -130,7 +130,11 @@ export default {
   "julix/scripts": {
     ...hummingbird,
     async run(page) {
-      await run(page, "surface.jl", "julia");
+      // Files folded away once the script is open: its lines and the keys below them have the room
+      await open(page, "surface.jl", "julia");
+      await panels(page, { l: true, f: false, b: false, r: false });
+      await page.keyboard.press("F5");
+      await finished(page);
       await workspaceTab(page, "Figures");
       await handle(page, "Figure width", 600);
       await page.waitForTimeout(2000);
@@ -234,18 +238,22 @@ export default {
     },
   },
 
+  // a figure saved by its script, and the button beside the figure that does the same
   "julix/save": {
     ...response,
-    async run(page) {
+    setup: ({ folder }) => fs.appendFileSync(path.join(folder, "fit.jl"), 'save("step-response.svg", fig)\n'),
+    async run(page, context) {
       await run(page, "surface.jl");
       await run(page, "residual.jl");
       await run(page, "fit.jl");
       await workspaceTab(page, "Figures");
-      await panel(page, "figure").getByRole("button", { name: /Save the figure/ }).click();
-      const dialog = page.getByRole("dialog");
-      await dialog.waitFor();
-      await dialog.locator("input").fill("step-response.svg");
-      await page.waitForTimeout(600);
+      await panel(page, "files").getByText("step-response.svg", { exact: true }).waitFor({ timeout: 60_000 });
+      const button = panel(page, "figure").getByRole("button", { name: /Save the figure/ });
+      await button.hover();
+      await page.waitForTimeout(1500);
+      const b = await button.boundingBox();
+      await context.h.pointer(page, b.x + b.width / 2, b.y + b.height / 2);
+      await context.frame();
     },
   },
 

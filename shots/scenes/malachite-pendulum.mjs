@@ -111,6 +111,9 @@ Object.assign(scenes, {
     setup: (t) => {
       fs.writeFileSync(path.join(t.folder, "notes", "push-2.md"),
         "---\ncreated: 2026-12-13T21:36:00Z\nauthor: Mei\nkind: note\nstatus: open\n---\n\n# A second push\n");
+      // named in the contents list like the other notes, so that Files marks it as no odd one out
+      const index = path.join(t.folder, "notes", "index.md");
+      fs.writeFileSync(index, fs.readFileSync(index, "utf8").replace("[[three-apps]]\n", "[[three-apps]]\n[[push-2]]\n"));
       version(t.folder, DAY);
     },
     async run(page, t) {
@@ -141,7 +144,18 @@ Object.assign(scenes, {
       await type("![[balance", 600, 1.5);
       await page.keyboard.press("Enter");
       await sleep(3);
-      await t.frame(2400);
+      await t.frame(500);
+      // up a little, so that the flow shown in the note is whole
+      const [from, to] = await page.evaluate(() => {
+        const s = document.querySelector(".edit.blocks"), h = s.querySelector("h1");
+        return [s.scrollTop, Math.min(s.scrollHeight - s.clientHeight, s.scrollTop + h.getBoundingClientRect().y - s.getBoundingClientRect().y - 24)];
+      });
+      for (let i = 1; i <= 5; i++) {
+        const x = i / 5;
+        await page.evaluate((y) => { document.querySelector(".edit.blocks").scrollTop = y; }, from + (to - from) * x * x * (3 - 2 * x));
+        await sleep(0.05);
+        await t.frame(i < 5 ? 70 : 2000);
+      }
     },
   },
 

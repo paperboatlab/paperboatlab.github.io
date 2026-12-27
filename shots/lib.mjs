@@ -60,12 +60,22 @@ export function version(folder, day) {
   fs.rmSync(bin, { recursive: true, force: true });
 }
 
-/** A clean start: no session, a fresh daemon, no hub known, nothing recent. */
+/** A clean start: no session, a fresh daemon, no hub known, nothing recent, the usual settings. */
 export function reset() {
   paperboat("session", "stop", "--all");
   paperboat("daemon", "stop");
   for (const f of ["recent.json", "hubs.toml"]) fs.rmSync(path.join(process.env.PAPERBOAT_HOME, f), { force: true });
+  usualSettings();
   paperboat("runtime", "ps");
+}
+
+// what somebody chose in the copy (a smaller note text, say) goes; what Paperboat itself wrote down stays
+function usualSettings() {
+  const file = path.join(process.env.PAPERBOAT_HOME, "settings.json");
+  if (!fs.existsSync(file)) return;
+  const all = JSON.parse(fs.readFileSync(file, "utf8"));
+  const kept = Object.entries(all).filter(([k]) => k === "rev" || k === "version" || k.startsWith("moved."));
+  fs.writeFileSync(file, JSON.stringify(Object.fromEntries(kept), null, 2) + "\n", { mode: 0o600 });
 }
 
 export function openApp(app, folder) {
