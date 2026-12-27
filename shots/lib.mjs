@@ -79,6 +79,29 @@ const freePort = () => new Promise((res) => {
   const s = net.createServer().listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => res(port)); });
 });
 
+/** A Simplicial station of a folder, run on its port until stop() is called. Its module is built already. */
+export async function station(folder, port) {
+  const taken = () => new Promise((res) => {
+    const s = net.connect(port, "127.0.0.1", () => { s.destroy(); res(true); }).on("error", () => res(false));
+  });
+  // station ports are the computer's: another copy's station would answer in this one's place
+  if (await taken()) throw new Error(`something already listens on port ${port}`);
+  const log = [];
+  const child = spawn("simplicial", ["run", folder, "--port", String(port), "--no-build"], { detached: true, cwd: HOME });
+  for (const s of [child.stdout, child.stderr]) s.on("data", (d) => log.push(String(d)));
+  const stop = async () => {
+    try { process.kill(-child.pid, "SIGTERM"); } catch { /* gone */ }
+    await sleep(2);
+    try { process.kill(-child.pid, "SIGKILL"); } catch { /* gone */ }
+  };
+  for (let i = 0; i < 400 && child.exitCode === null; i++) {
+    if (await taken()) return stop;
+    await sleep(0.3);
+  }
+  await stop();
+  throw new Error(`the station of ${folder} did not start: ${log.join("").slice(-600)}`);
+}
+
 /** The Launcher, in a virtual display, as a window driven over DevTools. */
 export async function launcher() {
   const exe = process.env.SHOTS_LAUNCHER_BIN;

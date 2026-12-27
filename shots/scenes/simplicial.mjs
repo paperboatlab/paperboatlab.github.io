@@ -1,5 +1,6 @@
 // The pictures of Simplicial: the Hummingbird hub's figure-eight flight. setup is the Station in mid-flight, flow and
 // board the run of tracking.psf, solver its run settings, julix a gain taken from a Julix session on the same folder.
+// pantograph and toolkit are two of Paperboat's C++ examples, each with its station running.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -88,6 +89,29 @@ async function gains({ h, folder }) {
 
 const base = { app: "simplicial", project: "Hummingbird", query: flow };
 
+// an example's C++ station on its port; its module is built once, in the build image
+function example(project, folder, port) {
+  return {
+    app: "simplicial", project, folder,
+    query: () => `?station=ws://localhost:${port}`,
+    async setup({ h, folder }) {
+      if (!fs.existsSync(path.join(folder, "build-wasm", "station.wasm"))) h.paperboat("module", "build", folder);
+      return h.station(folder, port);
+    },
+  };
+}
+
+// a run paced to the clock warns in the console when this computer lags behind it; as fast as it goes, it doesn't
+async function fullSpeed(page) {
+  await controls(page);
+  await page.locator('[aria-label^="Run settings"], [title^="Run settings"]').first().click();
+  await page.waitForTimeout(1500);
+  await page.locator("[aria-label=Speed]").last().click();   // the one in the settings, not the replay's
+  await page.getByText("max", { exact: true }).last().click();
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(800);
+}
+
 export default {
   "simplicial/setup": {
     ...base,
@@ -148,6 +172,42 @@ export default {
       await page.locator("[aria-label=Solver]").first().click();
       await page.getByText("CVODE", { exact: true }).waitFor();
       await page.waitForTimeout(800);
+    },
+  },
+  "simplicial/pantograph": {
+    ...example("10-train-pantograph-cpp", "Pantograph", 51310),
+    async run(page) {
+      await foldVariables(page);
+      await loaded(page);
+      await page.keyboard.press("Control+r");
+      await page.getByText("30.0 s", { exact: false }).first().waitFor({ timeout: 180_000 });
+      await page.keyboard.press("Alt+1");
+      await page.waitForTimeout(8000);
+      await page.locator('[data-help="simplicial.panel.station"] canvas').first().evaluate(async (c) => {
+        const r = c.getBoundingClientRect();
+        for (let i = 0; i < 5; i++) {
+          c.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY: -120, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }));
+          await new Promise((ok) => setTimeout(ok, 200));
+        }
+      });
+      await page.waitForTimeout(3000);
+    },
+  },
+  "simplicial/toolkit": {
+    ...example("08-air-hockey-tracker-cpp", "Air hockey", 51308),
+    async run(page) {
+      await loaded(page);
+      await page.getByText("Lookout", { exact: true }).click();
+      await page.waitForTimeout(3000);
+      const grip = await page.locator('[aria-label="Station width"]').boundingBox();
+      await page.mouse.move(grip.x + grip.width / 2, 500);
+      await page.mouse.down();
+      await page.mouse.move(600, 500, { steps: 8 });
+      await page.mouse.up();
+      await fullSpeed(page);
+      await page.keyboard.press("Control+r");
+      await page.getByText("Tracked 481 frames", { exact: false }).first().waitFor({ timeout: 180_000 });
+      await page.waitForTimeout(4000);
     },
   },
   "simplicial/julix": {
