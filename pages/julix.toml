@@ -10,7 +10,7 @@ title = "See the shape of your data"
 [[section.tab]]
 name = "Variables"
 shot = "variables"
-alt = "A matrix preview and its values in the Julia workspace"
+alt = "A 3 × 3 matrix opened in the Julia workspace beside the script that was run"
 text = "Read a value beside the line that assigned it. A vector gets a sparkline. A matrix gets a heatmap and its dimensions. Inspect the numbers in the Workspace or try an expression in the console."
 
 [[section]]
@@ -37,7 +37,7 @@ text = "Pan and zoom a line plot or orbit a surface to inspect it from another a
 [[section.tab]]
 name = "Export"
 shot = "save"
-alt = "Saving the step response as an SVG from the Figure panel"
+alt = "A script that saves its step response as an SVG, with the new file in Files and Save the figure beside the plot"
 text = "Save a figure as SVG for a paper or PNG for a presentation. Relative paths in your script resolve inside the folder you opened."
 
 [[section]]
@@ -71,5 +71,5 @@ title = "Share the result"
 [[section.tab]]
 name = "Annotate"
 shot = "annotate"
-alt = "The Julix screenshot menu open over a cost surface"
+alt = "The Julix screenshot editor with a box around the lowest point of a cost surface and a note beside it"
 text = "Press Alt S to capture a figure, then mark the part of a plot you want a colleague to see. To share the calculation too, select the Julia files and choose Make a package from these… in Files."

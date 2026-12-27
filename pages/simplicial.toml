@@ -24,7 +24,7 @@ title = "Build a simulation board"
 [[section.tab]]
 name = "Board"
 shot = "board"
-alt = "Hummingbird motor speeds and loads on the Simplicial Board"
+alt = "Hummingbird’s position, tracking error and rotation on the Board’s Flight tab"
 text = "Add scopes and displays to the flow, then arrange them on the Board. Put related signals on the same tab so you can compare them as the simulation runs. Save the results in a `.pbr` file."
 
 [[section]]
@@ -64,7 +64,7 @@ text = "Export a station from Articula and connect the model’s inputs and outp
 [[section.tab]]
 name = "Julix"
 shot = "julix"
-alt = "The feedback gains computed in Julix with the results in the Workspace"
+alt = "A Gain block taking kp from the variables that the Flow lists from Julix"
 text = "Calculate a gain in Julia and select it under From Julix in the block settings. Bind the variable to the block to use the result in your flow."
 
 [[section.tab]]

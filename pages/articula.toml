@@ -9,13 +9,13 @@ title = "Build the model as a diagram"
 [[section.tab]]
 name = "Library"
 shot = "library"
-alt = "Modelica libraries beside the motor diagram"
+alt = "A search for a spring damper in the Modelica libraries beside the motor diagram"
 text = "Find a motor, a spring or a sensor in the Modelica Standard Library and drag it onto the canvas. Browse your own packages in the same tree. Press F1 to read about a part."
 
 [[section.tab]]
 name = "Connections"
 shot = "diagram"
-alt = "A DC motor coupled to a load through a spring and damper, beside its Modelica source"
+alt = "A DC motor coupled to a load through a spring and damper, with its count of equations and variables"
 text = "Wire a motor to a load just as you would on a schematic. Modelica works out how the quantities depend on one another. Check the equation and variable counts as you go."
 
 [[section]]
