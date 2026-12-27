@@ -64,7 +64,7 @@ text = "Trace the feedback loop from a diagram to the code behind it. Type `![[t
 [[section.tab]]
 name = "Scripts"
 shot = "apps-in-a-note"
-alt = "The model, controller and linked Julia script in a single note"
+alt = "The script that works out the gains, run inside a note above the flow that uses them"
 text = "Link the Julia file that calculates the gains with `![[design/lqr.jl]]`. Run it from the note or open it in Julix to change the calculation."
 
 [[section.tab]]

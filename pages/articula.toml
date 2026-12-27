@@ -9,13 +9,13 @@ title = "Build the model as a diagram"
 [[section.tab]]
 name = "Library"
 shot = "library"
-alt = "Modelica libraries beside the motor diagram"
+alt = "A search for a spring damper in the Modelica libraries beside the motor diagram"
 text = "Find a motor, a spring or a sensor in the Modelica Standard Library and drag it onto the canvas. Browse your own packages in the same tree. Press F1 to read about a part."
 
 [[section.tab]]
 name = "Connections"
 shot = "diagram"
-alt = "A DC motor coupled to a load through a spring and damper, beside its Modelica source"
+alt = "A DC motor coupled to a load through a spring and damper, with its count of equations and variables"
 text = "Wire a motor to a load just as you would on a schematic. Modelica works out how the quantities depend on one another. Check the equation and variable counts as you go."
 
 [[section]]
@@ -24,7 +24,7 @@ title = "Simulate and plot"
 [[section.tab]]
 name = "Variables"
 shot = "simulate"
-alt = "Simulation results with the variables browser and time plots"
+alt = "The motor’s current and speed plotted against time, with the list of variables and the run’s card"
 text = "Press Ctrl R to simulate. Pick the variables you want to plot against time, or plot one against another. Compare motor speed and current as the load changes."
 
 [[section]]
@@ -33,8 +33,8 @@ title = "Try a different value"
 [[section.tab]]
 name = "Parameters"
 shot = "resimulate"
-alt = "New and previous responses on the same plot"
-text = "Increase the load inertia and choose Re-simulate. The motor takes longer to reach the same speed. Dashed lines show the previous run. Choose Keep in model to save the new value in the Modelica file."
+alt = "Two runs ticked and plotted together, showing the motor with the lighter and the heavier load"
+text = "Increase the load inertia and choose Re-simulate. The motor takes longer to reach the same speed. Tick the earlier run's card to see both runs in one figure. Choose Keep in model to save the new value in the Modelica file."
 
 [[section]]
 title = "Watch the motion in 3D"
