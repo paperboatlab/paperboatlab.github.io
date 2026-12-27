@@ -34,7 +34,7 @@ title = "Try a different value"
 name = "Parameters"
 shot = "resimulate"
 alt = "New and previous responses on the same plot"
-text = "Increase the load inertia and choose Re-simulate. The motor takes longer to reach the same speed. Dashed lines show the previous run. Choose Keep in model to save the new value in the Modelica file."
+text = "Increase the load inertia and choose Re-simulate. The motor takes longer to reach the same speed. Tick the earlier run's card to see both runs in one figure. Choose Keep in model to save the new value in the Modelica file."
 
 [[section]]
 title = "Watch the motion in 3D"
