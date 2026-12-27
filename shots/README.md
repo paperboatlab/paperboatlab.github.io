@@ -24,7 +24,9 @@ shots/take.sh julix/board --theme dark --out /tmp/try
 
 Each picture starts from a fresh copy of its project and a fresh app. Lines marked `untidy:` name what a reader
 shouldn't see (a toast, a banner, an offered update, a focus ring); look at the picture before you keep it. Two are
-expected: the text field of `simplicial/julix`, which is being typed in, and the Launcher's **Update index** button.
+expected: the text field of `simplicial/julix`, which is being typed in, and the Launcher's **Update index** button. So
+are Articula's `badge 1` (the runtime that is running), the group names on its library cards and the focus ring of the
+editor in `malachite/syntax`.
 
 A take stops every session of the copy, so run one at a time. A full round is a long step: start it in parts, through the
 shared build queue if the computer has one.
