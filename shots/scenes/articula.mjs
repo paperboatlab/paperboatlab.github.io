@@ -35,10 +35,10 @@ async function ran(page, n) {
 }
 
 // the two curves the text speaks of: the current the motor draws and the speed it reaches, chosen in the list of variables
-async function speedAndCurrent(page) {
+async function speedAndCurrent(page, search = "w") {
   for (const other of ["emf.phi", "emf.tau"]) await figure(page).getByRole("button", { name: `Take ${other} out` }).click();
   await figure(page).getByRole("button", { name: "Add variable" }).click();
-  await page.keyboard.type("w");
+  await page.keyboard.type(search);
   await page.waitForTimeout(600);
   await page.locator(".popover, [role=dialog]").last().locator('input[type="checkbox"]').last().check();
   await page.waitForTimeout(1000);
@@ -160,7 +160,8 @@ export default {
       await page.keyboard.press("Control+r");
       await ran(page, 1);
       await fit(page);
-      await speedAndCurrent(page);
+      // the narrower search keeps the list short enough for the run's card to show under it
+      await speedAndCurrent(page, "speed");
       await page.mouse.move(520, 880);
       await page.waitForTimeout(800);
       await context.frame();
