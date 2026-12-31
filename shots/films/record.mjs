@@ -11,7 +11,7 @@ const frames = (sec) => Math.max(1, Math.round(sec * FPS));
 // put into every page before its own scripts: the clock of its animations, what it is still doing, a tidy bell
 const IN_PAGE = `(() => {
   window.__film = {
-    changed: performance.now(), requests: 0,
+    changed: performance.now(), asked: new Set(),
     step() {
       for (const a of document.getAnimations()) {
         const end = a.effect?.getComputedTiming().endTime;
@@ -24,8 +24,10 @@ const IN_PAGE = `(() => {
   };
   const fetched = window.fetch;
   window.fetch = async (...args) => {
-    window.__film.requests++;
-    try { return await fetched(...args); } finally { window.__film.requests--; window.__film.changed = performance.now(); }
+    const what = String(args[0]?.url ?? args[0]);
+    window.__film.asked.add(what);
+    try { return await fetched(...args); }
+    finally { window.__film.asked.delete(what); window.__film.changed = performance.now(); }
   };
   const start = () => {
     new MutationObserver(() => { window.__film.changed = performance.now(); })
@@ -118,19 +120,22 @@ export class Film {
     for (let i = frames(sec); i > 0; i--) await this.frame();
   }
 
-  /** Waits, outside the film, until the app has nothing left to do: no request, no change, two equal pictures. */
+  /** Waits, outside the film, until the app has nothing left to do: no request, and two equal pictures without a change
+   *  to the page between them. A page that keeps rewriting itself without showing it (Simplicial does) is at rest once
+   *  its picture has stayed the same for a while. */
   async rest({ quiet = 700, max = 120 } = {}) {
     await this.rate(1);
     const until = Date.now() + max * 1000;
-    let before = null;
+    let before = null, same = 0;
     for (;;) {
       await this.page.waitForTimeout(250);
-      const idle = await this.page.evaluate((q) =>
-        window.__film.requests === 0 && performance.now() - window.__film.changed > q, quiet);
-      const now = idle ? await this.grab() : null;
-      if (now && before?.equals(now)) break;
+      const state = await this.page.evaluate(() => ({ asked: [...window.__film.asked],
+        unchanged: performance.now() - window.__film.changed }));
+      const now = state.asked.length ? null : await this.grab();
+      same = now && before?.equals(now) ? same + 1 : 0;
+      if (same && state.unchanged > quiet || same >= 6) break;
       before = now;
-      if (Date.now() > until) throw new Error("the app did not come to rest");
+      if (Date.now() > until) throw new Error(`the app did not come to rest; still asking: ${state.asked.join(" ")}`);
     }
     await this.rate(0);
     this.stale = true;
