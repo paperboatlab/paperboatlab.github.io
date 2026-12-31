@@ -13,6 +13,29 @@ async function open(page, file, folder) {
   await page.waitForTimeout(600);
 }
 
+// the lowest point of the surface drawn in this part of the window: the lowest pixel in the dark end of its colours
+async function lowest(page, clip) {
+  const png = await page.screenshot({ clip, scale: "css" });
+  const p = await page.evaluate(async (data) => {
+    const img = new Image();
+    img.src = "data:image/png;base64," + data;
+    await img.decode();
+    const c = new OffscreenCanvas(img.width, img.height).getContext("2d");
+    c.drawImage(img, 0, 0);
+    const d = c.getImageData(0, 0, img.width, img.height).data;
+    for (let y = img.height - 1; y >= 0; y--) {
+      const xs = [];
+      for (let x = 0; x < img.width; x++) {
+        const i = (y * img.width + x) * 4, r = d[i], g = d[i + 1], b = d[i + 2];
+        if (r < 90 && g < 75 && b > 60 && b < 160 && b - g > 30) xs.push(x);
+      }
+      if (xs.length > 1) return { x: xs[Math.floor(xs.length / 2)], y };
+    }
+  }, png.toString("base64"));
+  if (!p) throw new Error("no surface to mark");
+  return { x: clip.x + p.x, y: clip.y + p.y };
+}
+
 // every run the session was given is over
 async function finished(page) {
   for (let i = 0; i < 300; i++) {
@@ -64,6 +87,12 @@ function board(folder, cards) {
   const text = cards.map(([script, at, span], i) =>
     `\n[[card]]\nid = "c${i + 1}"\nkind = "figure"\nscript = "${script}"\nfigure = 1\nsize = "XL"\nat = [${at}]\nspan = [${span}]\n`);
   fs.writeFileSync(path.join(dir, "board-1.toml"), `name = "Board 1"\ncolumns = 6\n${text.join("")}`);
+}
+// the fit's figure without its legend, for the Board: while a board is arranged, the sizes of a card cover the legend and
+// let a sliver of it show
+function noLegend(folder) {
+  const file = path.join(folder, "fit.jl");
+  fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace(/^axislegend.*\n/m, ""));
 }
 const FIT = ["fit.jl", "0, 0", "3, 3"], RESIDUAL = ["residual.jl", "0, 3", "3, 2"], SURFACE = ["surface.jl", "3, 0", "3, 5"];
 
@@ -150,7 +179,7 @@ export default {
 
   "julix/board": {
     ...response,
-    setup: ({ folder }) => board(folder, [FIT, RESIDUAL, SURFACE]),
+    setup: ({ folder }) => { noLegend(folder); board(folder, [FIT, RESIDUAL, SURFACE]); },
     async run(page) {
       await run(page, "surface.jl");
       await run(page, "residual.jl");
@@ -165,7 +194,7 @@ export default {
   "julix/results": {
     ...response,
     moving: true,
-    setup: ({ folder }) => board(folder, [FIT, RESIDUAL]),
+    setup: ({ folder }) => { noLegend(folder); board(folder, [FIT, RESIDUAL]); },
     async run(page, context) {
       await run(page, "surface.jl");
       await run(page, "residual.jl");
@@ -209,8 +238,12 @@ export default {
   "julix/annotate": {
     app: "julix",
     project: "tank-level",
-    async run(page) {
+    async run(page, context) {
+      // twice: the time the window shows is that of a session that is warm
       await run(page, "tank-level.jl");
+      await run(page, "tank-level.jl");
+      // the bell is read first, or its dot is in the captured window
+      await context.h.plainBell(page);
       await page.getByText("View", { exact: true }).first().click();
       await page.getByText("Screenshot and annotate…").click();
       await page.getByRole("button", { name: /Capture/ }).click();
@@ -218,14 +251,15 @@ export default {
       await editor.getByText("No marks yet", { exact: false }).waitFor();
       await page.waitForTimeout(1500);
       // the bottom of the cost surface, where the two scripts' numbers give the best fit
+      const low = await lowest(page, { x: 640, y: 320, width: 220, height: 280 });
       await page.keyboard.press("b");
-      await page.mouse.move(690, 428);
+      await page.mouse.move(low.x - 24, low.y - 34);
       await page.mouse.down();
-      await page.mouse.move(728, 470, { steps: 6 });
+      await page.mouse.move(low.x + 24, low.y + 10, { steps: 6 });
       await page.mouse.up();
       await page.waitForTimeout(600);
       await page.keyboard.press("t");
-      await page.mouse.click(726, 486);
+      await page.mouse.click(low.x + 34, low.y + 6);
       const text = editor.locator("input").last();
       await text.fill("The best fit is here");
       await text.press("Enter");

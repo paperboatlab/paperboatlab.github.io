@@ -11,7 +11,7 @@ title = "See the shape of your data"
 name = "Variables"
 shot = "variables"
 alt = "A 3 × 3 matrix opened in the Julia workspace beside the script that was run"
-text = "Read a value beside the line that assigned it. A vector gets a sparkline. A matrix gets a heatmap and its dimensions. Inspect the numbers in the Workspace or try an expression in the console."
+text = "Read a value beside the line that assigned it. Open a vector or a matrix in the Workspace to see its size and its numbers in a table, or try an expression in the REPL."
 
 [[section]]
 title = "No more figure windows cluttering the screen"
@@ -38,7 +38,7 @@ text = "Pan and zoom a line plot or orbit a surface to inspect it from another a
 name = "Export"
 shot = "save"
 alt = "A script that saves its step response as an SVG, with the new file in Files and Save the figure beside the plot"
-text = "Save a figure as SVG for a paper or PNG for a presentation. Relative paths in your script resolve inside the folder you opened."
+text = "Save a figure as SVG for a paper or PNG for a presentation. A script can save it too: the file goes beside the script."
 
 [[section]]
 title = "Step through a calculation"
@@ -57,7 +57,7 @@ id = "together"
 name = "Articula"
 shot = "articula/linear"
 alt = "Articula’s export dialog for a model to use in Julia"
-text = "Open the A, B, C and D matrices exported from Articula. Design a feedback gain in Julia, then choose that variable under From Julix in Simplicial."
+text = "Open the A, B, C and D matrices exported from Articula. Design a feedback gain in Julia, then use that variable in Simplicial, which lists it under From Julix."
 
 [[section.tab]]
 name = "Malachite"
@@ -72,4 +72,4 @@ title = "Share the result"
 name = "Annotate"
 shot = "annotate"
 alt = "The Julix screenshot editor with a box around the lowest point of a cost surface and a note beside it"
-text = "Press Alt S to capture a figure, then mark the part of a plot you want a colleague to see. To share the calculation too, select the Julia files and choose Make a package from these… in Files."
+text = "Choose Screenshot and annotate… in the View menu, then mark the part of a plot you want a colleague to see. To share the calculation too, select the Julia files and choose Make a package from these… in Files."

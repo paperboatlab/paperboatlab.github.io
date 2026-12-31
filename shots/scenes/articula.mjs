@@ -46,6 +46,27 @@ async function speedAndCurrent(page, search = "w") {
 
 const motor = { app: "articula", project: "MotorLab", setup: smooth };
 
+// how wide the orange ring of the landing pad is drawn, in the view's part of the window
+async function padWidth(page) {
+  const png = await page.screenshot({ clip: { x: 60, y: 320, width: 640, height: 520 }, scale: "css" });
+  return page.evaluate(async (data) => {
+    const img = new Image();
+    img.src = "data:image/png;base64," + data;
+    await img.decode();
+    const c = new OffscreenCanvas(img.width, img.height).getContext("2d");
+    c.drawImage(img, 0, 0);
+    const d = c.getImageData(0, 0, img.width, img.height).data;
+    let low = Infinity, high = -Infinity;
+    for (let i = 0; i < d.length; i += 4)
+      if (d[i] > 170 && d[i + 1] > 70 && d[i + 1] < 150 && d[i + 2] < 90) {
+        const x = (i / 4) % img.width;
+        low = Math.min(low, x);
+        high = Math.max(high, x);
+      }
+    return high < low ? 0 : high - low;
+  }, png.toString("base64"));
+}
+
 // Hummingbird's four motors held just above its weight in a light wind, for a second and a half: it lifts off its pad,
 // and the plot shows the lift taking over from the force of the ground
 async function fly(page) {
@@ -68,6 +89,12 @@ async function fly(page) {
   await page.mouse.click(640, 250);
   await page.keyboard.press("Control+r");
   await ran(page, 1);
+  // the status under the model says balanced, as on the other pictures, not that nothing has checked it
+  if (await page.getByText("not checked", { exact: true }).count()) {
+    await page.getByRole("button", { name: "Check", exact: true }).click();
+    await page.getByText("balanced", { exact: true }).first().waitFor({ timeout: 300_000 });
+    await page.evaluate(() => document.activeElement?.blur?.());
+  }
   for (const v of ["iq[1]", "iq[2]", "iq[3]"]) await figure(page).getByRole("button", { name: `Take ${v} out` }).click();
   await figure(page).getByRole("button", { name: "Variables" }).click();
   const list = page.locator(".popover, [role=dialog]").last();
@@ -93,6 +120,11 @@ async function fly(page) {
   for (let i = 0; i < 32; i++) {
     await page.mouse.wheel(0, -120);
     await page.waitForTimeout(150);
+  }
+  // and closer until the pad is large in the view: a wheel step is not the same everywhere
+  for (let i = 0; i < 24 && (await padWidth(page)) < 240; i++) {
+    await page.mouse.wheel(0, -120);
+    await page.waitForTimeout(400);
   }
   // the pad lowered in the view, so the climb has room above it
   await page.mouse.down({ button: "right" });

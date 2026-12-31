@@ -233,6 +233,7 @@ code {
   font: 0.85em var(--mono);
   color: var(--ink);
   overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 .end {
   padding-block: 36px;
