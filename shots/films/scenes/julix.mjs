@@ -118,13 +118,18 @@ export default {
     await film.rest();
     await film.hold(0.6);
 
-    // the surface, turned, up close; taken hold of beside it, so that no value of it is read out where the hand rests
-    const close = [513, 202, 852, 479.25], grip = [1210, 300];
+    // the surface, turned, up close; taken hold of beside it, so that no value of it is read out where the hand rests.
+    // The close-up is the whole card's plot and the drag goes sideways only: the surface keeps its height, so it and
+    // every number of its axes stay in the frame.
+    const close = [512, 212, 857, 482], grip = [1210, 300];
     await film.move(grip, { sec: 0.5 });
+    // one notch of the wheel outwards, so that its numbers stay on the card however it is turned
+    await page.mouse.wheel(0, 100);
+    await film.play(0.15);
     await film.press();
-    await film.move([grip[0] - 64, grip[1] - 14], { sec: 1.0, cam: close, bend: 0.08 });
-    await film.move([grip[0] + 76, grip[1] - 4], { sec: 1.15, bend: 0.08 });
-    await film.move(grip, { sec: 0.7, bend: 0.06 });
+    await film.move([grip[0] - 40, grip[1]], { sec: 1.0, cam: close, bend: 0 });
+    await film.move([grip[0] + 36, grip[1]], { sec: 1.15, bend: 0 });
+    await film.move(grip, { sec: 0.7, bend: 0 });
     await film.release();
     // the pointer away, and with it the value it was reading off the surface
     film.pointer = null;
