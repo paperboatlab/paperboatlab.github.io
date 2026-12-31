@@ -738,8 +738,10 @@ class AppPages(unittest.TestCase):
 
     def test_julix_workbench(self) -> None:
         page = build.app_page("julix")
-        for text in ("heatmap", "sparkline", "JulixPlot", "SVG", "PNG", "From Julix", "Malachite", "The MathWorks"):
+        for text in ("in a table", "beside the script", "JulixPlot", "SVG", "PNG", "From Julix", "Malachite", "The MathWorks"):
             self.assertIn(text, page)
+        for text in ("heatmap", "sparkline", "Alt S"):   # Julix has none of these any more
+            self.assertNotIn(text, page)
         self.assertNotIn("package install julixplot", page)
 
     def test_download_page_renders(self) -> None:
@@ -835,23 +837,22 @@ class ReleaseGate(unittest.TestCase):
             self.assertIsNone(build.latest_release("malachite"))
         self.assertEqual(seen, ["https://api.github.com/repos/paperboatlab/malachite/releases/latest"])
 
-    def test_download_package_and_station_instructions(self) -> None:
+    def test_download_page_leads_to_the_guide(self) -> None:
+        """What the page's fold-out said about installing, packages and the terminal stands in the Paperboat guide: the
+        page links there, and says only what choosing and installing the files needs."""
         page = build.download_page()
-        self.assertIn("<h3>Make your own</h3>", page)
-        self.assertIn("paperboat package make mytools", page)
-        self.assertIn("Simplicial, from 0.4.1, refuses it", page)
-        self.assertNotIn("or one an Articula older than 0.4.0 made on its FMU path, still builds", page)
-        self.assertNotIn("one on Articula&#x27;s FMU path", page)
-
-    def test_packages_text_needs_no_release(self) -> None:
-        page = build.download_page()
+        self.assertNotIn("Installation notes and CLI commands", page)
         self.assertNotIn("<!-- since", page)
-        self.assertIn("Then add packages", page)
-        self.assertIn("launcher-packages-light.webp", page)
-        self.assertIn("is running; try again when it is done", page)
-        self.assertIn("paperboat runtime prune", page)
-        self.assertIn("you have 0.3.0, older", page)
-        self.assertIn("--dry-run", page)
+        self.assertNotIn("{{", page)
+        for name in ("guides/install/index.html", "guides/packages/index.html", "guides/terminal/command-line.html"):
+            self.assertRegex(page, r'href="/docs/paperboat/[^"]*' + re.escape(name) + '"')
+        for text in ("Node.js 22.18 or newer", "macOS 14+ · Apple silicon", "Malachite, Julix and Simplicial installed",
+                     "launcher-packages-light.webp", "JulixPlot draws the figures in Julix and comes with it."):
+            self.assertIn(text, page)
+        self.assertNotIn("simplicial", build.gated_repos())
+        for shot in ("launcher-apps", "launcher-packages"):
+            for theme in ("light", "dark"):
+                self.assertTrue((build.PAGES / "download" / f"{shot}-{theme}.webp").exists())
 
     def test_download_targets_match_each_package(self) -> None:
         """Each button's pattern matches its own file of the release, and no other (paperboat v0.4.0's assets)."""
@@ -872,47 +873,6 @@ class ReleaseGate(unittest.TestCase):
             self.assertEqual(kind, label.lower(), hits[0])
             seen += hits
         self.assertEqual(sorted(seen), sorted(files[:-1]))
-
-    def test_station_module_in_the_build_image(self) -> None:
-        """A C++ station's module built in Paperboat's build image (paperboat#300, v0.4.0) and run in its station host
-        (paperboat#301, v0.5.0, which Simplicial 0.3.0 needs): /download/ and Simplicial's pack say so plainly, with no
-        host rebuild left. Articula's export builds it in its 0.2.0, on its page and in Malachite's connect steps."""
-        page = build.download_page()
-        self.assertIn("built in a container too", page)
-        self.assertIn("paperboat module build ~/flows", page)
-        self.assertIn("paperboat module toolkits ~/flows", page)
-        self.assertIn("paperboat-station", page)
-        self.assertNotIn("still needs CMake and a C++ compiler", page)
-
-    def test_paperboat_050_and_simplicial_030(self) -> None:
-        self.assertNotIn("simplicial", build.gated_repos())
-        page = build.download_page()
-        self.assertIn("paperboat package add julia https://github.com/paperboatlab/JulixPlot.jl@v0.2.0", page)
-        self.assertNotIn("package install julixplot", page)
-        self.assertIn("restarts on its own once nothing runs in it", page)
-        self.assertIn("paperboat update --install", page)
-
-    def test_paperboat_060(self) -> None:
-        """Paperboat 0.6.0 (cb004df): Node.js for Malachite and Julix (app install warns, app open refuses, the rpm and
-        deb recommend nodejs; node and brew found on macOS from the Finder), where each app came from (its GitHub
-        release), app update installing again the add-ons an app hosts and doctor saying stale ones, with paperboat#537,
-        an index entry's prebuilt plugin (optimization 0.2.3), an app's app.toml in an index and app check, #538's
-        libraries; the retaken Launcher shots. No page carries a 0.6.0 gate any more, and the .pbr file type is said on
-        /download/ (Paperboat 0.7.0) and on Simplicial's Explore page."""
-        page = build.download_page()
-        for text in ("Node.js 22.18 or newer", "the rpm and the deb recommend nodejs", "opening it refuses, naming the command",
-                     "its GitHub release", "macOS 14+ · Apple silicon",
-                     "paperboat app update simplicial", "paperboat package doctor says when one went in for another version",
-                     "paperboat/issues/537", "paperboat package remove optimization", "prebuilt WebAssembly plugin",
-                     "from its 0.2.3", "packages/&lt;app&gt;/&lt;version&gt;/app.toml", "check_index", "paperboat app check",
-                     "mesa-libgbm and alsa-lib", "libgbm1", "paperboat/issues/538", "Malachite, Julix and Simplicial installed"):
-            self.assertIn(text, page)
-        for app in ("simplicial", "malachite"):
-            self.assertNotIn('"0.6.0"', (build.PAGES / f"{app}.toml").read_text())
-        self.assertIn("A results file (.pbr) opens in the app that wrote it", page)   # from 0.7.0, on /download/
-        for shot in ("launcher-apps", "launcher-packages"):
-            for theme in ("light", "dark"):
-                self.assertTrue((build.PAGES / "download" / f"{shot}-{theme}.webp").exists())
 
 # A stand-in for `malachite hub site` (build_hub): it reads the hub's settings from .paperboat/ only, as Malachite 0.14.0
 # does (a hub with no .paperboat/hub.toml fails), writes a small export, records how it was called (with the guides

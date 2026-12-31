@@ -22,7 +22,7 @@ id = "pkgs"
 title = "Add packages"
 [[section.tab]]
 name = "Packages"
-text = "Install the julixplot package to plot Julia data in Julix. The package includes an example you can open from the Launcher."
+text = "JulixPlot draws the figures in Julix and comes with it. The package includes an example you can open from the Launcher."
 shot = "launcher-packages"
 alt = "JulixPlot package with its Julia library and example"
 [[section.tab]]
