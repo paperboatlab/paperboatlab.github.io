@@ -186,12 +186,15 @@ export default {
     await stop.waitFor({ state: "detached", timeout: 180_000 });
     await film.rest();
     await scroll(page, film, page.getByText("julia/surface.jl", { exact: true }), { at: 175, sec: 0.45, aside: ASIDE });
-    await film.move([860, 470], { sec: 0.3 });
+    // turned a little to each side and back, and only sideways: further round, an axis label would slide under the
+    // card's buttons (the wheel scrolls the note here, so the plot can't be made smaller). Taken hold of beside the
+    // surface, so that letting go picks no point of it
+    const grip = [940, 320];
+    await film.move(grip, { sec: 0.3 });
     await film.press();
-    for (let i = 1; i <= 30; i++) {
-      const t = ease(i / 30);
-      await film.move([860 - 230 * t, 470 - 30 * Math.sin(Math.PI * t)], { sec: 1 / 30, bend: 0 });
-    }
+    await film.move([grip[0] - 26, grip[1]], { sec: 0.7, bend: 0 });
+    await film.move([grip[0] + 11, grip[1]], { sec: 0.8, bend: 0 });
+    await film.move(grip, { sec: 0.5, bend: 0 });
     // letting go of a turned surface also counts as a click on the card, which asks for another file: closed unseen
     film.down = false;
     await page.mouse.up();
