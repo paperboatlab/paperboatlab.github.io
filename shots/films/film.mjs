@@ -38,7 +38,7 @@ for (const name of names) {
       if (name === "montage") compose(APPS.map((a) => dir(a, theme)), "montage", theme, [1536, 864], 11000);
       else {
         const scene = (await import(path.join(HERE, "scenes", `${name}.mjs`))).default;
-        if (!composeOnly) await (scene.take ?? take)(name, scene, theme || "light");
+        if (!composeOnly) await take(name, scene, theme);
         compose([dir(name, theme)], name, theme, scene.out, scene.max_kb);
       }
       console.log(`  ${Math.round((Date.now() - started) / 1000)} s`);
@@ -60,14 +60,14 @@ function compose(parts, name, theme, size, max_kb) {
   for (const p of parts) if (!fs.existsSync(path.join(p, "timeline.json"))) throw new Error(`no take in ${p}`);
   fs.mkdirSync(out, { recursive: true });
   const base = path.join(out, theme ? `${name}-${theme}` : name);
-  const spec = path.join(FRAMES, "compose.json");
+  const spec = path.join(FRAMES, `compose-${path.basename(base)}.json`);
   fs.writeFileSync(spec, JSON.stringify({ parts, size, max_kb, ffmpeg: FFMPEG, mp4: `${base}.mp4`, webp: `${base}.webp` }));
   process.stdout.write(execFileSync("python3", ["-I", path.join(HERE, "compose.py"), spec],
     { encoding: "utf8", timeout: 1_800_000 }));
 }
 
-async function take(name, scene, theme) {
-  const work = dir(name, theme);
+async function take(name, scene, only) {
+  const work = dir(name, only), theme = only || "light";
   fs.rmSync(work, { recursive: true, force: true });
   fs.mkdirSync(work, { recursive: true });
   let b = null, film = null, extra = null;
@@ -76,7 +76,8 @@ async function take(name, scene, theme) {
     h.reset();
     context.folder = scene.project ? h.place(scene.project, scene.folder) : null;
     if (scene.setup) extra = await scene.setup(context);
-    context.url = h.openApp(scene.app, context.folder);
+    // a scene without an app of its own has made its address in setup
+    if (scene.app) context.url = h.openApp(scene.app, context.folder);
     b = await h.browser();
     // the times the window shows read mid-morning, whenever the film is made
     const off = 10 - new Date().getUTCHours();

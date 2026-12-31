@@ -26,6 +26,10 @@ shots/films/film.sh montage                       # from the last takes of the f
 A take starts from a fresh copy of its project and a fresh app, and stops every session of the copy: one runs at a time.
 It takes from three to ten minutes, a round of all of them about an hour.
 
+`collaboration` is one film for both themes. Its scene writes a small hub of its own, shares it on 127.0.0.1 with the
+share server of the installed release, with running code allowed for the Board's figures, and signs three browsers in:
+the one that is filmed, Mei and Tomas.
+
 ## How a film is made
 
 The app is filmed one frame at a time, so none is dropped however busy the computer is: between two frames the page's
@@ -34,8 +38,8 @@ clock (a 3D view, a replay) is set for each frame by the scene. Notifications, t
 a text cursor are left out.
 
 The pointer, its streak, what it drags, the close-ups and the fade from the end to the start are drawn afterwards, from
-`timeline.json` in the take's folder. The page is 1440 × 810 at two pixels a point, so a close-up stays sharp while it
-is at least 528 points wide.
+`timeline.json` in the take's folder. A film of one app has a page of 1440 × 810 at two pixels a point, so a close-up
+stays sharp while it is at least 528 points wide.
 
 | File | What it does |
 | --- | --- |
