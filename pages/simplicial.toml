@@ -65,7 +65,7 @@ text = "Export a station from Articula and connect the model’s inputs and outp
 name = "Julix"
 shot = "julix"
 alt = "A Gain block taking kp from the variables that the Flow lists from Julix"
-text = "Calculate a gain in Julia and select it under From Julix in the block settings. Bind the variable to the block to use the result in your flow."
+text = "Calculate a gain in Julia and find it under From Julix in the Variables card. Type its name in a block’s settings to use the result in your flow."
 
 [[section.tab]]
 name = "Malachite"

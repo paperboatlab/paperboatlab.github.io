@@ -349,10 +349,10 @@
   --live-time: 2s;
 }
 
-:root[data-app="simplicial"],:root[data-app="simplicial"] .theme-light { --accent: var(--vermilion-600); --accent-text: var(--vermilion-700); }
-:root[data-app="articula"],  :root[data-app="articula"] .theme-light   { --accent: var(--blue-600);  --accent-text: var(--blue-700); }
-:root[data-app="julix"],     :root[data-app="julix"] .theme-light      { --accent: var(--purple-600); --accent-text: var(--purple-600); }
-:root[data-app="malachite"], :root[data-app="malachite"] .theme-light  { --accent: var(--green-600); --accent-text: var(--green-700); }
+:root[data-app="simplicial"],:root[data-app="simplicial"] .pb-paper-light, :root[data-app="simplicial"] .theme-light { --accent: var(--vermilion-600); --accent-text: var(--vermilion-700); }
+:root[data-app="articula"],  :root[data-app="articula"] .pb-paper-light, :root[data-app="articula"] .theme-light   { --accent: var(--blue-600);  --accent-text: var(--blue-700); }
+:root[data-app="julix"],     :root[data-app="julix"] .pb-paper-light, :root[data-app="julix"] .theme-light      { --accent: var(--purple-600); --accent-text: var(--purple-600); }
+:root[data-app="malachite"], :root[data-app="malachite"] .pb-paper-light, :root[data-app="malachite"] .theme-light  { --accent: var(--green-600); --accent-text: var(--green-700); }
 /* the accent on the black screen: the app's light shade in both themes (the dark theme's accent) */
 :root { --accent-on-screen: var(--screen-text); }
 :root[data-app="simplicial"] { --accent-on-screen: var(--vermilion-300); }
@@ -368,10 +368,10 @@
   --tint: 20%;
   --shadow-key: 0 1px 0 rgb(0 0 0 / 0.4);
 }
-:root[data-theme="dark"][data-app="simplicial"], :root[data-app="simplicial"] .theme-dark { --accent: var(--vermilion-300); --accent-text: var(--vermilion-300); }
-:root[data-theme="dark"][data-app="articula"], :root[data-app="articula"] .theme-dark   { --accent: var(--blue-300);  --accent-text: var(--blue-300); }
-:root[data-theme="dark"][data-app="julix"], :root[data-app="julix"] .theme-dark      { --accent: var(--purple-300); --accent-text: var(--purple-300); }
-:root[data-theme="dark"][data-app="malachite"], :root[data-app="malachite"] .theme-dark  { --accent: var(--green-300); --accent-text: var(--green-300); }
+:root[data-theme="dark"][data-app="simplicial"], :root[data-app="simplicial"] .pb-paper-dark, :root[data-app="simplicial"] .theme-dark { --accent: var(--vermilion-300); --accent-text: var(--vermilion-300); }
+:root[data-theme="dark"][data-app="articula"], :root[data-app="articula"] .pb-paper-dark, :root[data-app="articula"] .theme-dark   { --accent: var(--blue-300);  --accent-text: var(--blue-300); }
+:root[data-theme="dark"][data-app="julix"], :root[data-app="julix"] .pb-paper-dark, :root[data-app="julix"] .theme-dark      { --accent: var(--purple-300); --accent-text: var(--purple-300); }
+:root[data-theme="dark"][data-app="malachite"], :root[data-app="malachite"] .pb-paper-dark, :root[data-app="malachite"] .theme-dark  { --accent: var(--green-300); --accent-text: var(--green-300); }
 
 /* ── Data and code (ui-example.html §14, 2026-11-24) ──
  * Series: six slots in a fixed order, never cycled, and never the app's accent (a series is an
@@ -548,17 +548,20 @@
 
 /* Paper: a figure that names its own background (JulixPlot's white, a dark theme of its own) keeps its keys,
    readouts and help in that paper's colours, whatever the app's theme. The light and dark roles, set on the
-   figure (Plot2D does it from its background; a host draws a whole figure in one with paperClass, @paperboatlab/ui/plot). */
+   figure (Plot2D does it from its background; a host draws a whole figure in one with paperClass, @paperboatlab/ui/plot).
+   The app's accent in that theme comes from the data-app rules above, so a key that is on reads on the paper. */
 .pb-paper-light {
   --surface-paper: #ffffff; --paper-ink: #262626; --paper-grid: #e5e5e5;
   --surface-raised: var(--grey-50); --surface-sunken: #e1e1dd; --text: var(--grey-900); --text-muted: var(--grey-650);
   --line: var(--grey-300); --line-strong: var(--grey-500); --line-ink: var(--grey-900); --focus: var(--grey-900);
+  --tint: 14%; --shadow-key: 0 1px 0 rgb(0 0 0 / 0.06);
   color-scheme: light;
 }
 .pb-paper-dark {
   --surface-paper: #1f1f21; --paper-ink: #e5e7eb; --paper-grid: rgb(255 255 255 / 0.14);
   --surface-raised: var(--night-100); --surface-sunken: #151515; --text: var(--night-850); --text-muted: var(--night-650);
   --line: #2e2e2e; --line-strong: #4a4a4a; --line-ink: var(--night-850); --focus: var(--night-850);
+  --tint: 20%; --shadow-key: 0 1px 0 rgb(0 0 0 / 0.4);
   color-scheme: dark;
 }
 

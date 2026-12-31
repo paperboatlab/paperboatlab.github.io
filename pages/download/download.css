@@ -100,10 +100,14 @@ main {
 #dls .choices:not([hidden]) ~ div article {
   margin-top: 0;
 }
-.instructions {
+.more {
   margin: 0 var(--pad) clamp(48px, 6vw, 90px);
   max-width: 76ch;
-  overflow-wrap: anywhere;
+  font-size: 15px;
+  color: var(--soft);
+}
+.more a {
+  text-decoration: underline;
 }
 details {
   margin-top: 22px;
@@ -114,17 +118,6 @@ summary {
   cursor: pointer;
   font-weight: 600;
   color: var(--ink);
-}
-.instructions h2,
-.instructions h3 {
-  margin: 24px 0 10px;
-  color: var(--ink);
-}
-.instructions p {
-  margin-block: 14px;
-}
-.instructions a {
-  text-decoration: underline;
 }
 pre {
   font: 14px/1.6 var(--mono);
