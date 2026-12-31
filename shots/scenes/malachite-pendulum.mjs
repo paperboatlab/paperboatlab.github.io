@@ -166,6 +166,8 @@ Object.assign(scenes, {
     // run left behind goes again
     setup: async (t) => {
       without(t.folder, "notes_open-loop-run_md");
+      // the hub's version first: opening it would save one dated today
+      version(t.folder, DAY);
       const b = await t.h.browser();
       try {
         const page = await b.newPage({ viewport: { width: 1440, height: 900 } });
@@ -182,7 +184,6 @@ Object.assign(scenes, {
       }
       without(t.folder, "notes_open-loop-run_md");
       fs.rmSync(path.join(t.folder, ".paperboat", "log"), { recursive: true, force: true });
-      version(t.folder, DAY);
     },
     async run(page, t) {
       await note(page, "open-loop-run.md");
