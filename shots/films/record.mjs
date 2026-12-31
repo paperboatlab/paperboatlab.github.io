@@ -48,7 +48,7 @@ const IN_PAGE = `(() => {
 })();`;
 
 export class Film {
-  /** \`dir\` takes the screenshots and the timeline; \`size\` is the page's, \`scale\` its pixels per CSS pixel. */
+  /** `dir` takes the screenshots and the timeline; `size` is the page's, `scale` its pixels per CSS pixel. */
   constructor(page, { dir, size, scale, accent }) {
     Object.assign(this, { page, dir, size, scale, accent });
     this.cam = [0, 0, ...size];
@@ -107,13 +107,13 @@ export class Film {
     this.push();
   }
 
-  /** The window at rest for \`sec\`: one screenshot that stays. */
+  /** The window at rest for `sec`: one screenshot that stays. */
   async hold(sec) {
     if (this.stale) await this.shoot();
     this.push(frames(sec));
   }
 
-  /** \`sec\` of the window moving by itself. */
+  /** `sec` of the window moving by itself. */
   async play(sec) {
     for (let i = frames(sec); i > 0; i--) await this.frame();
   }
@@ -143,8 +143,9 @@ export class Film {
     return [b.x + b.width * dx, b.y + b.height * dy];
   }
 
-  /** The pointer to a place, a locator or a point, on a slight curve; the camera can go to \`cam\` on the way. */
-  async move(to, { dx, dy, sec, cam, bend = 0.06 } = {}) {
+  /** The pointer to a place, a locator or a point, on a slight curve; the camera can go to `cam` on the way. With `unheard` the page isn't
+   *  told of the pointer on the way, so it opens nothing under a pointer that only passes. */
+  async move(to, { dx, dy, sec, cam, bend = 0.06, unheard = false } = {}) {
     const [x, y] = await this.point(to, dx, dy);
     const [x0, y0] = this.pointer ?? [x, y];
     const far = Math.hypot(x - x0, y - y0);
@@ -154,12 +155,12 @@ export class Film {
       const t = ease(i / n), arc = Math.sin(Math.PI * t) * bend;
       this.pointer = [x0 + (x - x0) * t - (y - y0) * arc, y0 + (y - y0) * t + (x - x0) * arc];
       if (cam) this.cam = cam0.map((v, k) => v + (cam[k] - v) * ease(i / n));
-      await this.page.mouse.move(...this.pointer);
+      if (!unheard) await this.page.mouse.move(...this.pointer);
       await this.frame();
     }
   }
 
-  /** The camera to a part of the page (\`[x, y, width, height]\`, the film's own shape), or back to the whole window. */
+  /** The camera to a part of the page (`[x, y, width, height]`, the film's own shape), or back to the whole window. */
   async zoom(cam, sec = 0.8) {
     const to = cam ?? [0, 0, ...this.size], from = this.cam;
     const n = frames(sec);
@@ -169,15 +170,15 @@ export class Film {
     }
   }
 
-  async press() {
+  async press(clickCount = 1) {
     this.down = true;
-    await this.page.mouse.down();
+    await this.page.mouse.down({ clickCount });
     await this.play(2 / FPS);
   }
 
-  async release(sec = 3 / FPS) {
+  async release(sec = 3 / FPS, clickCount = 1) {
     this.down = false;
-    await this.page.mouse.up();
+    await this.page.mouse.up({ clickCount });
     this.ghost = null;
     await this.play(sec);
   }
@@ -185,6 +186,12 @@ export class Film {
   async click(sec) {
     await this.press();
     await this.release(sec);
+  }
+
+  async dblclick() {
+    await this.click();
+    await this.press(2);
+    await this.release(undefined, 2);
   }
 
   async type(text, each = 0.13) {
