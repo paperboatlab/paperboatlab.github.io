@@ -162,7 +162,28 @@ Object.assign(scenes, {
   // a snippet run in the note, its plot kept below; then the linked script
   "malachite/cells": {
     app: "malachite", project: "pendulum-lab", moving: true,
-    setup: (t) => { without(t.folder, "notes_open-loop-run_md"); version(t.folder, DAY); },
+    // both cells are run once beforehand, so that the times in the picture are those of a session that is warm; what that
+    // run left behind goes again
+    setup: async (t) => {
+      without(t.folder, "notes_open-loop-run_md");
+      const b = await t.h.browser();
+      try {
+        const page = await b.newPage({ viewport: { width: 1440, height: 900 } });
+        await page.goto(t.h.openApp("malachite", t.folder));
+        await note(page, "open-loop-run.md");
+        const blocks = page.locator(".edit.blocks");
+        await blocks.getByRole("button", { name: /^Run/ }).first().click();
+        await page.getByText(/past horizontal at t = \d/).first().waitFor({ timeout: 600_000 });
+        await blocks.locator(".runcard").last().getByRole("button", { name: /^Run/ }).first().click();
+        await page.getByText(/open-loop poles: \[/).first().waitFor({ timeout: 600_000 });
+        await sleep(3);
+      } finally {
+        await b.close();
+      }
+      without(t.folder, "notes_open-loop-run_md");
+      fs.rmSync(path.join(t.folder, ".paperboat", "log"), { recursive: true, force: true });
+      version(t.folder, DAY);
+    },
     async run(page, t) {
       await note(page, "open-loop-run.md");
       await scrollTo(page, "h1", 24);
