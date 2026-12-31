@@ -1,6 +1,7 @@
 // The pictures of Simplicial: the Hummingbird hub's figure-eight flight. setup is the Station in mid-flight, flow and
 // board the run of tracking.psf, solver its run settings, julix a gain taken from a Julix session on the same folder.
-// pantograph and toolkit are two of Paperboat's C++ examples, each with its station running.
+// pantograph is one of Paperboat's C++ examples and toolkit (the tab Python and Julia) its palletizer in Python, each with
+// its station running.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -95,22 +96,29 @@ function example(project, folder, port) {
     app: "simplicial", project, folder,
     query: () => `?station=ws://localhost:${port}`,
     async setup({ h, folder }) {
-      if (!fs.existsSync(path.join(folder, "build-wasm", "station.wasm"))) h.paperboat("module", "build", folder);
+      // a C++ station is compiled once; a Python one runs as it is
+      if (!fs.existsSync(path.join(folder, "station.py")) && !fs.existsSync(path.join(folder, "build-wasm", "station.wasm")))
+        h.paperboat("module", "build", folder);
       return h.station(folder, port);
     },
   };
 }
 
-// a run paced to the clock warns in the console when this computer lags behind it; as fast as it goes, it doesn't
-async function fullSpeed(page) {
+// how fast the run goes, chosen in its settings
+async function speed(page, choice) {
   await controls(page);
   await page.locator('[aria-label^="Run settings"], [title^="Run settings"]').first().click();
   await page.waitForTimeout(1500);
   await page.locator("[aria-label=Speed]").last().click();   // the one in the settings, not the replay's
-  await page.getByText("max", { exact: true }).last().click();
+  await page.getByText(choice, { exact: true }).last().click();
   await page.keyboard.press("Escape");
   await page.waitForTimeout(800);
 }
+
+// the time of the run, as the notch at the bottom says it
+const reached = (page, seconds) => page.waitForFunction((s) => [...document.querySelectorAll("body *")].some((e) =>
+  /^\d+\.\d\s*s$/.test(e.textContent.trim()) && e.getBoundingClientRect().top > innerHeight - 60
+  && parseFloat(e.textContent) >= s), seconds, { timeout: 60_000, polling: 50 });
 
 export default {
   "simplicial/setup": {
@@ -194,20 +202,39 @@ export default {
     },
   },
   "simplicial/toolkit": {
-    ...example("08-air-hockey-tracker-cpp", "Air hockey", 51308),
+    ...example("06-robot-pick-place-python", "Palletizer", 51306),
     async run(page) {
-      await loaded(page);
+      await page.locator(".react-flow__node").first().waitFor({ state: "attached", timeout: 120_000 });
+      await page.waitForTimeout(6000);
       await page.getByText("Lookout", { exact: true }).click();
       await page.waitForTimeout(3000);
       const grip = await page.locator('[aria-label="Station width"]').boundingBox();
       await page.mouse.move(grip.x + grip.width / 2, 500);
       await page.mouse.down();
-      await page.mouse.move(600, 500, { steps: 8 });
+      await page.mouse.move(660, 500, { steps: 8 });
       await page.mouse.up();
-      await fullSpeed(page);
+      await page.locator('[data-help="simplicial.panel.station"] canvas').first().evaluate(async (c) => {
+        const r = c.getBoundingClientRect();
+        for (let i = 0; i < 3; i++) {
+          c.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY: -120, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }));
+          await new Promise((ok) => setTimeout(ok, 200));
+        }
+      });
+      // paced to the clock, so that the picture is of the run itself; as fast as it goes, it is over at once
+      await speed(page, "0.5×");
+      // the pointer away and the focus off the run controls, or they stay open
+      await page.mouse.move(1438, 2);
+      await page.evaluate(() => document.activeElement?.blur?.());
+      await page.waitForTimeout(1500);
       await page.keyboard.press("Control+r");
-      await page.getByText("Tracked 481 frames", { exact: false }).first().waitFor({ timeout: 180_000 });
-      await page.waitForTimeout(4000);
+      await reached(page, 1.5);
+      // the first joint's rate jumps where its angle wraps, and flattens the other two
+      const chip = await page.getByText("arm-1.dt1").first().boundingBox();
+      await page.mouse.click(chip.x - 12, chip.y + chip.height / 2);
+      await page.mouse.move(1438, 2);
+      await page.evaluate(() => document.activeElement?.blur?.());
+      // the second part on its way to the pallet in front; the picture itself is taken about half a second of the run later
+      await reached(page, 4.6);
     },
   },
   "simplicial/julix": {

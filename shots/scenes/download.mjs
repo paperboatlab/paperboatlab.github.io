@@ -1,9 +1,9 @@
 // The pictures of the download page, taken from the Launcher: its four app cards, with Articula not installed, and the
-// julixplot package (installed in the copy beforehand: paperboat package add julixplot).
+// julixplot package, which Julix brings.
 import fs from "node:fs";
 import path from "node:path";
 
-const VERSIONS = { paperboat: "0.18.1", malachite: "0.19.2", julix: "0.13.1", articula: "0.13.1", simplicial: "0.16.1" };
+const VERSIONS = { paperboat: "0.20.1", malachite: "0.21.0", julix: "0.15.0", articula: "0.15.0", simplicial: "0.18.0" };
 
 // a list of releases the Launcher reads instead of GitHub's: these versions and no later one, whatever is out today
 function releases(h) {
