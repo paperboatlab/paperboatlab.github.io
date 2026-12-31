@@ -48,7 +48,7 @@ text = "Write a station in C++ and pack it with `paperboat pack`. Paperboat comp
 [[section.tab]]
 name = "Python and Julia"
 shot = "toolkit"
-alt = "A custom station with camera input, image processing and a live dashboard"
+alt = "A palletizing robot, a station written in Python, running beside its Board with joint rates, angles and a console"
 text = "You can also write a station in Python or Julia. Paperboat starts the matching runtime. Add tools such as OpenCV or optimisation blocks from the Launcher’s Packages page."
 
 [[section]]
